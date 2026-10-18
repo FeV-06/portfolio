@@ -1,4 +1,4 @@
-import { profile, education, skills, interests, achievements, activity } from "@/lib/data";
+import { profile, education, skills, achievements, activity } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 
 export const metadata = {
@@ -8,91 +8,32 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <>
-      {/* HERO */}
-      <section className="px-6 md:px-10 pt-16 md:pt-24">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.05] max-w-3xl">
-          Systems thinker,
+      {/* HERO — centered two-line headline (Mirage about pattern) */}
+      <section className="px-6 md:px-10 pt-32 md:pt-44 pb-16 flex flex-col items-center text-center">
+        <h1 className="text-[2rem] md:text-[3.2rem] font-bold leading-[1.12] max-w-2xl">
+          Systems builder,
           <br />
-          <span className="text-muted">full-stack builder.</span>
+          <span className="text-muted">full-stack engineer.</span>
         </h1>
-        <p className="text-muted text-sm md:text-base mt-6 max-w-xl leading-relaxed">
-          {profile.bio} I build experimental open-source tools and developer
-          utilities — the kind of software that works when the network doesn&apos;t.
+        <p className="text-muted text-[0.95rem] md:text-base max-w-xl mt-7 leading-relaxed">
+          {profile.bio}
         </p>
       </section>
 
-      {/* EDUCATION + ACTIVITY */}
-      <section className="px-6 md:px-10 mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-2 gap-12">
-        <div>
-          <p className="label mb-5">Education</p>
-          <div className="border-l border-hairline pl-6">
-            <h3 className="text-lg font-semibold">{education.school}</h3>
-            <p className="text-muted text-sm mt-1">{education.degree}</p>
-            <div className="flex gap-6 mt-4">
-              <div>
-                <p className="label">Class of</p>
-                <p className="text-sm mt-1">{education.graduation}</p>
-              </div>
-              <div>
-                <p className="label">CGPA</p>
-                <p className="text-sm mt-1">{education.cgpa}</p>
-              </div>
-            </div>
-          </div>
-
-          <p className="label mt-12 mb-5">Currently</p>
-          <ul className="space-y-3">
-            {activity.map((a, i) => (
-              <li key={i} className="flex gap-4 text-sm text-foreground/85 leading-relaxed">
-                <span className="label pt-0.5 shrink-0">—</span>
-                {a}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* INTERESTS — 2x2 cluster */}
-        <div>
-          <p className="label mb-5">Fields of interest</p>
-          <div className="grid grid-cols-2 gap-3">
-            {interests.map((item) => (
-              <div
-                key={item.title}
-                className="p-4 border border-hairline rounded-sm hover:border-accent/50 transition-colors"
-              >
-                <h4 className="text-sm font-semibold tracking-tight">{item.title}</h4>
-                <p className="text-faint text-xs mt-2 leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="label mt-12 mb-5">Achievements</p>
-          <ul className="divide-y divide-hairline border-t border-hairline">
-            {achievements.map((a, i) => (
-              <li key={i} className="py-4 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium">{a.title}</p>
-                  <p className="text-faint text-xs mt-1">{a.desc}</p>
-                </div>
-                <span className="label shrink-0 pt-0.5">{a.year}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* SKILLS — columned groups */}
-      <section className="px-6 md:px-10 mt-20">
-        <p className="label mb-6">Technical skills</p>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-10">
+      {/* EXPERTISE — four-column directory (Mirage "Field of expertise") */}
+      <section className="px-6 md:px-10 mt-12">
+        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold text-center mb-12">
+          Field of expertise
+        </h2>
+        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12">
           {skills.map((group) => (
             <div key={group.group}>
-              <h3 className="text-sm font-semibold mb-4 pb-3 border-b border-hairline">
+              <h3 className="text-[0.95rem] font-bold uppercase mb-5">
                 {group.group}
               </h3>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {group.items.map((item) => (
-                  <li key={item} className="text-muted text-xs leading-relaxed">
+                  <li key={item} className="text-muted text-[0.85rem] font-medium">
                     {item}
                   </li>
                 ))}
@@ -102,9 +43,57 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Footer
-        next={{ label: "Selected work", href: "/work", sub: "You are one click away" }}
-      />
+      {/* EDUCATION + CURRENTLY — two-column */}
+      <section className="px-6 md:px-10 mt-24 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+        <div>
+          <h3 className="text-[0.95rem] font-bold uppercase mb-5">Education</h3>
+          <p className="font-semibold">{education.school}</p>
+          <p className="text-muted text-sm mt-1">{education.degree}</p>
+          <div className="flex gap-8 mt-5">
+            <div>
+              <p className="label mb-1">Class of</p>
+              <p className="text-sm">{education.graduation}</p>
+            </div>
+            <div>
+              <p className="label mb-1">CGPA</p>
+              <p className="text-sm">{education.cgpa}</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-[0.95rem] font-bold uppercase mb-5">Currently</h3>
+          <ul className="space-y-3">
+            {activity.map((a, i) => (
+              <li key={i} className="flex gap-3 text-sm text-muted leading-relaxed">
+                <span className="text-faint">—</span>
+                {a}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ACHIEVEMENTS — numbered rows */}
+      <section className="px-6 md:px-10 mt-24 max-w-4xl mx-auto">
+        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold mb-10 text-center">
+          Achievements
+        </h2>
+        <ul className="divide-y divide-hairline border-t border-hairline">
+          {achievements.map((a, i) => (
+            <li key={i} className="py-6 flex items-start gap-6">
+              <span className="label-caps pt-0.5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+              <div className="flex-1">
+                <p className="font-semibold text-[0.95rem]">{a.title}</p>
+                <p className="text-faint text-sm mt-1">{a.desc}</p>
+              </div>
+              <span className="label shrink-0">{a.year}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Footer next={{ label: "Selected work", href: "/work" }} />
     </>
   );
 }

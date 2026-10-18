@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --muted: #b0b0b0;
-  --faint: #969696;
-  --hairline: rgba(255, 255, 255, 0.09);
+  --background: #050505;
+  --foreground: rgba(240, 240, 240, 0.94);
+  --foreground-58: rgba(240, 240, 240, 0.58);
+  --foreground-38: rgba(240, 240, 240, 0.38);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --pill-light: rgb(240, 240, 240);
   --accent: #ca8a04;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
+  --color-muted: var(--foreground-58);
+  --color-faint: var(--foreground-38);
   --color-hairline: var(--hairline);
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
@@ -28,56 +29,61 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--accent);
-  color: #0a0a0a;
+  background: var(--pill-light);
+  color: #050505;
 }
 
-/* film grain overlay */
+/* ── film grain (kept, Mirage-faint) ─────────────────────────── */
 .grain::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.05;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* tiny uppercase mono label */
+/* ── micro label — small caps feel, NO tracking (Mirage: none) ── */
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground-38);
 }
 
-/* outline tag pill */
-.tag {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+/* micro prev/next labels — uppercase, tight */
+.label-caps {
+  font-size: 0.72rem;
+  font-weight: 500;
   text-transform: uppercase;
-  padding: 0.28rem 0.65rem;
+  color: var(--foreground-38);
+}
+
+/* ── tag chip — the ONLY colored element (Mirage: filled/outline pills, 11-13px) ── */
+.tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
   border: 1px solid;
   white-space: nowrap;
 }
 
-/* filled pill CTA */
+/* ── light pill CTA (Mirage: light pill, black text, 700-800) ── */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--foreground);
-  color: #0a0a0a;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.5rem 1.1rem;
+  background: var(--pill-light);
+  color: #050505;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.55rem 1.15rem;
   border-radius: 999px;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -86,46 +92,22 @@ body {
   transform: translateY(-1px);
 }
 
-/* project visual panels */
-.visual {
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #111;
-}
-.visual .grid-lines {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-.visual .glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.5;
-}
-
-/* scroll cue */
-.scroll-cue {
+/* dark translucent pill (filters, scroll cue) */
+.pill-ghost {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--faint);
-  border: 1px solid var(--hairline);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--foreground);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   padding: 0.45rem 1rem;
-  background: rgba(255,255,255,0.03);
+  background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(4px);
 }
 
-/* link underline sweep */
+/* ── link underline sweep ────────────────────────────────────── */
 .sweep {
   position: relative;
 }
@@ -143,4 +125,141 @@ body {
 }
 .sweep:hover::after {
   transform: scaleX(1);
+}
+
+/* ── the eclipse: dashed corona ring + breathing glow ────────── */
+.eclipse {
+  position: relative;
+  width: min(56vh, 88vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.eclipse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* jagged corona: conic segments drawn as dashed border via repeating conic mask */
+  background: conic-gradient(
+    from 0deg,
+    var(--foreground) 0deg 6deg,
+    transparent 6deg 10deg,
+    var(--foreground) 10deg 14deg,
+    transparent 14deg 22deg,
+    var(--foreground) 22deg 26deg,
+    transparent 26deg 33deg,
+    var(--foreground) 33deg 37deg,
+    transparent 37deg 45deg,
+    var(--foreground) 45deg 49deg,
+    transparent 49deg 58deg,
+    var(--foreground) 58deg 62deg,
+    transparent 62deg 70deg,
+    var(--foreground) 70deg 74deg,
+    transparent 74deg 83deg,
+    var(--foreground) 83deg 87deg,
+    transparent 87deg 95deg,
+    var(--foreground) 95deg 99deg,
+    transparent 99deg 108deg,
+    var(--foreground) 108deg 112deg,
+    transparent 112deg 120deg,
+    var(--foreground) 120deg 124deg,
+    transparent 124deg 133deg,
+    var(--foreground) 133deg 137deg,
+    transparent 137deg 145deg,
+    var(--foreground) 145deg 149deg,
+    transparent 149deg 158deg,
+    var(--foreground) 158deg 162deg,
+    transparent 162deg 170deg,
+    var(--foreground) 170deg 174deg,
+    transparent 174deg 183deg,
+    var(--foreground) 183deg 187deg,
+    transparent 187deg 195deg,
+    var(--foreground) 195deg 199deg,
+    transparent 199deg 208deg,
+    var(--foreground) 208deg 212deg,
+    transparent 212deg 220deg,
+    var(--foreground) 220deg 224deg,
+    transparent 224deg 233deg,
+    var(--foreground) 233deg 237deg,
+    transparent 237deg 245deg,
+    var(--foreground) 245deg 249deg,
+    transparent 249deg 258deg,
+    var(--foreground) 258deg 262deg,
+    transparent 262deg 270deg,
+    var(--foreground) 270deg 274deg,
+    transparent 274deg 283deg,
+    var(--foreground) 283deg 287deg,
+    transparent 287deg 295deg,
+    var(--foreground) 295deg 299deg,
+    transparent 299deg 308deg,
+    var(--foreground) 308deg 312deg,
+    transparent 312deg 320deg,
+    var(--foreground) 320deg 324deg,
+    transparent 324deg 333deg,
+    var(--foreground) 333deg 337deg,
+    transparent 337deg 345deg,
+    var(--foreground) 345deg 349deg,
+    transparent 349deg 358deg,
+    var(--foreground) 358deg 362deg,
+    transparent 362deg 370deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px), #000 100%, transparent 100%);
+          mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px), #000 100%, transparent 100%);
+  animation: corona-rotate 90s linear infinite;
+  opacity: 0.9;
+}
+.eclipse-glow {
+  position: absolute;
+  inset: -38%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(240, 240, 240, 0.085),
+    rgba(240, 240, 240, 0.03) 40%,
+    rgba(240, 240, 240, 0.012) 62%,
+    transparent 82%
+  );
+  animation: corona-breathe 6s ease-in-out infinite;
+}
+.eclipse-inner {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(240, 240, 240, 0.035),
+    transparent 75%
+  );
+}
+@keyframes corona-rotate {
+  to { transform: rotate(360deg); }
+}
+@keyframes corona-breathe {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.045); opacity: 0.75; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-ring, .eclipse-glow { animation: none; }
+}
+
+/* ── project visual panels (sub-hero pages) ─────────────────── */
+.visual {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0a0a0a;
+}
+.visual .grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.visual .glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
 }

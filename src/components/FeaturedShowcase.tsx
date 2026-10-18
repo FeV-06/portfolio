@@ -106,14 +106,21 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             </div>
           </div>
 
-          {/* Right Column: Interactive System Canvas */}
-          <div className="lg:col-span-7 h-[280px] md:h-[340px] rounded-xl border border-hairline bg-[#070709] relative overflow-hidden flex flex-col justify-between p-6">
-            {/* Background Grid */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
+          {/* Right Column: Visual Artifact & Live Telemetry Canvas */}
+          <div className="lg:col-span-7 h-[300px] md:h-[380px] rounded-xl border border-hairline bg-[#070709] relative overflow-hidden flex flex-col justify-between p-4 group">
+            {/* Visual Project Image Asset */}
+            <div className="absolute inset-0 z-0">
+              <img
+                src={current.image}
+                alt={current.name}
+                className="w-full h-full object-cover object-center opacity-85 transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/80 pointer-events-none" />
+            </div>
 
             {/* Accent Ambient Glow */}
             <div
-              className="absolute pointer-events-none rounded-full blur-[80px] opacity-25"
+              className="absolute pointer-events-none rounded-full blur-[80px] opacity-20 z-[1]"
               style={{
                 width: "280px",
                 height: "280px",
@@ -124,7 +131,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             />
 
             {/* Top Bar Status */}
-            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-faint border-b border-hairline pb-3">
+            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-faint border-b border-white/10 bg-black/60 backdrop-blur-md px-3 py-2 rounded-lg">
               <span className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full animate-ping"
@@ -135,74 +142,8 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
               <span>ROLE: {current.role}</span>
             </div>
 
-            {/* Center Dynamic HUD Graphics */}
-            <div className="relative z-10 flex-1 flex items-center justify-center py-4">
-              {current.slug === "blechat" && (
-                <div className="w-full flex items-center justify-around px-4">
-                  {[
-                    { id: "NODE_01", label: "Origin (BLE)", ping: "2ms" },
-                    { id: "RELAY_02", label: "Multi-Hop", ping: "8ms" },
-                    { id: "TARGET_03", label: "Peer (AES-256)", ping: "14ms" },
-                  ].map((node, i) => (
-                    <div key={node.id} className="flex items-center gap-3">
-                      <div className="p-3 rounded-lg border border-hairline bg-black/40 backdrop-blur-sm text-center">
-                        <div className="text-[0.75rem] font-mono font-bold text-foreground">{node.id}</div>
-                        <div className="text-[0.68rem] text-faint mt-1">{node.label}</div>
-                        <div className="text-[0.65rem] font-mono text-accent mt-0.5">{node.ping}</div>
-                      </div>
-                      {i < 2 && (
-                        <div className="flex items-center gap-1 text-faint">
-                          <span className="w-6 h-[1px] bg-accent/40" />
-                          <span className="text-[0.65rem] font-mono text-accent">➔</span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {current.slug === "theblackbox" && (
-                <div className="grid grid-cols-3 gap-3 w-full max-w-md">
-                  {[
-                    { title: "CALENDAR", tag: "Google API", status: "SYNCED" },
-                    { title: "JSON_INSP", tag: "REST Inspector", status: "READY" },
-                    { title: "LOCAL_CRDT", tag: "Zero-Cloud", status: "0 CONFLICT" },
-                  ].map((w) => (
-                    <div key={w.title} className="p-3 rounded-lg border border-hairline bg-black/40 text-left">
-                      <div className="text-[0.72rem] font-mono font-bold text-foreground">{w.title}</div>
-                      <div className="text-[0.65rem] text-faint mt-1">{w.tag}</div>
-                      <div className="text-[0.62rem] font-mono text-accent mt-2">{w.status}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {current.slug === "smart-attendance" && (
-                <div className="flex items-center justify-center gap-8 w-full">
-                  <div className="relative w-28 h-28 rounded-full border border-hairline flex items-center justify-center">
-                    <div className="absolute inset-2 rounded-full border border-dashed border-accent/40 animate-spin" style={{ animationDuration: "12s" }} />
-                    <div className="text-center font-mono text-[0.7rem]">
-                      <div className="text-accent font-bold">GEO-LOCK</div>
-                      <div className="text-faint text-[0.62rem]">VALIDATED</div>
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-left font-mono text-xs">
-                    <div className="text-foreground flex items-center gap-2">
-                      <span className="text-accent">✓</span> QR Nonce: <span className="text-faint">SHA-256 (10s)</span>
-                    </div>
-                    <div className="text-foreground flex items-center gap-2">
-                      <span className="text-accent">✓</span> Perimeter: <span className="text-faint">Within 25m</span>
-                    </div>
-                    <div className="text-foreground flex items-center gap-2">
-                      <span className="text-accent">✓</span> Signature: <span className="text-faint">Hardware Bound</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
             {/* Bottom Stack Badges */}
-            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-faint border-t border-hairline pt-3">
+            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-faint border-t border-white/10 bg-black/60 backdrop-blur-md px-3 py-2 rounded-lg mt-auto">
               <span className="truncate">STACK: {current.stack.join(" • ")}</span>
               <span className="hidden sm:inline">OFFLINE-FIRST ARCHITECTURE</span>
             </div>

@@ -84,6 +84,7 @@ export type Project = {
   year: string;
   role: string;
   accent: { r: string; g: string; b: string };
+  image: string;
   challenge: string;
   approach: string[];
   outcome: string[];
@@ -103,6 +104,7 @@ export const projects: Project[] = [
     year: "2025",
     role: "Design, BLE stack, app development",
     accent: { r: "34", g: "197", b: "94" },
+    image: "/assets/projects/blechat.png",
     challenge:
       "Messaging without internet means no servers, no fallbacks, and radio hardware with strict constraints. The BLE GATT architecture had to be designed from scratch — nothing off the shelf fits a chat transport.",
     approach: [
@@ -128,6 +130,7 @@ export const projects: Project[] = [
     year: "2025",
     role: "Architecture, full-stack development",
     accent: { r: "202", g: "138", b: "4" },
+    image: "/assets/projects/theblackbox.png",
     challenge:
       "Productivity tools fragment attention — each service opens a new tab. The goal was one surface that centralizes tools, workflows, and external services without locking users into a fixed widget set.",
     approach: [
@@ -155,6 +158,7 @@ export const projects: Project[] = [
     year: "2024",
     role: "Full-stack development",
     accent: { r: "59", g: "130", b: "246" },
+    image: "/assets/projects/smart-attendance.png",
     challenge:
       "Attendance systems fail on one axis: presence is claimed, not proven. The system had to verify that the student is physically where they claim to be, at the time they claim to be there.",
     approach: [

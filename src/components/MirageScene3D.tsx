@@ -26,25 +26,38 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
       return;
     }
 
-    const width = container.clientWidth || 600;
-    const height = container.clientHeight || 600;
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 4.2;
+    const aspect = width / height;
+    const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
+
+    // Responsive camera z to ensure seamless framing across any display
+    const updateCameraZ = (w: number, h: number) => {
+      const asp = w / h;
+      if (asp < 1.0) {
+        camera.position.z = 5.6; // Mobile portrait
+      } else if (asp < 1.4) {
+        camera.position.z = 4.8; // Tablet
+      } else {
+        camera.position.z = 4.3; // Standard & Ultrawide desktop
+      }
+    };
+    updateCameraZ(width, height);
 
     // Root group for all 3D scene elements
     const sceneGroup = new THREE.Group();
     scene.add(sceneGroup);
 
     // ── 1. Central Celestial Core: Shaded Glass/Metallic Icosahedral Sphere ──
-    const coreGeo = new THREE.IcosahedronGeometry(1.05, 32);
+    const coreGeo = new THREE.IcosahedronGeometry(1.0, 32);
     const coreMat = new THREE.MeshPhysicalMaterial({
       color: 0x08080a,
       emissive: 0x050508,
@@ -59,12 +72,12 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
     sceneGroup.add(coreMesh);
 
     // Inner wireframe lattice with faint amber tint
-    const wireGeo = new THREE.IcosahedronGeometry(1.06, 4);
+    const wireGeo = new THREE.IcosahedronGeometry(1.02, 4);
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0xca8a04,
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.15,
     });
     const wireMesh = new THREE.Mesh(wireGeo, wireMat);
     sceneGroup.add(wireMesh);
@@ -79,10 +92,9 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
       const step = (Math.PI * 2) / segments;
 
       for (let i = 0; i < segments; i++) {
-        // Draw alternate dash segments
         if (i % 2 === 0) {
           const a1 = i * step;
-          const a2 = (i + 0.7) * step;
+          const a2 = (i + 0.65) * step;
           positions.push(Math.cos(a1) * radius, Math.sin(a1) * radius, 0);
           positions.push(Math.cos(a2) * radius, Math.sin(a2) * radius, 0);
         }
@@ -98,42 +110,40 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
       return new THREE.LineSegments(ringGeo, ringMat);
     };
 
-    const ring1 = createDashedRing(1.45, 120, 0xf0f0f0, 0.45);
+    const ring1 = createDashedRing(1.38, 120, 0xf0f0f0, 0.45);
     ring1.rotation.x = Math.PI * 0.22;
     ringGroup.add(ring1);
 
-    const ring2 = createDashedRing(1.68, 80, 0xca8a04, 0.35);
+    const ring2 = createDashedRing(1.58, 80, 0xca8a04, 0.35);
     ring2.rotation.x = -Math.PI * 0.18;
     ring2.rotation.y = Math.PI * 0.15;
     ringGroup.add(ring2);
 
-    const ring3 = createDashedRing(1.92, 160, 0xffffff, 0.2);
+    const ring3 = createDashedRing(1.78, 160, 0xffffff, 0.2);
     ring3.rotation.z = Math.PI * 0.3;
     ringGroup.add(ring3);
 
     // ── 3. Floating 3D Star / Dust Particle Field ──
-    const particleCount = 450;
+    const particleCount = 400;
     const particleGeo = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
-    const particleScales = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
-      const radius = 1.3 + Math.random() * 2.5;
+      const radius = 1.2 + Math.random() * 2.2;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(Math.random() * 2 - 1);
 
       particlePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       particlePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       particlePositions[i * 3 + 2] = radius * Math.cos(phi);
-      particleScales[i] = Math.random() * 0.02 + 0.008;
     }
 
     particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xf5f5f5,
-      size: 0.022,
+      size: 0.02,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
@@ -143,22 +153,19 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
     const ambientLight = new THREE.AmbientLight(0x0a0a10, 2.5);
     scene.add(ambientLight);
 
-    // Main warm specular key light
     const keyLight = new THREE.DirectionalLight(0xfff4e0, 3.2);
     keyLight.position.set(4, 3, 4);
     scene.add(keyLight);
 
-    // Cold rim backlight
     const rimLight = new THREE.DirectionalLight(0x38bdf8, 2.0);
     rimLight.position.set(-4, -2, -3);
     scene.add(rimLight);
 
-    // Dynamic mouse cursor point light
-    const cursorLight = new THREE.PointLight(0xca8a04, 3.0, 6);
+    const cursorLight = new THREE.PointLight(0xca8a04, 3.0, 7);
     cursorLight.position.set(0, 0, 2.5);
     scene.add(cursorLight);
 
-    // ── 5. Mouse Interaction & Inertia Physics ──
+    // ── 5. Mouse Interaction & Drag Physics ──
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
@@ -171,21 +178,22 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
 
     const onPointerMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      // Normalized device coordinates (-1 to 1)
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
-      targetX = x * 0.45;
-      targetY = y * 0.35;
+      // Clamped gentle parallax drift so the core stays seamlessly in view
+      targetX = Math.max(-0.35, Math.min(0.35, nx * 0.35));
+      targetY = Math.max(-0.25, Math.min(0.25, ny * 0.25));
 
-      // Update cursor point light in 3D space
-      cursorLight.position.x = x * 2.2;
-      cursorLight.position.y = y * 2.2;
+      cursorLight.position.x = nx * 3.0;
+      cursorLight.position.y = ny * 2.0;
 
       if (isDragging) {
         const deltaX = e.clientX - prevPointerX;
         const deltaY = e.clientY - prevPointerY;
-        dragVelocityX = deltaX * 0.006;
-        dragVelocityY = deltaY * 0.006;
+        dragVelocityX = deltaX * 0.005;
+        dragVelocityY = deltaY * 0.005;
         sceneGroup.rotation.y += dragVelocityX;
         sceneGroup.rotation.x += dragVelocityY;
         prevPointerX = e.clientX;
@@ -194,6 +202,8 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
     };
 
     const onPointerDown = (e: MouseEvent) => {
+      // Only drag if left click
+      if (e.button !== 0) return;
       isDragging = true;
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
@@ -214,6 +224,7 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
       camera.aspect = w / h;
+      updateCameraZ(w, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
@@ -221,7 +232,7 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
 
     // ── 7. Render Animation Loop ──
     let animId = 0;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
@@ -240,22 +251,22 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
       }
 
       // Parallax spring interpolation
-      mouseX += (targetX - mouseX) * 0.06;
-      mouseY += (targetY - mouseY) * 0.06;
+      mouseX += (targetX - mouseX) * 0.05;
+      mouseY += (targetY - mouseY) * 0.05;
 
-      sceneGroup.position.x = mouseX * 0.6;
-      sceneGroup.position.y = mouseY * 0.4;
-      sceneGroup.rotation.z = mouseX * 0.15;
+      sceneGroup.position.x = mouseX * 0.7;
+      sceneGroup.position.y = mouseY * 0.5;
+      sceneGroup.rotation.z = mouseX * 0.12;
 
       // Independent corona ring counter-rotation
-      ring1.rotation.z += delta * 0.25;
-      ring2.rotation.z -= delta * 0.18;
-      ring3.rotation.y += delta * 0.15;
+      ring1.rotation.z += delta * 0.22;
+      ring2.rotation.z -= delta * 0.16;
+      ring3.rotation.y += delta * 0.12;
       wireMesh.rotation.y -= delta * 0.08;
 
       // Gentle floating particle breathing
-      particles.rotation.y += delta * 0.04;
-      particles.rotation.x = Math.sin(time * 0.3) * 0.08;
+      particles.rotation.y += delta * 0.03;
+      particles.rotation.x = Math.sin(time * 0.3) * 0.06;
 
       renderer.render(scene, camera);
     };
@@ -285,8 +296,8 @@ export function MirageScene3D({ className = "" }: MirageScene3DProps) {
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
-      title="Drag to orbit 3D sphere"
+      className={`w-full h-full cursor-grab active:cursor-grabbing select-none ${className}`}
+      title="Drag to orbit 3D core"
     />
   );
 }

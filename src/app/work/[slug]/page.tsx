@@ -21,9 +21,9 @@ export default async function ProjectPage({
   return (
     <>
       {/* HERO — centered, small type, tags first (Mirage headline pattern) */}
-      <section className="px-6 md:px-10 pt-32 md:pt-40 pb-16 flex flex-col items-center text-center">
+      <section className="px-6 md:px-10 pt-28 md:pt-36 pb-12 flex flex-col items-center text-center">
         <Link href="/work" className="label-caps hover:text-foreground transition-colors mb-8">
-          ← Work
+          ← Work index
         </Link>
 
         <div className="flex flex-wrap justify-center gap-2 mb-7">
@@ -48,7 +48,7 @@ export default async function ProjectPage({
           ))}
         </div>
 
-        <h1 className="text-[2rem] md:text-[3rem] font-bold leading-[1.15] max-w-2xl">
+        <h1 className="text-[2.2rem] md:text-[3.4rem] font-bold leading-[1.12] max-w-2xl tracking-tight">
           {project.name}
         </h1>
         <p className="text-muted text-[0.95rem] md:text-base max-w-xl mt-6 leading-relaxed">
@@ -56,8 +56,24 @@ export default async function ProjectPage({
         </p>
       </section>
 
+      {/* PROJECT ARTWORK HERO BANNER */}
+      <section className="px-6 md:px-10 max-w-4xl mx-auto mb-10">
+        <div className="relative rounded-2xl overflow-hidden border border-hairline bg-[#070709] aspect-[16/9] shadow-2xl">
+          <img
+            src={project.image}
+            alt={project.name}
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-transparent opacity-80 pointer-events-none" />
+          <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between text-xs font-mono text-faint bg-black/60 backdrop-blur-md px-4 py-2 rounded-lg border border-white/5">
+            <span>OFFLINE-FIRST ARCHITECTURE // {project.slug.toUpperCase()}</span>
+            <span className="text-foreground/80">{project.year} ARTIFACT</span>
+          </div>
+        </div>
+      </section>
+
       {/* DIAGRAM — hand-composed architecture blueprint, accent-colored */}
-      <section className="px-6 md:px-10 mt-10">
+      <section className="px-6 md:px-10 mt-8">
         <div className="visual max-w-3xl mx-auto px-6 md:px-10 py-8 md:py-10">
           <ProjectDiagram project={project} />
         </div>

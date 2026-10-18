@@ -92,47 +92,39 @@ export function WorkList({ items }: { items: Project[] }) {
             exit={{ opacity: 0, scale: 0.92, y: 10 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             style={{ left: sx, top: sy }}
-            className="pointer-events-none fixed z-50 hidden lg:block w-[320px] -translate-y-1/2 ml-8"
+            className="pointer-events-none fixed z-50 hidden lg:block w-[340px] -translate-y-1/2 ml-8"
           >
-            <div className="relative h-[200px] rounded-xl border border-hairline bg-[#09090c]/95 backdrop-blur-xl p-5 flex flex-col justify-between overflow-hidden shadow-2xl">
-              {/* Background blueprint grid */}
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
-
-              {/* Glowing Accent Orb */}
-              <div
-                className="absolute pointer-events-none rounded-full blur-[50px] opacity-35"
-                style={{
-                  width: "160px",
-                  height: "160px",
-                  right: "-20px",
-                  bottom: "-20px",
-                  background: `rgb(${active.accent.r}, ${active.accent.g}, ${active.accent.b})`,
-                }}
-              />
-
-              {/* Card Header */}
-              <div className="relative z-10 flex items-center justify-between">
-                <span className="label-caps font-mono">{active.year} // SYSTEM</span>
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ background: `rgb(${active.accent.r}, ${active.accent.g}, ${active.accent.b})` }}
+            <div className="relative rounded-xl border border-hairline bg-[#09090c]/95 backdrop-blur-xl p-3 flex flex-col justify-between overflow-hidden shadow-2xl">
+              {/* Project preview image thumbnail */}
+              <div className="relative w-full h-[155px] rounded-lg overflow-hidden border border-white/10 bg-black mb-3">
+                <img
+                  src={active.image}
+                  alt={active.name}
+                  className="w-full h-full object-cover object-top opacity-90"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-20"
+                  style={{
+                    background: `linear-gradient(to top, rgba(${active.accent.r}, ${active.accent.g}, ${active.accent.b}, 0.4), transparent)`,
+                  }}
                 />
               </div>
 
-              {/* Card Center Visual */}
-              <div className="relative z-10 my-auto py-2">
-                <p className="font-bold text-lg text-foreground tracking-tight">
-                  {active.name}
-                </p>
-                <p className="text-muted text-[0.78rem] line-clamp-2 mt-1 leading-snug">
+              {/* Card Meta */}
+              <div className="relative z-10 px-1 pb-1">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-bold text-[0.95rem] text-foreground tracking-tight">
+                    {active.name}
+                  </span>
+                  <span className="label-caps font-mono">{active.year}</span>
+                </div>
+                <p className="text-muted text-[0.74rem] line-clamp-2 leading-relaxed">
                   {active.short}
                 </p>
-              </div>
-
-              {/* Card Footer */}
-              <div className="relative z-10 flex items-center justify-between border-t border-hairline/80 pt-2.5 text-[0.72rem] font-mono text-faint">
-                <span>{active.stack[0]}</span>
-                <span className="text-accent">OPEN BLUEPRINT ↗</span>
+                <div className="flex items-center justify-between border-t border-hairline/80 mt-2.5 pt-2 text-[0.7rem] font-mono text-faint">
+                  <span>{active.stack[0]}</span>
+                  <span className="text-accent">OPEN BLUEPRINT ↗</span>
+                </div>
               </div>
             </div>
           </motion.div>

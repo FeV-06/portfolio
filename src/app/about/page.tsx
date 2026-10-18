@@ -5,6 +5,14 @@ export const metadata = {
   title: "About — Gourish Julka",
 };
 
+const skillContext: Record<string, string> = {
+  Languages: "the ones i ship in",
+  Frontend: "interfaces that stay quiet",
+  Backend: "where the state lives",
+  "AI / ML": "tools, not features",
+  Systems: "the layer underneath",
+};
+
 export default function AboutPage() {
   return (
     <>
@@ -20,24 +28,28 @@ export default function AboutPage() {
         </p>
       </section>
 
-      {/* EXPERTISE — four-column directory (Mirage "Field of expertise") */}
-      <section className="px-6 md:px-10 mt-12">
-        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold text-center mb-12">
+      {/* EXPERTISE — narrative-led directory, not a CV dump */}
+      <section className="px-6 md:px-10 mt-12 max-w-3xl mx-auto">
+        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold mb-14">
           Field of expertise
         </h2>
-        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12">
+        <div className="divide-y divide-hairline border-t border-hairline">
           {skills.map((group) => (
-            <div key={group.group}>
-              <h3 className="text-[0.95rem] font-bold uppercase mb-5">
-                {group.group}
-              </h3>
-              <ul className="space-y-2.5">
+            <div key={group.group} className="py-8 grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4 md:gap-8">
+              <div>
+                <h3 className="text-[0.95rem] font-bold">{group.group}</h3>
+                <p className="label text-[0.78rem] mt-1">{skillContext[group.group] ?? ""}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <li key={item} className="text-muted text-[0.85rem] font-medium">
+                  <span
+                    key={item}
+                    className="text-[0.8rem] font-medium text-muted px-3 py-1 rounded-full border border-hairline hover:text-foreground hover:border-foreground/30 transition-colors"
+                  >
                     {item}
-                  </li>
+                  </span>
                 ))}
-              </ul>
+              </div>
             </div>
           ))}
         </div>

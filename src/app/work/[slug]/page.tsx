@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { projects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
+import { ProjectDiagram } from "@/components/ProjectDiagram";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -55,20 +56,10 @@ export default async function ProjectPage({
         </p>
       </section>
 
-      {/* VISUAL — wide, quiet, accent glow */}
-      <section className="px-6 md:px-10">
-        <div className="visual h-[220px] md:h-[340px] max-w-3xl mx-auto">
-          <div className="grid-lines" />
-          <div
-            className="glow"
-            style={{
-              width: "55%",
-              height: "75%",
-              left: "22%",
-              bottom: "-25%",
-              background: `radial-gradient(closest-side, rgba(${rgb}, 0.5), transparent)`,
-            }}
-          />
+      {/* DIAGRAM — hand-composed architecture blueprint, accent-colored */}
+      <section className="px-6 md:px-10 mt-10">
+        <div className="visual max-w-3xl mx-auto px-6 md:px-10 py-8 md:py-10">
+          <ProjectDiagram project={project} />
         </div>
       </section>
 

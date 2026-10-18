@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { projects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
+import { WorkList } from "@/components/WorkList";
 
 export const metadata = {
   title: "Work — Gourish Julka",
@@ -21,42 +22,7 @@ export default function WorkPage() {
       </section>
 
       <section className="px-6 md:px-10 mt-12">
-        <ul className="divide-y divide-hairline border-t border-hairline">
-          {projects.map((project) => (
-            <li key={project.slug}>
-              <Link
-                href={`/work/${project.slug}`}
-                className="group flex flex-col md:flex-row md:items-center justify-between gap-4 py-7 md:py-8"
-              >
-                <div className="flex items-baseline gap-5">
-                  <span className="label-caps">{project.year}</span>
-                  <h3 className="text-[1.05rem] md:text-[1.15rem] font-semibold text-muted group-hover:text-foreground transition-colors duration-300">
-                    {project.name}
-                  </h3>
-                  <span className="hidden md:inline text-faint text-[0.85rem]">
-                    {project.category}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap md:justify-end gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="tag"
-                      style={{
-                        borderColor: `rgba(${project.accent.r}, ${project.accent.g}, ${project.accent.b}, 0.45)`,
-                        color: `rgb(${project.accent.r}, ${project.accent.g}, ${project.accent.b})`,
-                        background: `rgba(${project.accent.r}, ${project.accent.g}, ${project.accent.b}, 0.10)`,
-                      }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <WorkList items={projects} />
       </section>
 
       <Footer next={{ label: "About me", href: "/about" }} />

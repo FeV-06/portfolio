@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gourish Julka — Systems Builder",
+  title: "Gourish Julka — Backend & Systems Developer",
   description:
-    "Software developer focused on system design, distributed communication, and local-first platforms. Portfolio of Gourish Julka.",
+    "Backend & systems developer. Distributed & local-first applications, agentic tool loops, and zero-cloud platforms.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

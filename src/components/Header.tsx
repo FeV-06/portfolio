@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { profile } from "@/lib/data";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { CommandPalette } from "@/components/CommandPalette";
 
 export function Header() {
   const pathname = usePathname();
@@ -41,6 +42,9 @@ export function Header() {
               </Link>
             ))}
           </div>
+
+          {/* ⌘K Command Palette */}
+          <CommandPalette />
 
           {/* Studio Mirage Ambient Audio Button */}
           <AudioPlayer />

@@ -28,9 +28,15 @@ export function Footer({ next }: { next?: { label: string; href: string } }) {
             Open to collaboration, hackathons, and interesting systems problems.
           </p>
         </div>
-        <div className="flex gap-6 text-sm font-medium">
+        <div className="flex flex-wrap gap-6 text-sm font-medium">
+          <a href={`mailto:${profile.email}`} className="text-muted hover:text-foreground sweep">
+            Email
+          </a>
           <a href={profile.github} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground sweep">
             GitHub
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground sweep">
+            LinkedIn
           </a>
           <a href={profile.x} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground sweep">
             X / Twitter

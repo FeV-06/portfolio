@@ -1,10 +1,13 @@
 export const profile = {
   name: "Gourish Julka",
   alias: "FeV",
-  tagline: "Systems Builder // Architect",
-  bio: "Software developer focused on system design, distributed communication, and local-first platforms. Building at the intersection of low-level networking and high-performance web architecture.",
+  role: "Backend & Systems Developer",
+  focus: "Distributed & Local-First Applications",
+  bio: "Backend & systems developer. I build agentic backends, local-first platforms, and ML meshes that run without the cloud — hackathon-proven across desktop agents, in-editor execution engines, and rainfall detection from traffic cameras.",
   location: "Amritsar, India",
+  email: "fev.gjulka@gmail.com",
   github: "https://github.com/FeV-06",
+  linkedin: "https://linkedin.com/in/gourish-julka-472a1632b",
   x: "https://x.com/FeV_06",
 };
 
@@ -18,58 +21,62 @@ export const education = {
 export const skills = [
   {
     group: "Languages",
-    items: ["Python", "C++", "TypeScript", "C", "Bash", "SQL", "Kotlin", "x86 Assembly"],
-  },
-  {
-    group: "Frontend",
-    items: ["React", "Next.js", "Vite", "TailwindCSS", "Framer Motion"],
+    items: ["Python", "TypeScript", "C++", "C", "SQL", "Bash", "Kotlin", "x86 Assembly"],
   },
   {
     group: "Backend",
-    items: ["Node.js", "FastAPI", "Supabase", "Prisma ORM"],
+    items: ["FastAPI", "Node.js", "REST API design", "WebSocket & SSE streaming", "Prisma ORM", "Supabase (PostgreSQL)", "pytest"],
   },
   {
-    group: "AI / ML",
-    items: ["LangChain", "Vector Databases"],
+    group: "AI / LLM",
+    items: ["Ollama (local inference)", "LangChain", "Vector Databases", "LLM function/tool calling", "MCP", "ONNX Runtime", "PyTorch (inference)"],
   },
   {
-    group: "Systems",
-    items: ["Linux (Advanced)", "Docker", "Git", "Vercel", "BLE Protocols", "AES-256"],
+    group: "Systems & DevOps",
+    items: ["Linux (advanced)", "systemd services", "Docker", "Git", "Networking (TCP/UDP, BLE)", "AES-256 encryption", "Tailscale"],
+  },
+  {
+    group: "Frontend",
+    items: ["React", "Next.js", "React Native / Expo", "TailwindCSS", "Framer Motion"],
+  },
+  {
+    group: "Core areas",
+    items: ["System design", "Distributed systems", "Local-first architecture", "Offline-first sync", "Real-time systems", "API architecture"],
   },
 ];
 
 export const interests = [
   { title: "Distributed Systems", desc: "High-availability architecture and consensus protocols." },
-  { title: "Protocols", desc: "BLE mesh networks and custom transport layers." },
+  { title: "Protocols", desc: "Transport layers, BLE, and machine-to-machine communication." },
   { title: "Local-First", desc: "Offline-first apps that sync without owning your data." },
   { title: "Security", desc: "Encryption fundamentals, end-to-end by default." },
 ];
 
 export const achievements = [
   {
-    title: "3rd Place — Technovanta Hackathon",
-    org: "GNDU Department Hackathon",
-    desc: "Developed and pitched a technical solution under high-pressure constraints.",
-    year: "2025",
+    title: "1st Place — Velocity Hackathon 2026",
+    org: "TSS, GNDU",
+    desc: "Built Fermas-VSCode, an in-editor DSA execution and visual debugging extension, within a 4-hour time constraint.",
+    year: "2026",
   },
   {
-    title: "1st Place — Typing Competition",
-    org: "GNDU University",
-    desc: "Highest accuracy and WPM at the university level.",
-    year: "2024",
+    title: "1st Global Overall — Namespace HACKHAZARDS' 2026",
+    org: "Hacker House Goa",
+    desc: "Blinky, team of 4. Handled backend architecture and the Windows-to-Linux port.",
+    year: "2026",
   },
   {
-    title: "3rd Place — Typing Competition",
-    org: "GNDU University",
-    desc: "Consistent high performance in speed-coding and accuracy tests.",
+    title: "3rd Place — Technovista Hackathon",
+    org: "GNDU Departmental",
+    desc: "Departmental hackathon placement.",
     year: "2025",
   },
 ];
 
 export const activity = [
-  "Regularly practice data structures and algorithms on LeetCode and GeeksforGeeks.",
-  "Build experimental open-source tools and developer utilities.",
-  "Advanced Linux user with a focus on developer workflows and system customization.",
+  "Regular data structures & algorithms practice on LeetCode and GeeksforGeeks.",
+  "Merged PR #1 into social-detective (OSINT): CUDA face embedding at 19 ms per face vs 175 ms on CPU (9x faster), plus a pipeline fix that lifted an unmatchable image from 31% to 98.9% match confidence. 114 tests passing.",
+  "Advanced Linux user (Arch Linux daily driver): Hyprland desktop, systemd user services, self-hosted AI infrastructure (Ollama, Docker model gateways).",
 ];
 
 export type Project = {
@@ -90,7 +97,118 @@ export type Project = {
   outcome: string[];
 };
 
+/** Featured — the resume's case-study projects, in priority order. */
 export const projects: Project[] = [
+  {
+    slug: "blinky",
+    name: "Blinky",
+    short:
+      "AI desktop tutor & agent. Agentic LLM tool loop with MCP integration, circuit breakers and tool allowlists, a Windows-to-Linux port, and the Python computer-use backend behind a Rust/Tauri shell.",
+    category: "AI / Desktop Agent",
+    tags: ["1st Global Overall", "Agentic Tool Loop", "MCP"],
+    stack: ["Rust/Tauri", "Python", "TypeScript", "Expo"],
+    link: "https://github.com/KingSahil/Blinky",
+    repo: "https://github.com/KingSahil/Blinky",
+    year: "2026",
+    role: "Backend architecture, Linux port",
+    accent: { r: "167", g: "139", b: "250" },
+    image: "/assets/projects/blinky.png",
+    challenge:
+      "A desktop agent that drives real GUI workflows needs a tool loop that survives bad model outputs, broken tools, and runaway calls — and it had to run on Linux, not just the Windows machine it was born on.",
+    approach: [
+      "Built the agentic LLM tool loop: native OpenAI-style tool calling, MCP schema normalization, step and time budgets, circuit breakers for repeated calls, and tool allowlists — with a JSON-mode fallback for endpoints without tools support.",
+      "Ported the product from Windows-only to Linux: rebuilt the dependency graph and got GUI automation and agent flows working across X11 and Wayland.",
+      "Wrote the Python automation backend (OCR/UIA computer-use layer, LLM routing) behind the Rust/Tauri desktop shell.",
+      "Set up the Expo mobile companion app.",
+    ],
+    outcome: [
+      "1st Global Overall at Namespace HACKHAZARDS' 2026 (Hacker House Goa; team of 4).",
+      "One loop, three surfaces: the same tool loop drives Windows, X11, and Wayland GUI automation.",
+      "Runaway calls get cut by the breaker; untrusted tools never enter the allowlist — the loop is safe by construction.",
+    ],
+  },
+  {
+    slug: "voicenotes",
+    name: "VoiceNotes",
+    short:
+      "Local-first AI voice notes platform. Expo app, FastAPI backend, web dashboard, and Ollama-served local LLM inference — working end to end with zero cloud dependency.",
+    category: "Local-First / AI Platform",
+    tags: ["Local-First", "Offline Sync", "RAG"],
+    stack: ["Expo/React Native", "FastAPI", "Next.js", "Ollama"],
+    year: "2025",
+    role: "Architecture, full-stack development",
+    accent: { r: "34", g: "197", b: "94" },
+    image: "/assets/projects/voicenotes.png",
+    challenge:
+      "Voice notes are the most personal data there is. The platform had to transcribe, chat, and retrieve entirely on-device and on your own machines — working offline first, syncing only when you allow it.",
+    approach: [
+      "Designed the offline-first platform: Expo app, FastAPI backend, web dashboard, and local LLM inference via Ollama — no cloud dependency anywhere in the loop.",
+      "Implemented multi-provider LLM chat that routes each role (router, judge, query variations, titles) to its own model, with an engine-capability ladder and automatic context compaction.",
+      "Built a structured 4-field intent router (needs-context, retrieval query, actions, answer mode) that gates RAG: hybrid search, query expansion, and action proposals behind a user-confirmation gate.",
+      "Shipped an offline-first sync queue, signed-URL audio streaming over Tailscale Funnel (HTTPS), and systemd deployment.",
+    ],
+    outcome: [
+      "Works end to end with no cloud dependency — inference, retrieval, and sync all stay on your machines.",
+      "122+ backend tests passing.",
+      "Actions never fire without the user-confirmation gate; the router decides what context a query actually needs.",
+    ],
+  },
+  {
+    slug: "fermas-vscode",
+    name: "Fermas-VSCode",
+    short:
+      "In-editor code execution & DSA visualizer. An AST step interpreter that runs JS/TS, Python, and Rust beside your code — zero host toolchains, no local runtime installs.",
+    category: "Dev Tools / Visualizer",
+    tags: ["1st Place", "AST Interpreter", "VS Code"],
+    stack: ["TypeScript", "VS Code API", "React", "AST"],
+    link: "https://github.com/Aizen-sys957/fermas-vscode",
+    repo: "https://github.com/Aizen-sys957/fermas-vscode",
+    year: "2026",
+    role: "Execution engine & UI, 4-hour build",
+    accent: { r: "59", g: "130", b: "246" },
+    image: "/assets/projects/fermas-vscode.png",
+    challenge:
+      "Beginners step through code blind — they can't see scopes filling, pointers moving, or the event loop interleaving. Existing tools need full toolchains installed before they show anything at all.",
+    approach: [
+      "Engineered an in-editor execution engine: an AST step interpreter supporting JS/TS, Python, and Rust with zero host toolchains or local runtime installs required.",
+      "Implemented real-time scope introspection, auto-inferred pointer badges (left, right, i) via static index analysis, cell-level read/write glow, and live recursion call-tree unwinding.",
+      "Built the dual-mode architecture: an in-editor secondary sidebar dock with inline CodeLens and inlay hints, paired with concurrency event-loop swimlanes (microtasks vs macrotasks).",
+    ],
+    outcome: [
+      "1st Place at Velocity Hackathon 2026 (TSS, GNDU) — built within a 4-hour constraint.",
+      "Three languages, zero installs: the interpreter is self-contained, so visualization works on a clean machine.",
+      "Recursion and the event loop — the two things beginners can't picture — are rendered live as they happen.",
+    ],
+  },
+  {
+    slug: "raintrace",
+    name: "RainTrace",
+    short:
+      "Hyperlocal rainfall detection & urban flood mesh. A MobileNetV2 + GRU model turns municipal traffic cameras into optical rain gauges feeding a 100 m road-weather lattice.",
+    category: "ML / Geospatial",
+    tags: ["Computer Vision", "Privacy-First", "GIS"],
+    stack: ["Python", "PyTorch", "Leaflet"],
+    year: "2025",
+    role: "Model & mesh architecture",
+    accent: { r: "34", g: "211", b: "238" },
+    image: "/assets/projects/raintrace.png",
+    challenge:
+      "Street-level flood awareness without deploying physical sensors — and without the server ever learning where rain actually is.",
+    approach: [
+      "Trained a MobileNetV2 + GRU spatiotemporal model that turns municipal traffic camera video into optical rain gauges: street-level rainfall detection with no physical sensor hardware.",
+      "Paired the model with a 100 m micro-lattice road-weather mesh for real-time, street-by-street flood awareness.",
+      "Built a companion GIS simulation (Leaflet, Amritsar) with a privacy-first data flow: the server never knows where rain actually is and renders streets purely from sparse tower reports.",
+    ],
+    outcome: [
+      "Street-level rainfall signal from hardware cities already own — traffic cameras.",
+      "Privacy preserved by construction: the server renders from sparse reports, never ground truth.",
+      "The mesh model generalizes to any grid city — Amritsar is the reference deployment.",
+    ],
+  },
+];
+
+/** Archive — earlier work, demoted to the secondary strip but still fully documented. */
+export const archive: Project[] = [
   {
     slug: "blechat",
     name: "BLEchat",
@@ -172,6 +290,18 @@ export const projects: Project[] = [
       "Proxy attendance requires defeating geo-fencing, rotating codes, and OTPs simultaneously — each layer independent.",
     ],
   },
+];
+
+export const allProjects: Project[] = [...projects, ...archive];
+
+/** Compact strip — the resume's "other projects", one line each. */
+export const sideProjects = [
+  { name: "GridWatch", note: "Power outage sentinel: UDP telemetry, Wake-on-LAN, 15 s auto-hibernate countdown." },
+  { name: "Social Detective", note: "OSINT face matching. Merged upstream PR: CUDA embeddings at 19 ms/face, 114 tests passing." },
+  { name: "Voice Indic RAG", note: "Hacker House Goa 2026 build." },
+  { name: "Punjab Rain Mesh", note: "Privacy-first GIS rainfall simulation." },
+  { name: "VoiceOverlay", note: "Offline dictation overlay — on-device whisper + llama." },
+  { name: "AI Video Pipeline", note: "Voice-cloned TTS narration with animated data-viz scenes." },
 ];
 
 export const nav = [

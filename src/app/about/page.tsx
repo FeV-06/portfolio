@@ -7,10 +7,11 @@ export const metadata = {
 
 const skillContext: Record<string, string> = {
   Languages: "the ones i ship in",
-  Frontend: "interfaces that stay quiet",
   Backend: "where the state lives",
-  "AI / ML": "tools, not features",
-  Systems: "the layer underneath",
+  "AI / LLM": "agent loops & local inference",
+  "Systems & DevOps": "the layer underneath",
+  Frontend: "interfaces that stay quiet",
+  "Core areas": "architecture & protocols",
 };
 
 export default function AboutPage() {
@@ -19,13 +20,39 @@ export default function AboutPage() {
       {/* HERO — centered two-line headline (Mirage about pattern) */}
       <section className="px-6 md:px-10 pt-32 md:pt-44 pb-16 flex flex-col items-center text-center">
         <h1 className="text-[2rem] md:text-[3.2rem] font-bold leading-[1.12] max-w-2xl">
-          Systems builder,
+          Backend &amp; systems developer,
           <br />
-          <span className="text-muted">full-stack engineer.</span>
+          <span className="text-muted">distributed &amp; local-first.</span>
         </h1>
         <p className="text-muted text-[0.95rem] md:text-base max-w-xl mt-7 leading-relaxed">
           {profile.bio}
         </p>
+
+        {/* Contact links */}
+        <div className="flex flex-wrap justify-center gap-4 mt-8">
+          <a
+            href={`mailto:${profile.email}`}
+            className="pill !py-1.5 !px-4 !text-[0.8rem]"
+          >
+            {profile.email} ↗
+          </a>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill-ghost !py-1.5 !px-4 !text-[0.8rem] hover:border-white/30 transition-colors"
+          >
+            GitHub ↗
+          </a>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill-ghost !py-1.5 !px-4 !text-[0.8rem] hover:border-white/30 transition-colors"
+          >
+            LinkedIn ↗
+          </a>
+        </div>
       </section>
 
       {/* EXPERTISE — narrative-led directory, not a CV dump */}

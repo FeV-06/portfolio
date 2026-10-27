@@ -1,18 +1,18 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { projects } from "@/lib/data";
+import { allProjects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return allProjects.map((p) => ({ slug: p.slug }));
 }
 
 export default async function ProjectPage({
   params,
 }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const project = allProjects.find((p) => p.slug === slug);
   if (!project) notFound();
 
   const a = project.accent;
@@ -149,8 +149,9 @@ export default async function ProjectPage({
       <section className="px-6 md:px-10 mt-20 max-w-3xl mx-auto">
         <p className="label mb-6 text-center">More work</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {projects
+          {allProjects
             .filter((p) => p.slug !== project.slug)
+            .slice(0, 2)
             .map((p) => (
               <Link
                 key={p.slug}

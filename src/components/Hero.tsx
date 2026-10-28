@@ -74,15 +74,8 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
         <span className="text-[0.65rem] text-faint mt-1">NODES [ 1 – 5 ]</span>
       </div>
 
-      {/* Central Brand Headline / Wordmark Overlay */}
-      <div className="relative my-auto pointer-events-none select-none text-center z-10 flex flex-col items-center justify-center pt-6">
-        <h1 className="text-[8.5vw] md:text-[5vw] font-bold uppercase tracking-tight text-foreground/95 drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]">
-          {alias}
-        </h1>
-        <p className="text-[0.7rem] md:text-[0.76rem] font-mono tracking-[0.2em] text-faint uppercase -mt-1.5 bg-[#050505]/80 px-3 py-0.5 rounded-full border border-hairline backdrop-blur-sm">
-          Studio // Distributed Systems
-        </p>
-      </div>
+      {/* Central Brand Headline / Wordmark Overlay Removed for Unobstructed Globe Focus */}
+
 
       {/* ── Interactive HUD Floating Waypoint Card ── */}
       <AnimatePresence>

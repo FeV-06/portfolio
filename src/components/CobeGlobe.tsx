@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import createGlobe, { type Globe } from "cobe";
 
 export interface Waypoint {
@@ -90,10 +90,18 @@ export function CobeGlobe({
   const targetPhiRef = useRef<number | null>(null);
   const targetThetaRef = useRef<number | null>(null);
 
-  const isDraggingRef = useRef(false);
+  // Inertial Throw Physics
+  const velPhiRef = useRef<number>(0);
+  const velThetaRef = useRef<number>(0);
+
   const pointerDownRef = useRef(false);
   const prevXRef = useRef(0);
   const prevYRef = useRef(0);
+
+  // Projected waypoint node screen positions
+  const [pinPositions, setPinPositions] = useState<
+    Record<string, { x: number; y: number; visible: boolean }>
+  >({});
 
   // Target angles when activeWaypointId changes
   useEffect(() => {
@@ -117,6 +125,8 @@ export function CobeGlobe({
 
     targetPhiRef.current = curPhi + diffPhi;
     targetThetaRef.current = targetTheta;
+    velPhiRef.current = 0;
+    velThetaRef.current = 0;
   }, [activeWaypointId]);
 
   useEffect(() => {
@@ -126,14 +136,14 @@ export function CobeGlobe({
     let width = canvas.clientWidth || 800;
     let height = canvas.clientHeight || 800;
 
-    // Marker styling: Warm amber (#ca8a04 -> [0.79, 0.54, 0.02]), bone white for others
+    // Marker styling: Warm amber (#ca8a04 -> [0.85, 0.58, 0.05]) for active/base, bone white for others
     const markers = WAYPOINTS.map((wp) => {
       const isFocused = wp.id === activeWaypointId;
       const isBase = wp.id === "amritsar";
       return {
         id: wp.id,
         location: [wp.lat, wp.lng] as [number, number],
-        size: isFocused ? 0.09 : isBase ? 0.075 : 0.06,
+        size: isFocused ? 0.09 : isBase ? 0.075 : 0.055,
         color: (isFocused || isBase
           ? [0.85, 0.58, 0.05]
           : [0.88, 0.88, 0.92]) as [number, number, number],
@@ -181,11 +191,13 @@ export function CobeGlobe({
 
     let animId = 0;
     let lastTime = performance.now();
+    let tickCount = 0;
 
     const renderLoop = (now: number) => {
       animId = requestAnimationFrame(renderLoop);
       const delta = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
+      tickCount++;
 
       // Handle Smooth Rotation Tweening to Waypoint
       if (targetPhiRef.current !== null && targetThetaRef.current !== null) {
@@ -203,14 +215,52 @@ export function CobeGlobe({
           targetThetaRef.current = null;
         }
       } else if (!pointerDownRef.current) {
-        // Slow ambient rotation when idle
-        phiRef.current += 0.035 * delta;
+        // Inertial Throw Decay + Slow Ambient Drift
+        phiRef.current += velPhiRef.current + 0.035 * delta;
+        thetaRef.current = Math.max(
+          -Math.PI * 0.38,
+          Math.min(Math.PI * 0.38, thetaRef.current + velThetaRef.current)
+        );
+
+        velPhiRef.current *= 0.94;
+        velThetaRef.current *= 0.94;
       }
 
       globe.update({
         phi: phiRef.current,
         theta: thetaRef.current,
       });
+
+      // Update Waypoint Screen Projections every 2 frames for 60fps performance
+      if (tickCount % 2 === 0) {
+        const PI = Math.PI;
+        const curPhi = phiRef.current;
+        const curTheta = thetaRef.current;
+        const cosTheta = Math.cos(curTheta);
+        const sinTheta = Math.sin(curTheta);
+        const cosPhi = Math.cos(curPhi);
+        const sinPhi = Math.sin(curPhi);
+
+        const newPos: Record<string, { x: number; y: number; visible: boolean }> = {};
+        for (const wp of WAYPOINTS) {
+          const r = (wp.lat * PI) / 180;
+          const a = (wp.lng * PI) / 180 - PI;
+          const cosLat = Math.cos(r);
+          const sinLat = Math.sin(r);
+          const t = [-cosLat * Math.cos(a), sinLat, cosLat * Math.sin(a)];
+
+          const c = cosPhi * t[0] + sinPhi * t[2];
+          const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
+          const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
+
+          newPos[wp.id] = {
+            x: ((c + 1) / 2) * 100,
+            y: ((-s + 1) / 2) * 100,
+            visible: vis > 0.15,
+          };
+        }
+        setPinPositions(newPos);
+      }
     };
 
     animId = requestAnimationFrame(renderLoop);
@@ -234,11 +284,12 @@ export function CobeGlobe({
     };
   }, [activeWaypointId]);
 
-  // Pointer Drag Interaction
+  // Pointer Drag & Inertia Interaction
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     pointerDownRef.current = true;
-    isDraggingRef.current = false;
+    velPhiRef.current = 0;
+    velThetaRef.current = 0;
     prevXRef.current = e.clientX;
     prevYRef.current = e.clientY;
   };
@@ -248,15 +299,17 @@ export function CobeGlobe({
     const dx = e.clientX - prevXRef.current;
     const dy = e.clientY - prevYRef.current;
 
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-      isDraggingRef.current = true;
-    }
+    const dPhi = dx * 0.005;
+    const dTheta = dy * 0.005;
 
-    phiRef.current += dx * 0.005;
+    phiRef.current += dPhi;
     thetaRef.current = Math.max(
       -Math.PI * 0.38,
-      Math.min(Math.PI * 0.38, thetaRef.current + dy * 0.005)
+      Math.min(Math.PI * 0.38, thetaRef.current + dTheta)
     );
+
+    velPhiRef.current = dPhi * 0.4;
+    velThetaRef.current = dTheta * 0.4;
 
     prevXRef.current = e.clientX;
     prevYRef.current = e.clientY;
@@ -275,11 +328,75 @@ export function CobeGlobe({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
     >
-      <canvas
-        ref={canvasRef}
-        style={{ width: "100%", height: "100%", maxWidth: "1000px", maxHeight: "1000px", margin: "0 auto" }}
-        className="w-full h-full aspect-square mx-auto block"
-      />
+      {/* Outer Astrometry Framing Ring */}
+      <div className="absolute w-[86vw] h-[86vw] max-w-[880px] max-h-[880px] rounded-full border border-white/[0.04] pointer-events-none" />
+      <div className="absolute w-[94vw] h-[94vw] max-w-[960px] max-h-[960px] rounded-full border border-dashed border-white/[0.025] pointer-events-none" />
+
+      {/* The 3D Cobe Canvas */}
+      <div className="relative w-full h-full max-w-[950px] max-h-[950px] aspect-square mx-auto">
+        <canvas
+          ref={canvasRef}
+          style={{ width: "100%", height: "100%" }}
+          className="w-full h-full block"
+        />
+
+        {/* Precision Screen-Space Waypoint Overlays */}
+        {WAYPOINTS.map((wp) => {
+          const pos = pinPositions[wp.id];
+          if (!pos || !pos.visible) return null;
+
+          const isFocused = wp.id === activeWaypointId;
+          const isBase = wp.id === "amritsar";
+
+          return (
+            <button
+              key={wp.id}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onSelectWaypoint) {
+                  onSelectWaypoint(isFocused ? null : wp);
+                }
+              }}
+              style={{
+                left: `${pos.x}%`,
+                top: `${pos.y}%`,
+                transform: "translate(-50%, -50%)",
+              }}
+              className="absolute z-20 pointer-events-auto group flex items-center gap-1.5 focus:outline-none cursor-pointer select-none"
+              title={`${wp.name} — Click to focus`}
+            >
+              {/* Precision Reticle Crosshair */}
+              <div
+                className={`relative flex items-center justify-center transition-all duration-200 ${
+                  isFocused ? "scale-125" : "group-hover:scale-110"
+                }`}
+              >
+                <div
+                  className={`w-2.5 h-2.5 rounded-full border transition-colors ${
+                    isFocused || isBase
+                      ? "border-accent bg-accent"
+                      : "border-white/60 bg-white/20 group-hover:border-accent group-hover:bg-accent"
+                  }`}
+                />
+                {(isFocused || isBase) && (
+                  <div className="absolute inset-0 rounded-full border border-accent animate-ping opacity-75" />
+                )}
+              </div>
+
+              {/* Minimalist Micro Label */}
+              <span
+                className={`hidden sm:inline-block text-[0.62rem] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded transition-all backdrop-blur-sm ${
+                  isFocused
+                    ? "bg-accent/20 border border-accent/60 text-white font-bold"
+                    : "bg-black/60 border border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
+                }`}
+              >
+                {wp.id.toUpperCase()}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

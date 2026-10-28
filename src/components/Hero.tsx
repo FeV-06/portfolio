@@ -47,8 +47,8 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
 
   return (
     <section className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-4 pb-12">
-      {/* 3D WebGL Cobe Globe Canvas Stage */}
-      <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
+      {/* 3D WebGL Cobe Globe Canvas Stage — Elevated to reveal lower hemisphere */}
+      <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center -translate-y-8 md:-translate-y-14">
         <CobeGlobe
           className="w-full h-full"
           activeWaypointId={activeWaypointId}
@@ -57,7 +57,7 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
       </div>
 
       {/* Subtle Studio Mirage Radial Vignette */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1]">
+      <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1] -translate-y-8 md:-translate-y-14">
         <div className="w-[80vw] h-[80vw] max-w-[850px] max-h-[850px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
       </div>
 

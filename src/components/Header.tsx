@@ -40,7 +40,7 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#050505]/75 backdrop-blur-md border-b border-hairline/60">
       <div className="relative flex items-center justify-between px-6 md:px-10 py-4 w-full">
-        {/* Left: Back Button */}
+        {/* Left: Back Button (Subpages) / GitHub Pill (Home Only) */}
         <div className="flex items-center gap-3 min-w-[120px]">
           {!isHome ? (
             <button
@@ -55,7 +55,14 @@ export function Header() {
               <span className="font-medium tracking-wide">Back</span>
             </button>
           ) : (
-            <div className="w-8 h-8" />
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex pill !py-1.5 !px-3.5 !text-[0.8rem]"
+            >
+              GitHub ↗
+            </a>
           )}
         </div>
 
@@ -95,16 +102,6 @@ export function Header() {
 
           {/* Studio Mirage Ambient Audio Button */}
           <AudioPlayer />
-
-          {/* High-contrast Pill CTA */}
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex pill !py-1.5 !px-3.5 !text-[0.8rem]"
-          >
-            GitHub ↗
-          </a>
         </nav>
       </div>
     </header>

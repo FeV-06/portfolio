@@ -170,6 +170,13 @@ export function CobeGlobe({
       arcHeight: 0.22,
     });
 
+    // Ensure Cobe's injected wrapper container stays strictly centered in the viewport
+    if (canvas.parentElement) {
+      canvas.parentElement.style.display = "flex";
+      canvas.parentElement.style.alignItems = "center";
+      canvas.parentElement.style.justifyContent = "center";
+    }
+
     globeRef.current = globe;
 
     let animId = 0;
@@ -270,8 +277,8 @@ export function CobeGlobe({
     >
       <canvas
         ref={canvasRef}
-        style={{ width: "100%", height: "100%", maxWidth: "1000px", maxHeight: "1000px" }}
-        className="w-full h-full aspect-square"
+        style={{ width: "100%", height: "100%", maxWidth: "1000px", maxHeight: "1000px", margin: "0 auto" }}
+        className="w-full h-full aspect-square mx-auto block"
       />
     </div>
   );

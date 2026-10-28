@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { usePortfolioStore } from "@/lib/store";
 
 /**
  * Studio Mirage-style audio controller "(s »)"
@@ -8,7 +9,8 @@ import { useEffect, useRef, useState } from "react";
  * Features smooth gain fading and an animated canvas/bar visualizer.
  */
 export function AudioPlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const isPlaying = usePortfolioStore((s) => s.audioPlaying);
+  const setIsPlaying = usePortfolioStore((s) => s.setAudioPlaying);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const isPlayingRef = useRef(false);

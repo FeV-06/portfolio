@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { CobeGlobe, WAYPOINTS, type Waypoint } from "@/components/CobeGlobe";
+import { usePortfolioStore } from "@/lib/store";
 
 type HeroProps = {
   alias: string;
@@ -13,7 +14,9 @@ type HeroProps = {
 };
 
 export function Hero({ alias, bio, left, right }: HeroProps) {
-  const [selectedWaypoint, setSelectedWaypoint] = useState<Waypoint | null>(null);
+  const activeWaypointId = usePortfolioStore((s) => s.activeWaypointId);
+  const setActiveWaypoint = usePortfolioStore((s) => s.setActiveWaypoint);
+  const selectedWaypoint = WAYPOINTS.find((w) => w.id === activeWaypointId) || null;
 
   // Keyboard shortcut listener: keys 1..5 cycle through waypoints
   useEffect(() => {
@@ -26,14 +29,14 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
       }
       const num = parseInt(e.key, 10);
       if (num >= 1 && num <= WAYPOINTS.length) {
-        setSelectedWaypoint(WAYPOINTS[num - 1]);
+        setActiveWaypoint(WAYPOINTS[num - 1].id);
       } else if (e.key === "Escape") {
-        setSelectedWaypoint(null);
+        setActiveWaypoint(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [setActiveWaypoint]);
 
   const scrollToExplore = () => {
     window.scrollTo({
@@ -48,8 +51,8 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
       <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
         <CobeGlobe
           className="w-full h-full"
-          activeWaypointId={selectedWaypoint ? selectedWaypoint.id : null}
-          onSelectWaypoint={(wp) => setSelectedWaypoint(wp)}
+          activeWaypointId={activeWaypointId}
+          onSelectWaypoint={(wp) => setActiveWaypoint(wp ? wp.id : null)}
         />
       </div>
 
@@ -93,7 +96,7 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
                 {selectedWaypoint.badge}
               </span>
               <button
-                onClick={() => setSelectedWaypoint(null)}
+                onClick={() => setActiveWaypoint(null)}
                 className="text-faint hover:text-foreground text-xs px-1.5 py-0.5 rounded transition-colors cursor-pointer"
                 aria-label="Dismiss waypoint preview"
               >
@@ -147,7 +150,7 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
             return (
               <button
                 key={wp.id}
-                onClick={() => setSelectedWaypoint(isSelected ? null : wp)}
+                onClick={() => setActiveWaypoint(isSelected ? null : wp.id)}
                 className={`relative px-3 py-1 rounded-full text-[0.72rem] md:text-[0.76rem] font-mono transition-colors duration-150 cursor-pointer flex items-center gap-1.5 select-none ${
                   isSelected
                     ? "text-foreground font-semibold"

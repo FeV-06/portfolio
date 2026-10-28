@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { AnimatePresence, motion } from "framer-motion";
 import { profile, projects, archive } from "@/lib/data";
+import { usePortfolioStore } from "@/lib/store";
 
 export function CommandPalette() {
-  const [open, setOpen] = useState(false);
+  const open = usePortfolioStore((s) => s.commandPaletteOpen);
+  const setOpen = usePortfolioStore((s) => s.setCommandPaletteOpen);
+  const toggleOpen = usePortfolioStore((s) => s.toggleCommandPalette);
   const router = useRouter();
 
   // Toggle on ⌘K, Ctrl+K, or /
@@ -19,7 +22,7 @@ export function CommandPalette() {
 
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !isInput)) {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        toggleOpen();
       }
       if (e.key === "Escape") {
         setOpen(false);

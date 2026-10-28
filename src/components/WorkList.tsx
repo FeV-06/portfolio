@@ -10,6 +10,8 @@ import {
 } from "framer-motion";
 import type { Project } from "@/lib/data";
 
+import { usePortfolioStore } from "@/lib/store";
+
 const CATEGORIES = [
   { id: "all", label: "All Systems" },
   { id: "winners", label: "Hackathon Winners 🏆" },
@@ -20,7 +22,8 @@ const CATEGORIES = [
 export function WorkList({ items }: { items: Project[] }) {
   const [active, setActive] = useState<Project | null>(null);
   const [hasMoved, setHasMoved] = useState(false);
-  const [filter, setFilter] = useState("all");
+  const filter = usePortfolioStore((s) => s.workFilter);
+  const setFilter = usePortfolioStore((s) => s.setWorkFilter);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { InteractiveBackground } from "@/components/InteractiveBackground";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased grain`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col relative bg-[#050505]">
+        <InteractiveBackground />
         <Header />
         <SmoothScroll>
           <main className="flex-1 pt-16">{children}</main>

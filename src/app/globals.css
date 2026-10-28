@@ -264,3 +264,19 @@ body {
   filter: blur(70px);
   opacity: 0.5;
 }
+
+/* ── animated architecture beam flow ──────────────────────────── */
+@keyframes stroke-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.stroke-animate {
+  stroke-dasharray: 6 6;
+  animation: stroke-flow 1.2s linear infinite;
+}
+

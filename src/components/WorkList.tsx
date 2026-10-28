@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   AnimatePresence,
   motion,
@@ -10,29 +10,91 @@ import {
 } from "framer-motion";
 import type { Project } from "@/lib/data";
 
-/**
- * Studio Mirage-style Work Index with dynamic cursor-bound preview card
- * and sibling row dimming on hover.
- */
+const CATEGORIES = [
+  { id: "all", label: "All Systems" },
+  { id: "winners", label: "Hackathon Winners 🏆" },
+  { id: "ai", label: "AI & Agents" },
+  { id: "local-first", label: "Local-First & Mesh" },
+];
+
 export function WorkList({ items }: { items: Project[] }) {
   const [active, setActive] = useState<Project | null>(null);
+  const [hasMoved, setHasMoved] = useState(false);
+  const [filter, setFilter] = useState("all");
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 320, damping: 30, mass: 0.5 });
   const sy = useSpring(my, { stiffness: 320, damping: 30, mass: 0.5 });
 
+  const filteredItems = useMemo(() => {
+    if (filter === "winners") {
+      return items.filter(
+        (p) =>
+          p.tags.some((t) => t.includes("1st")) ||
+          p.slug === "blinky" ||
+          p.slug === "fermas-vscode"
+      );
+    }
+    if (filter === "ai") {
+      return items.filter(
+        (p) =>
+          p.category.toLowerCase().includes("ai") ||
+          p.tags.some((t) => t.toLowerCase().includes("ai") || t.toLowerCase().includes("rag"))
+      );
+    }
+    if (filter === "local-first") {
+      return items.filter(
+        (p) =>
+          p.category.toLowerCase().includes("local") ||
+          p.tags.some((t) => t.toLowerCase().includes("offline") || t.toLowerCase().includes("local") || t.toLowerCase().includes("mesh"))
+      );
+    }
+    return items;
+  }, [items, filter]);
+
   return (
     <div
       onMouseMove={(e) => {
+        setHasMoved(true);
         mx.set(e.clientX);
         my.set(e.clientY);
       }}
-      onMouseLeave={() => setActive(null)}
+      onMouseLeave={() => {
+        setActive(null);
+        setHasMoved(false);
+      }}
       className="relative"
     >
+      {/* Category Filter Navigation Bar */}
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        {CATEGORIES.map((cat) => {
+          const isSelected = filter === cat.id;
+          return (
+            <button
+              key={cat.id}
+              onClick={() => setFilter(cat.id)}
+              className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer select-none ${
+                isSelected
+                  ? "text-white font-semibold"
+                  : "text-faint hover:text-foreground hover:bg-white/[0.04]"
+              }`}
+            >
+              {isSelected && (
+                <motion.div
+                  layoutId="active-work-filter"
+                  className="absolute inset-0 rounded-full bg-white/10 border border-white/20"
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10">{cat.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <ul className="divide-y divide-hairline border-t border-hairline">
-        {items.map((project) => {
+        {filteredItems.map((project) => {
           const isCurrentActive = active?.slug === project.slug;
           const isOtherActive = active !== null && !isCurrentActive;
 
@@ -84,7 +146,7 @@ export function WorkList({ items }: { items: Project[] }) {
 
       {/* Cursor-bound floating preview card */}
       <AnimatePresence>
-        {active && (
+        {active && hasMoved && (
           <motion.div
             key={active.slug}
             initial={{ opacity: 0, scale: 0.92, y: 10 }}
@@ -118,7 +180,7 @@ export function WorkList({ items }: { items: Project[] }) {
                   </span>
                   <span className="label-caps font-mono">{active.year}</span>
                 </div>
-                <p className="text-muted text-[0.74rem] line-clamp-2 leading-relaxed">
+                <p className="text-muted text-[0.74rem] line-clamp-2 leading-relaxed font-normal">
                   {active.short}
                 </p>
                 <div className="flex items-center justify-between border-t border-hairline/80 mt-2.5 pt-2 text-[0.7rem] font-mono text-faint">

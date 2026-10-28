@@ -30,8 +30,8 @@ export function ProjectDiagram({ project }: { project: Project }) {
         <text x="256" y="60" fontSize="9" fill={text} fontFamily={mono}>tool-calling model</text>
 
         {/* Tool loop arrows: LLM <-> tools */}
-        <path d="M248 74 C 200 110, 190 130, 176 158" fill="none" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-k)" />
-        <path d="M392 74 C 440 110, 450 130, 464 158" fill="none" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-k)" />
+        <path d="M248 74 C 200 110, 190 130, 176 158" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k)" />
+        <path d="M392 74 C 440 110, 450 130, 464 158" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k)" />
 
         {/* Loop guards */}
         <rect x="120" y="160" width="130" height="34" rx="17" fill="none" stroke={accentFaint} />
@@ -82,8 +82,8 @@ export function ProjectDiagram({ project }: { project: Project }) {
         ))}
 
         {/* Sync queue */}
-        <path d="M100 68 L100 96" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-v)" />
-        <path d="M250 68 L250 96" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-v)" />
+        <path d="M100 68 L100 96" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
+        <path d="M250 68 L250 96" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
         <rect x="40" y="98" width="290" height="30" rx="15" fill="none" stroke={accentFaint} />
         <text x="52" y="117" fontSize="9" fill={accent} fontFamily={mono}>offline-first sync queue</text>
         <text x="200" y="117" fontSize="8" fill={text} fontFamily={mono}>works → queues → syncs</text>
@@ -94,14 +94,14 @@ export function ProjectDiagram({ project }: { project: Project }) {
         <text x="58" y="186" fontSize="9" fill={text} fontFamily={mono}>4-field intent router · rag gate · user-confirm</text>
 
         {/* Model ladder */}
-        <path d="M330 176 L400 176" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-v)" />
+        <path d="M330 176 L400 176" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
         <rect x="402" y="146" width="100" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="414" y="168" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ollama</text>
         <text x="414" y="184" fontSize="8" fill={text} fontFamily={mono}>router · judge · titles</text>
         <text x="414" y="196" fontSize="8" fill={text} fontFamily={mono}>per-role models</text>
 
         {/* Storage */}
-        <path d="M502 176 L560 176" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-v)" />
+        <path d="M502 176 L560 176" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
         <rect x="562" y="146" width="70" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="574" y="168" fontSize="9" fill={textBright} fontFamily={mono}>local</text>
         <text x="574" y="182" fontSize="8" fill={text} fontFamily={mono}>audio +</text>
@@ -130,20 +130,20 @@ export function ProjectDiagram({ project }: { project: Project }) {
         <text x="54" y="66" fontSize="8" fill={text} fontFamily={mono}>js/ts · python · rust</text>
 
         {/* AST parse */}
-        <path d="M190 53 L250 53" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-f)" />
+        <path d="M190 53 L250 53" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
         <rect x="252" y="30" width="120" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="264" y="50" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ast</text>
         <text x="264" y="66" fontSize="8" fill={text} fontFamily={mono}>parse → tree</text>
 
         {/* Interpreter */}
-        <path d="M372 53 L430 53" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-f)" />
+        <path d="M372 53 L430 53" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
         <rect x="432" y="20" width="170" height="66" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="446" y="42" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">step interpreter</text>
         <text x="446" y="60" fontSize="8" fill={text} fontFamily={mono}>zero host toolchains</text>
         <text x="446" y="74" fontSize="8" fill={text} fontFamily={mono}>no runtime installs</text>
 
         {/* Introspection outputs */}
-        <path d="M517 86 C 517 130, 460 150, 430 168" fill="none" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-f)" />
+        <path d="M517 86 C 517 130, 460 150, 430 168" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
         <rect x="80" y="170" width="350" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="94" y="190" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">live introspection</text>
         <text x="94" y="208" fontSize="8" fill={text} fontFamily={mono}>scope watch · pointer badges (left, right, i) · read/write glow · recursion call-tree</text>
@@ -179,13 +179,13 @@ export function ProjectDiagram({ project }: { project: Project }) {
         <text x="40" y="86" fontSize="9" fill={text} fontFamily={mono}>municipal traffic cameras</text>
 
         {/* Model */}
-        <path d="M300 44 L370 44" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-r)" />
+        <path d="M300 44 L370 44" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r)" />
         <rect x="372" y="18" width="230" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
         <text x="386" y="40" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">mobilenetv2 + gru</text>
         <text x="386" y="58" fontSize="8" fill={text} fontFamily={mono}>spatiotemporal — video → rain signal</text>
 
         {/* Lattice */}
-        <path d="M487 70 L487 108" stroke={accentFaint} strokeWidth="1.4" markerEnd="url(#arrow-r)" />
+        <path d="M487 70 L487 108" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r)" />
         <rect x="40" y="110" width="560" height="88" rx="12" fill="rgba(255,255,255,0.02)" stroke={lineFaint} />
         {Array.from({ length: 7 }).map((_, row) =>
           Array.from({ length: 14 }).map((_, col) => (

@@ -197,6 +197,7 @@ export function CommandPalette() {
                     className="py-1 text-[10px] font-mono uppercase text-faint tracking-wider px-2 [&_[cmdk-group-heading]]:py-1.5"
                   >
                     {[
+                      { label: "Download Resume (.pdf)", href: "/Gourish_Julka_Resume.pdf", tag: "Verified 2026 PDF" },
                       { label: "Email (Direct)", href: `mailto:${profile.email}`, tag: profile.email },
                       { label: "GitHub Profile", href: profile.github, tag: "github.com/FeV-06" },
                       { label: "LinkedIn", href: profile.linkedin, tag: "linkedin.com/in/fev" },

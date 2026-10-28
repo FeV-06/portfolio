@@ -17,8 +17,9 @@ export function Header() {
           <Link href="/" className="text-[1.15rem] font-bold tracking-tight uppercase hover:text-white transition-colors">
             {profile.alias}
           </Link>
-          <span className="hidden sm:inline-block text-[0.7rem] font-mono text-faint px-2 py-0.5 rounded border border-white/5 bg-white/[0.02]">
-            MIRAGE CORE
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.68rem] font-mono text-emerald-400/90 px-2.5 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.04]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            NODE ONLINE
           </span>
         </div>
 

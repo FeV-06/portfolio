@@ -22,6 +22,10 @@ interface PortfolioState {
   // Selected Works Filter
   workFilter: string;
   setWorkFilter: (filter: string) => void;
+
+  // Full-screen Projects Stage Active (Controls navbar slide-up behavior)
+  isProjectsStageActive: boolean;
+  setIsProjectsStageActive: (active: boolean) => void;
 }
 
 export const usePortfolioStore = create<PortfolioState>()((set, get) => ({
@@ -54,4 +58,7 @@ export const usePortfolioStore = create<PortfolioState>()((set, get) => ({
 
   workFilter: "all",
   setWorkFilter: (filter) => set({ workFilter: filter }),
+
+  isProjectsStageActive: false,
+  setIsProjectsStageActive: (active) => set({ isProjectsStageActive: active }),
 }));

@@ -1,15 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+} from "framer-motion";
 import type { Project } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { BorderBeam } from "@/components/BorderBeam";
+import { usePortfolioStore } from "@/lib/store";
 
 export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const setIsProjectsStageActive = usePortfolioStore((s) => s.setIsProjectsStageActive);
 
   // Lock to prevent scroll events from fighting programmatic click transitions
   const isClickingRef = useRef(false);
@@ -32,25 +41,77 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Option A: Multi-tab media stage state (Visual HUD, SVG Blueprint, Live Telemetry)
   const [activeMediaTab, setActiveMediaTab] = useState<"visual" | "blueprint" | "telemetry">("visual");
 
-  // Option B: Scrubbing scroll physics with deadband hysteresis
+  // Track viewport width for responsive mobile scale
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // ── Scroll timeline & Container Scroll Animation Physics ──
+  // Phase 1 (0.00..0.14): Entry Tilt & Zoom In (16deg -> 0deg, scale 0.88 -> 1.0)
+  // Phase 2 (0.14..0.86): Locked 100% Full-Screen Stage (0deg, scale 1.0)
+  // Phase 3 (0.86..1.00): Exit Zoom Out (scale 1.0 -> 0.88, rotateX 0deg -> -8deg)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
+  const rotateX = useTransform(
+    scrollYProgress,
+    [0, 0.14, 0.86, 1],
+    isMobile ? [10, 0, 0, -6] : [16, 0, 0, -8]
+  );
+
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.14, 0.86, 1],
+    isMobile ? [0.93, 1, 1, 0.93] : [0.88, 1, 1, 0.88]
+  );
+
+  const borderRadius = useTransform(
+    scrollYProgress,
+    [0, 0.14, 0.86, 1],
+    ["24px", "0px", "0px", "24px"]
+  );
+
+  // Synchronize Navbar hide/show & Scrubbing between 14% and 86%
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    // Navbar slide-up: triggers when container approaches navbar (latest >= 0.02)
+    // and returns when past zoom-out exit (latest <= 0.96)
+    const inProjectsStage = latest >= 0.02 && latest <= 0.96;
+    setIsProjectsStageActive(inProjectsStage);
+
     if (isClickingRef.current) return;
 
     const count = projects.length;
+    const scrubStart = 0.14;
+    const scrubEnd = 0.86;
+    const scrubRange = scrubEnd - scrubStart;
+
+    if (latest < scrubStart) {
+      if (activeIndexRef.current !== 0) setActiveIndex(0);
+      return;
+    }
+    if (latest > scrubEnd) {
+      if (activeIndexRef.current !== count - 1) setActiveIndex(count - 1);
+      return;
+    }
+
+    const scrubProgress = (latest - scrubStart) / scrubRange;
     const currentIdx = activeIndexRef.current;
     const step = 1 / count;
-    const hysteresis = 0.035; // 3.5% deadband to eliminate boundary jitter
+    const hysteresis = 0.035; // 3.5% deadband hysteresis to eliminate boundary jitter
 
     let newIdx = currentIdx;
-    if (latest > (currentIdx + 1) * step + hysteresis && currentIdx < count - 1) {
-      newIdx = Math.min(count - 1, Math.floor(latest * count));
-    } else if (latest < currentIdx * step - hysteresis && currentIdx > 0) {
-      newIdx = Math.max(0, Math.floor(latest * count));
+    if (scrubProgress > (currentIdx + 1) * step + hysteresis && currentIdx < count - 1) {
+      newIdx = Math.min(count - 1, Math.floor(scrubProgress * count));
+    } else if (scrubProgress < currentIdx * step - hysteresis && currentIdx > 0) {
+      newIdx = Math.max(0, Math.floor(scrubProgress * count));
     }
 
     if (newIdx !== currentIdx) {
@@ -58,16 +119,23 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     }
   });
 
+  // Reset navbar state on unmount
+  useEffect(() => {
+    return () => {
+      setIsProjectsStageActive(false);
+    };
+  }, [setIsProjectsStageActive]);
+
   const scrollToProject = (targetIdx: number) => {
     if (!containerRef.current) return;
     const clamped = Math.max(0, Math.min(targetIdx, projects.length - 1));
-    
+
     // Lock scroll-change updates during programmatic navigation
     isClickingRef.current = true;
     if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
     clickTimeoutRef.current = setTimeout(() => {
       isClickingRef.current = false;
-    }, 750);
+    }, 850);
 
     setActiveIndex(clamped);
 
@@ -76,8 +144,11 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     const totalScrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
 
     if (totalScrollableDistance > 0) {
-      // Target the safe center of the project's scrub slot: (clamped + 0.5) / count
-      const targetProgress = (clamped + 0.5) / projects.length;
+      // Calculate target within Phase 2 locked full-screen stage
+      const scrubStart = 0.14;
+      const scrubEnd = 0.86;
+      const scrubRange = scrubEnd - scrubStart;
+      const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
       const scrollTarget = containerTop + targetProgress * totalScrollableDistance;
 
       const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { onComplete?: () => void }) => void } }).__lenis;
@@ -97,467 +168,481 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const accentHex = `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`;
 
   return (
-    <section className="relative w-full border-t border-hairline">
-      {/* Scroll track spanning multiple viewports for inertia scrub */}
-      <div ref={containerRef} className="relative h-[360vh] w-full">
-        {/* Sticky Pinned 100vh Viewport Stage */}
-        <div className="sticky top-0 h-[100dvh] w-full flex flex-col justify-between px-4 sm:px-6 md:px-10 py-6 overflow-hidden bg-[#050505]">
-          {/* Subtle Ambient Radial Lighting */}
-          <div
-            className="absolute pointer-events-none rounded-full blur-[140px] opacity-15 z-0 transition-colors duration-700"
+    <section className="relative w-full border-t border-hairline bg-[#050505]">
+      {/* Scroll track spanning multiple viewports (420vh) for full-screen entry, scrub, and zoom-out */}
+      <div ref={containerRef} className="relative h-[420vh] w-full">
+        {/* Sticky 100vh Full-Screen Stage with 3D Perspective */}
+        <div
+          className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden"
+          style={{ perspective: "1200px" }}
+        >
+          {/* Animated Container Card (Aceternity-style ContainerScroll with Studio Mirage Noir Tokens) */}
+          <motion.div
             style={{
-              width: "55vw",
-              height: "55vw",
-              right: "5%",
-              top: "15%",
-              background: accentHex,
+              rotateX,
+              scale,
+              borderRadius,
+              transformStyle: "preserve-3d",
             }}
-          />
+            className="relative w-full h-full flex flex-col justify-between px-4 sm:px-6 md:px-8 xl:px-12 py-4 md:py-6 overflow-hidden bg-[#050505] shadow-2xl transition-shadow duration-300 border border-white/10"
+          >
+            {/* Subtle Ambient Radial Lighting */}
+            <div
+              className="absolute pointer-events-none rounded-full blur-[140px] opacity-15 z-0 transition-colors duration-700"
+              style={{
+                width: "55vw",
+                height: "55vw",
+                right: "5%",
+                top: "15%",
+                background: accentHex,
+              }}
+            />
 
-          {/* Section Deck Header Bar */}
-          <div className="relative z-10 flex items-center justify-between pb-3 border-b border-hairline/60 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/10 bg-white/[0.03] text-accent font-semibold">
-                DECK 0{activeIndex + 1} / 0{projects.length}
-              </span>
-              <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
-                Featured Systems
-              </h2>
-              <span className="hidden sm:inline-block text-xs font-mono text-faint">
-                // INERTIA SCRUB DECK
-              </span>
-            </div>
-
-            {/* Stepper Buttons & Scrubber Hint */}
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-faint hidden md:inline mr-2">
-                SCROLL OR SELECT DECK:
-              </span>
-              <button
-                onClick={() => scrollToProject(activeIndex - 1)}
-                disabled={activeIndex === 0}
-                className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
-                aria-label="Previous project deck"
-              >
-                ← PREV
-              </button>
-              <button
-                onClick={() => scrollToProject(activeIndex + 1)}
-                disabled={activeIndex === projects.length - 1}
-                className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
-                aria-label="Next project deck"
-              >
-                NEXT →
-              </button>
-            </div>
-          </div>
-
-          {/* Main Stage Grid Container — Fluid max width for widescreen / 2K displays */}
-          <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
-            {/* ── LEFT COLUMN: Option C's Expandable Technical Dossier (5 cols on laptop, 4.5 cols on wide) ── */}
-            <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-4 flex flex-col justify-between space-y-4 max-h-[75vh] overflow-y-auto pr-1 scrollbar-none">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current.slug}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="space-y-4"
-                >
-                  {/* Category & Year */}
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1.5">
-                      <span className="label-caps font-mono">{current.year}</span>
-                      <span className="text-faint text-xs">•</span>
-                      <span className="text-faint text-xs font-mono">{current.category}</span>
-                    </div>
-
-                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
-                      {current.name}
-                    </h3>
-
-                    <p className="text-muted text-xs sm:text-sm leading-relaxed mt-2 font-normal line-clamp-2 md:line-clamp-3">
-                      {current.short}
-                    </p>
-                  </div>
-
-                  {/* ── Option C Expandable Sub-Components (Accordion Dossier with Multi-Open & Smooth Collapse) ── */}
-                  <div className="space-y-2 border-t border-hairline/70 pt-3">
-                    {/* 01. The Challenge */}
-                    <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
-                      <button
-                        onClick={() => toggleSection("challenge")}
-                        className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
-                      >
-                        <span className="font-semibold tracking-wide">01 // THE CHALLENGE</span>
-                        <motion.span
-                          animate={{ rotate: openSections.challenge ? 45 : 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          className="text-accent font-bold text-sm inline-block select-none"
-                        >
-                          +
-                        </motion.span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {openSections.challenge && (
-                          <motion.div
-                            key="challenge-content"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{
-                              opacity: 1,
-                              height: "auto",
-                              transition: {
-                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.2, delay: 0.05 },
-                              },
-                            }}
-                            exit={{
-                              opacity: 0,
-                              height: 0,
-                              transition: {
-                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.15 },
-                              },
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-3.5 pb-3 pt-0.5 text-xs text-muted leading-relaxed font-normal">
-                              {current.challenge}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-
-                    {/* 02. Architectural Approach */}
-                    <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
-                      <button
-                        onClick={() => toggleSection("approach")}
-                        className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
-                      >
-                        <span className="font-semibold tracking-wide">02 // ARCHITECTURAL APPROACH</span>
-                        <motion.span
-                          animate={{ rotate: openSections.approach ? 45 : 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          className="text-accent font-bold text-sm inline-block select-none"
-                        >
-                          +
-                        </motion.span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {openSections.approach && (
-                          <motion.div
-                            key="approach-content"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{
-                              opacity: 1,
-                              height: "auto",
-                              transition: {
-                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.2, delay: 0.05 },
-                              },
-                            }}
-                            exit={{
-                              opacity: 0,
-                              height: 0,
-                              transition: {
-                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.15 },
-                              },
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-foreground/80 leading-relaxed font-mono">
-                              {current.approach.slice(0, 3).map((step, idx) => (
-                                <div key={idx} className="flex gap-2 items-start">
-                                  <span className="text-accent font-bold shrink-0">↳</span>
-                                  <span className="line-clamp-2">{step}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-
-                    {/* 03. Concrete Outcomes & Tests */}
-                    <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
-                      <button
-                        onClick={() => toggleSection("outcome")}
-                        className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
-                      >
-                        <span className="font-semibold tracking-wide">03 // CONCRETE OUTCOMES &amp; TESTS</span>
-                        <motion.span
-                          animate={{ rotate: openSections.outcome ? 45 : 0 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          className="text-accent font-bold text-sm inline-block select-none"
-                        >
-                          +
-                        </motion.span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {openSections.outcome && (
-                          <motion.div
-                            key="outcome-content"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{
-                              opacity: 1,
-                              height: "auto",
-                              transition: {
-                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.2, delay: 0.05 },
-                              },
-                            }}
-                            exit={{
-                              opacity: 0,
-                              height: 0,
-                              transition: {
-                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                                opacity: { duration: 0.15 },
-                              },
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-emerald-400/90 leading-relaxed font-mono">
-                              {current.outcome.map((res, idx) => (
-                                <div key={idx} className="flex gap-2 items-start">
-                                  <span className="text-accent font-bold shrink-0">✓</span>
-                                  <span className="text-foreground/80">{res}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  </div>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {current.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="tag font-mono text-[11px] !py-0.5 !px-2.5"
-                        style={{
-                          borderColor: `rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.35)`,
-                          color: `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`,
-                          background: `rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.08)`,
-                        }}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* CTAs */}
-                  <div className="flex items-center gap-4 pt-1">
-                    <Link
-                      href={`/work/${current.slug}`}
-                      className="pill !py-1.5 !px-4 !text-xs font-semibold"
-                    >
-                      Case study →
-                    </Link>
-                    {current.link && (
-                      <a
-                        href={current.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-muted hover:text-foreground sweep"
-                      >
-                        View repo ↗
-                      </a>
-                    )}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* ── RIGHT COLUMN: Option A's Multi-Tab High-DPI Media Bay (7-8 Cols, Dynamic Height) ── */}
-            <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8 h-[clamp(420px,68vh,820px)] rounded-2xl border border-white/10 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group">
-              {/* Dynamic Border Glow Beam */}
-              <BorderBeam
-                size={480}
-                duration={12}
-                borderWidth={1.5}
-                colorFrom={accentHex}
-                colorTo="#ffffff"
-              />
-
-              {/* Option A: Media Switcher Tab Header Bar */}
-              <div className="relative z-20 flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-hairline bg-black/60 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <button
-                    onClick={() => setActiveMediaTab("visual")}
-                    className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
-                      activeMediaTab === "visual"
-                        ? "bg-white/10 text-foreground font-semibold shadow-inner"
-                        : "text-faint hover:text-muted"
-                    }`}
-                  >
-                    HUD Visual Artifact
-                  </button>
-                  <button
-                    onClick={() => setActiveMediaTab("blueprint")}
-                    className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
-                      activeMediaTab === "blueprint"
-                        ? "bg-white/10 text-foreground font-semibold shadow-inner"
-                        : "text-faint hover:text-muted"
-                    }`}
-                  >
-                    SVG Architecture Blueprint
-                  </button>
-                  <button
-                    onClick={() => setActiveMediaTab("telemetry")}
-                    className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
-                      activeMediaTab === "telemetry"
-                        ? "bg-white/10 text-foreground font-semibold shadow-inner"
-                        : "text-faint hover:text-muted"
-                    }`}
-                  >
-                    Live Log Stream
-                  </button>
-                </div>
-
-                <span className="text-[10px] font-mono text-faint hidden sm:inline">
-                  RESOLUTION: 100% FLUID (DYNAMIC)
+            {/* Section Deck Header Bar */}
+            <div className="relative z-10 flex items-center justify-between pb-3 border-b border-hairline/60 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/10 bg-white/[0.03] text-accent font-semibold">
+                  DECK 0{activeIndex + 1} / 0{projects.length}
+                </span>
+                <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+                  Featured Systems
+                </h2>
+                <span className="hidden sm:inline-block text-xs font-mono text-faint">
+                  // FULL-SCREEN INERTIA SCRUB
                 </span>
               </div>
 
-              {/* Media Viewport Canvas */}
-              <div className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center p-3 sm:p-4">
-                <AnimatePresence mode="wait">
-                  {activeMediaTab === "visual" && (
-                    <motion.div
-                      key={`visual-${current.slug}`}
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.25 }}
-                      className="w-full h-full relative rounded-xl overflow-hidden flex flex-col justify-between border border-white/5 bg-[#050508]"
-                    >
-                      {/* High-Res Visual Image Asset */}
-                      <img
-                        src={current.image}
-                        alt={current.name}
-                        className="absolute inset-0 w-full h-full object-cover object-center opacity-90 transition-transform duration-700 group-hover:scale-[1.02]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-transparent to-[#08080c]/60 pointer-events-none" />
-
-                      {/* Ambient Accent Glow inside Artifact */}
-                      <div
-                        className="absolute pointer-events-none rounded-full blur-[90px] opacity-25 z-[1]"
-                        style={{
-                          width: "320px",
-                          height: "320px",
-                          right: "-20px",
-                          bottom: "-20px",
-                          background: accentHex,
-                        }}
-                      />
-
-                      {/* Top Bar Status */}
-                      <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-faint border-b border-white/10 bg-black/60 backdrop-blur-md px-3 py-2 rounded-t-xl">
-                        <span className="flex items-center gap-2">
-                          <span
-                            className="w-2 h-2 rounded-full animate-ping"
-                            style={{ background: accentHex }}
-                          />
-                          PROTOCOL ACTIVE // {current.slug.toUpperCase()}
-                        </span>
-                        <span>ROLE: {current.role}</span>
-                      </div>
-
-                      {/* Bottom Micro-Badge Metadata (Option A Style) */}
-                      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-faint bg-black/70 backdrop-blur-md px-3 py-2 rounded-b-xl border-t border-white/10 mt-auto">
-                        <span className="text-foreground/80">HIGH-DPI COMPRESSED ARTIFACT</span>
-                        <span className="text-accent font-semibold">1200 × 750 NATIVE</span>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {activeMediaTab === "blueprint" && (
-                    <motion.div
-                      key={`blueprint-${current.slug}`}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="w-full h-full flex items-center justify-center p-4 sm:p-8 bg-black/50 rounded-xl overflow-hidden border border-white/5"
-                    >
-                      <div className="w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl">
-                        <ProjectDiagram project={current} />
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {activeMediaTab === "telemetry" && (
-                    <motion.div
-                      key={`telemetry-${current.slug}`}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="w-full h-full font-mono text-xs p-5 sm:p-6 bg-[#050508] rounded-xl overflow-y-auto space-y-2.5 border border-white/5"
-                    >
-                      <div className="text-faint">&gt; [KERNEL_BOOT] Target: {current.slug.toUpperCase()}</div>
-                      <div className="text-foreground/80">&gt; Runtime status: 100% offline-first · verified architecture</div>
-                      <div className="text-accent">&gt; Stack: {current.stack.join(" • ")}</div>
-                      <div className="text-muted leading-relaxed pt-1">
-                        &gt; Challenge: "{current.challenge}"
-                      </div>
-                      <div className="text-emerald-400 pt-1 space-y-1">
-                        &gt; Verified outcomes:
-                        {current.outcome.map((o, idx) => (
-                          <div key={idx} className="ml-4 text-foreground/75 text-[11px]">
-                            ↳ {o}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-faint text-[10px] pt-3">
-                        [END TELEMETRY STREAM // VERIFICATION CONFIRMED]
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+              {/* Stepper Buttons & Scrubber Hint */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono text-faint hidden md:inline mr-2">
+                  SCROLL OR SELECT DECK:
+                </span>
+                <button
+                  onClick={() => scrollToProject(activeIndex - 1)}
+                  disabled={activeIndex === 0}
+                  className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
+                  aria-label="Previous project deck"
+                >
+                  ← PREV
+                </button>
+                <button
+                  onClick={() => scrollToProject(activeIndex + 1)}
+                  disabled={activeIndex === projects.length - 1}
+                  className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
+                  aria-label="Next project deck"
+                >
+                  NEXT →
+                </button>
               </div>
             </div>
-          </div>
 
-          {/* Bottom Scrub Progress Rail (Option B Navigation) */}
-          <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto pt-3 border-t border-hairline/60 flex items-center gap-2 sm:gap-4">
-            {projects.map((p, i) => {
-              const isActive = activeIndex === i;
-              return (
-                <button
-                  key={p.slug}
-                  onClick={() => scrollToProject(i)}
-                  className="flex-1 flex flex-col gap-1.5 cursor-pointer text-left group select-none"
-                  aria-label={`Jump to project ${p.name}`}
-                >
-                  <div className="relative h-1 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
-                        isActive ? "bg-accent opacity-100" : "bg-transparent opacity-0"
-                      }`}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono h-3.5">
-                    <span className={`truncate transition-colors duration-200 ${isActive ? "text-foreground font-bold" : "text-faint group-hover:text-muted"}`}>
-                      0{i + 1} {p.name}
-                    </span>
-                    <span
-                      className={`text-accent text-[9px] hidden sm:inline transition-opacity duration-200 shrink-0 ml-1 ${
-                        isActive ? "opacity-100 font-semibold" : "opacity-0 pointer-events-none select-none"
+            {/* Main Stage Grid Container — Fluid max width for widescreen / 2K displays */}
+            <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
+              {/* ── LEFT COLUMN: Option C's Expandable Technical Dossier (5 cols on laptop, 4.5 cols on wide) ── */}
+              <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-4 flex flex-col justify-between space-y-4 max-h-[75vh] overflow-y-auto pr-1 scrollbar-none">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={current.slug}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-4"
+                  >
+                    {/* Category & Year */}
+                    <div>
+                      <div className="flex items-center gap-2.5 mb-1.5">
+                        <span className="label-caps font-mono">{current.year}</span>
+                        <span className="text-faint text-xs">•</span>
+                        <span className="text-faint text-xs font-mono">{current.category}</span>
+                      </div>
+
+                      <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
+                        {current.name}
+                      </h3>
+
+                      <p className="text-muted text-xs sm:text-sm leading-relaxed mt-2 font-normal line-clamp-2 md:line-clamp-3">
+                        {current.short}
+                      </p>
+                    </div>
+
+                    {/* ── Option C Expandable Sub-Components (Accordion Dossier with Multi-Open & Smooth Collapse) ── */}
+                    <div className="space-y-2 border-t border-hairline/70 pt-3">
+                      {/* 01. The Challenge */}
+                      <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
+                        <button
+                          onClick={() => toggleSection("challenge")}
+                          className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
+                        >
+                          <span className="font-semibold tracking-wide">01 // THE CHALLENGE</span>
+                          <motion.span
+                            animate={{ rotate: openSections.challenge ? 45 : 0 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            className="text-accent font-bold text-sm inline-block select-none"
+                          >
+                            +
+                          </motion.span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {openSections.challenge && (
+                            <motion.div
+                              key="challenge-content"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{
+                                opacity: 1,
+                                height: "auto",
+                                transition: {
+                                  height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.2, delay: 0.05 },
+                                },
+                              }}
+                              exit={{
+                                opacity: 0,
+                                height: 0,
+                                transition: {
+                                  height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.15 },
+                                },
+                              }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-3.5 pb-3 pt-0.5 text-xs text-muted leading-relaxed font-normal">
+                                {current.challenge}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      {/* 02. Architectural Approach */}
+                      <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
+                        <button
+                          onClick={() => toggleSection("approach")}
+                          className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
+                        >
+                          <span className="font-semibold tracking-wide">02 // ARCHITECTURAL APPROACH</span>
+                          <motion.span
+                            animate={{ rotate: openSections.approach ? 45 : 0 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            className="text-accent font-bold text-sm inline-block select-none"
+                          >
+                            +
+                          </motion.span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {openSections.approach && (
+                            <motion.div
+                              key="approach-content"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{
+                                opacity: 1,
+                                height: "auto",
+                                transition: {
+                                  height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.2, delay: 0.05 },
+                                },
+                              }}
+                              exit={{
+                                opacity: 0,
+                                height: 0,
+                                transition: {
+                                  height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.15 },
+                                },
+                              }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-foreground/80 leading-relaxed font-mono">
+                                {current.approach.slice(0, 3).map((step, idx) => (
+                                  <div key={idx} className="flex gap-2 items-start">
+                                    <span className="text-accent font-bold shrink-0">↳</span>
+                                    <span className="line-clamp-2">{step}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      {/* 03. Concrete Outcomes & Tests */}
+                      <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
+                        <button
+                          onClick={() => toggleSection("outcome")}
+                          className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
+                        >
+                          <span className="font-semibold tracking-wide">03 // CONCRETE OUTCOMES &amp; TESTS</span>
+                          <motion.span
+                            animate={{ rotate: openSections.outcome ? 45 : 0 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            className="text-accent font-bold text-sm inline-block select-none"
+                          >
+                            +
+                          </motion.span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {openSections.outcome && (
+                            <motion.div
+                              key="outcome-content"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{
+                                opacity: 1,
+                                height: "auto",
+                                transition: {
+                                  height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.2, delay: 0.05 },
+                                },
+                              }}
+                              exit={{
+                                opacity: 0,
+                                height: 0,
+                                transition: {
+                                  height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                  opacity: { duration: 0.15 },
+                                },
+                              }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-emerald-400/90 leading-relaxed font-mono">
+                                {current.outcome.map((res, idx) => (
+                                  <div key={idx} className="flex gap-2 items-start">
+                                    <span className="text-accent font-bold shrink-0">✓</span>
+                                    <span className="text-foreground/80">{res}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {current.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="tag font-mono text-[11px] !py-0.5 !px-2.5"
+                          style={{
+                            borderColor: `rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.35)`,
+                            color: `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`,
+                            background: `rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.08)`,
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* CTAs */}
+                    <div className="flex items-center gap-4 pt-1">
+                      <Link
+                        href={`/work/${current.slug}`}
+                        className="pill !py-1.5 !px-4 !text-xs font-semibold"
+                      >
+                        Case study →
+                      </Link>
+                      {current.link && (
+                        <a
+                          href={current.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-muted hover:text-foreground sweep"
+                        >
+                          View repo ↗
+                        </a>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* ── RIGHT COLUMN: Option A's Multi-Tab High-DPI Media Bay (7-8 Cols, Dynamic Height) ── */}
+              <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8 h-[clamp(420px,68vh,820px)] rounded-2xl border border-white/10 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group">
+                {/* Dynamic Border Glow Beam */}
+                <BorderBeam
+                  size={480}
+                  duration={12}
+                  borderWidth={1.5}
+                  colorFrom={accentHex}
+                  colorTo="#ffffff"
+                />
+
+                {/* Option A: Media Switcher Tab Header Bar */}
+                <div className="relative z-20 flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-hairline bg-black/60 backdrop-blur-md">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <button
+                      onClick={() => setActiveMediaTab("visual")}
+                      className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
+                        activeMediaTab === "visual"
+                          ? "bg-white/10 text-foreground font-semibold shadow-inner"
+                          : "text-faint hover:text-muted"
                       }`}
                     >
-                      ACTIVE
-                    </span>
+                      HUD Visual Artifact
+                    </button>
+                    <button
+                      onClick={() => setActiveMediaTab("blueprint")}
+                      className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
+                        activeMediaTab === "blueprint"
+                          ? "bg-white/10 text-foreground font-semibold shadow-inner"
+                          : "text-faint hover:text-muted"
+                      }`}
+                    >
+                      SVG Architecture Blueprint
+                    </button>
+                    <button
+                      onClick={() => setActiveMediaTab("telemetry")}
+                      className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-mono transition-colors cursor-pointer select-none ${
+                        activeMediaTab === "telemetry"
+                          ? "bg-white/10 text-foreground font-semibold shadow-inner"
+                          : "text-faint hover:text-muted"
+                      }`}
+                    >
+                      Live Log Stream
+                    </button>
                   </div>
-                </button>
-              );
-            })}
-          </div>
+
+                  <span className="text-[10px] font-mono text-faint hidden sm:inline">
+                    RESOLUTION: 100% FLUID (DYNAMIC)
+                  </span>
+                </div>
+
+                {/* Media Viewport Canvas */}
+                <div className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center p-3 sm:p-4">
+                  <AnimatePresence mode="wait">
+                    {activeMediaTab === "visual" && (
+                      <motion.div
+                        key={`visual-${current.slug}`}
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.25 }}
+                        className="w-full h-full relative rounded-xl overflow-hidden flex flex-col justify-between border border-white/5 bg-[#050508]"
+                      >
+                        {/* High-Res Visual Image Asset */}
+                        <img
+                          src={current.image}
+                          alt={current.name}
+                          className="absolute inset-0 w-full h-full object-cover object-center opacity-90 transition-transform duration-700 group-hover:scale-[1.02]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-transparent to-[#08080c]/60 pointer-events-none" />
+
+                        {/* Ambient Accent Glow inside Artifact */}
+                        <div
+                          className="absolute pointer-events-none rounded-full blur-[90px] opacity-25 z-[1]"
+                          style={{
+                            width: "320px",
+                            height: "320px",
+                            right: "-20px",
+                            bottom: "-20px",
+                            background: accentHex,
+                          }}
+                        />
+
+                        {/* Top Bar Status */}
+                        <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-faint border-b border-white/10 bg-black/60 backdrop-blur-md px-3 py-2 rounded-t-xl">
+                          <span className="flex items-center gap-2">
+                            <span
+                              className="w-2 h-2 rounded-full animate-ping"
+                              style={{ background: accentHex }}
+                            />
+                            PROTOCOL ACTIVE // {current.slug.toUpperCase()}
+                          </span>
+                          <span>ROLE: {current.role}</span>
+                        </div>
+
+                        {/* Bottom Micro-Badge Metadata (Option A Style) */}
+                        <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-faint bg-black/70 backdrop-blur-md px-3 py-2 rounded-b-xl border-t border-white/10 mt-auto">
+                          <span className="text-foreground/80">HIGH-DPI COMPRESSED ARTIFACT</span>
+                          <span className="text-accent font-semibold">1200 × 750 NATIVE</span>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {activeMediaTab === "blueprint" && (
+                      <motion.div
+                        key={`blueprint-${current.slug}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="w-full h-full flex items-center justify-center p-4 sm:p-8 bg-black/50 rounded-xl overflow-hidden border border-white/5"
+                      >
+                        <div className="w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl">
+                          <ProjectDiagram project={current} />
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {activeMediaTab === "telemetry" && (
+                      <motion.div
+                        key={`telemetry-${current.slug}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="w-full h-full font-mono text-xs p-5 sm:p-6 bg-[#050508] rounded-xl overflow-y-auto space-y-2.5 border border-white/5"
+                      >
+                        <div className="text-faint">&gt; [KERNEL_BOOT] Target: {current.slug.toUpperCase()}</div>
+                        <div className="text-foreground/80">&gt; Runtime status: 100% offline-first · verified architecture</div>
+                        <div className="text-accent">&gt; Stack: {current.stack.join(" • ")}</div>
+                        <div className="text-muted leading-relaxed pt-1">
+                          &gt; Challenge: "{current.challenge}"
+                        </div>
+                        <div className="text-emerald-400 pt-1 space-y-1">
+                          &gt; Verified outcomes:
+                          {current.outcome.map((o, idx) => (
+                            <div key={idx} className="ml-4 text-foreground/75 text-[11px]">
+                              ↳ {o}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="text-faint text-[10px] pt-3">
+                          [END TELEMETRY STREAM // VERIFICATION CONFIRMED]
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Scrub Progress Rail (Option B Navigation) */}
+            <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto pt-3 border-t border-hairline/60 flex items-center gap-2 sm:gap-4">
+              {projects.map((p, i) => {
+                const isActive = activeIndex === i;
+                return (
+                  <button
+                    key={p.slug}
+                    onClick={() => scrollToProject(i)}
+                    className="flex-1 flex flex-col gap-1.5 cursor-pointer text-left group select-none"
+                    aria-label={`Jump to project ${p.name}`}
+                  >
+                    <div className="relative h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
+                          isActive ? "bg-accent opacity-100" : "bg-transparent opacity-0"
+                        }`}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-mono h-3.5">
+                      <span className={`truncate transition-colors duration-200 ${isActive ? "text-foreground font-bold" : "text-faint group-hover:text-muted"}`}>
+                        0{i + 1} {p.name}
+                      </span>
+                      <span
+                        className={`text-accent text-[9px] hidden sm:inline transition-opacity duration-200 shrink-0 ml-1 ${
+                          isActive ? "opacity-100 font-semibold" : "opacity-0 pointer-events-none select-none"
+                        }`}
+                      >
+                        ACTIVE
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

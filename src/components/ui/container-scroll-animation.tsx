@@ -1,0 +1,121 @@
+"use client";
+
+import React, { useRef, useEffect, useState } from "react";
+import { useScroll, useTransform, motion, MotionValue, useMotionValueEvent } from "framer-motion";
+import { usePortfolioStore } from "@/lib/store";
+
+interface ContainerScrollProps {
+  titleComponent?: React.ReactNode;
+  children: (props: {
+    scrollYProgress: MotionValue<number>;
+    isStageLocked: boolean;
+  }) => React.ReactNode;
+  className?: string;
+}
+
+export const ContainerScroll = ({
+  titleComponent,
+  children,
+  className = "",
+}: ContainerScrollProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isStageLocked, setIsStageLocked] = useState(false);
+
+  const setIsProjectsStageActive = usePortfolioStore((s) => s.setIsProjectsStageActive);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Track stage active state to smoothly slide the navbar up & down
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    // When container enters viewport and approaches navbar (>= 0.02)
+    // until it finishes zooming out and exits (<= 0.96)
+    const inProjectsStage = latest >= 0.02 && latest <= 0.96;
+    setIsProjectsStageActive(inProjectsStage);
+
+    // Locked full-screen stage between 15% and 85%
+    const locked = latest >= 0.14 && latest <= 0.86;
+    if (locked !== isStageLocked) {
+      setIsStageLocked(locked);
+    }
+  });
+
+  // Unset on unmount
+  useEffect(() => {
+    return () => {
+      setIsProjectsStageActive(false);
+    };
+  }, [setIsProjectsStageActive]);
+
+  // Phase 1 (0..0.15): Entry Tilt & Zoom In (18deg -> 0deg, 0.88 -> 1.0)
+  // Phase 2 (0.15..0.85): Locked 100% Full-Screen Stage (0deg, scale 1.0)
+  // Phase 3 (0.85..1.0): Exit Zoom Out & Tilt (1.0 -> 0.88, 0deg -> -10deg)
+  const rotateX = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.85, 1],
+    isMobile ? [10, 0, 0, -6] : [18, 0, 0, -10]
+  );
+
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.85, 1],
+    isMobile ? [0.92, 1, 1, 0.92] : [0.88, 1, 1, 0.88]
+  );
+
+  const borderRadius = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.85, 1],
+    ["24px", "0px", "0px", "24px"]
+  );
+
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.05, 0.92, 1],
+    [0.7, 1, 1, 0.8]
+  );
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative w-full h-[400vh] ${className}`}
+    >
+      {/* Sticky 100vh Full-Screen Stage */}
+      <div
+        className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden"
+        style={{ perspective: "1200px" }}
+      >
+        <motion.div
+          style={{
+            rotateX,
+            scale,
+            borderRadius,
+            opacity,
+            transformStyle: "preserve-3d",
+          }}
+          className="relative w-full h-full flex flex-col justify-between bg-[#050505] overflow-hidden shadow-2xl transition-shadow duration-300"
+        >
+          {titleComponent && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none select-none">
+              {titleComponent}
+            </div>
+          )}
+
+          {/* Children receive the scroll progress and lock status */}
+          {children({ scrollYProgress, isStageLocked })}
+        </motion.div>
+      </div>
+    </div>
+  );
+};

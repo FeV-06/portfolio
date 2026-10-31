@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { profile } from "@/lib/data";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -15,6 +15,9 @@ export function Header() {
   const pushHistory = usePortfolioStore((s) => s.pushHistory);
   const popHistory = usePortfolioStore((s) => s.popHistory);
   const history = usePortfolioStore((s) => s.history);
+  const isProjectsStageActive = usePortfolioStore((s) => s.isProjectsStageActive);
+
+  const [isTopHovered, setIsTopHovered] = useState(false);
 
   // Track page visits in Zustand history
   useEffect(() => {
@@ -36,9 +39,26 @@ export function Header() {
 
   const isHome = pathname === "/";
   const hasHistory = history.length > 1;
+  const isHidden = isProjectsStageActive && !isTopHovered;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#050505]/75 backdrop-blur-md border-b border-hairline/60">
+    <>
+      {/* Top Hover Detection Strip: low-width horizontal strip at the top to reveal navbar */}
+      {isProjectsStageActive && (
+        <div
+          onMouseEnter={() => setIsTopHovered(true)}
+          className="fixed top-0 left-1/2 -translate-x-1/2 w-64 md:w-96 h-3.5 z-[60] cursor-pointer"
+          title="Hover to reveal navigation"
+        />
+      )}
+
+      <header
+        onMouseEnter={() => setIsTopHovered(true)}
+        onMouseLeave={() => setIsTopHovered(false)}
+        className={`fixed top-0 left-0 right-0 z-50 bg-[#050505]/85 backdrop-blur-md border-b border-hairline/60 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isHidden ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
       <div className="relative flex items-center justify-between px-6 md:px-10 py-4 w-full">
         {/* Left: Back Button (Subpages) / GitHub Pill (Home Only) */}
         <div className="flex items-center gap-3 min-w-[120px]">
@@ -105,5 +125,6 @@ export function Header() {
         </nav>
       </div>
     </header>
+    </>
   );
 }

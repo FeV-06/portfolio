@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePortfolioStore } from "@/lib/store";
 
 interface Particle {
   x: number;
@@ -90,6 +91,11 @@ export function InteractiveBackground() {
 
     const render = () => {
       animId = requestAnimationFrame(render);
+
+      // Skip heavy background re-drawing when full-screen projects stage covers viewport
+      if (usePortfolioStore.getState().isProjectsStageActive) {
+        return;
+      }
 
       // Clear with true noir ground
       ctx.fillStyle = "#050505";

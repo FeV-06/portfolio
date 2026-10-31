@@ -98,10 +98,9 @@ export function CobeGlobe({
   const prevXRef = useRef(0);
   const prevYRef = useRef(0);
 
-  // Projected waypoint node screen positions
-  const [pinPositions, setPinPositions] = useState<
-    Record<string, { x: number; y: number; visible: boolean }>
-  >({});
+  // Direct DOM pin references to avoid re-rendering entire React component tree at 30fps
+  const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const isVisibleRef = useRef<boolean>(true);
 
   // Target angles when activeWaypointId changes
   useEffect(() => {
@@ -167,7 +166,7 @@ export function CobeGlobe({
       theta: thetaRef.current,
       dark: 1,
       diffuse: 1.4,
-      mapSamples: 24000,
+      mapSamples: 16000,
       mapBrightness: 5.2,
       mapBaseBrightness: 0.04,
       // Refined Monochromatic & Amber Palette (Mirage Noir)
@@ -231,7 +230,7 @@ export function CobeGlobe({
         theta: thetaRef.current,
       });
 
-      // Update Waypoint Screen Projections every 2 frames for 60fps performance
+      // Update Waypoint Screen Projections via direct DOM style updates (zero React re-renders)
       if (tickCount % 2 === 0) {
         const PI = Math.PI;
         const curPhi = phiRef.current;
@@ -241,8 +240,10 @@ export function CobeGlobe({
         const cosPhi = Math.cos(curPhi);
         const sinPhi = Math.sin(curPhi);
 
-        const newPos: Record<string, { x: number; y: number; visible: boolean }> = {};
         for (const wp of WAYPOINTS) {
+          const btn = pinRefs.current[wp.id];
+          if (!btn) continue;
+
           const r = (wp.lat * PI) / 180;
           const a = (wp.lng * PI) / 180 - PI;
           const cosLat = Math.cos(r);
@@ -253,17 +254,41 @@ export function CobeGlobe({
           const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
           const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
 
-          newPos[wp.id] = {
-            x: ((c + 1) / 2) * 100,
-            y: ((-s + 1) / 2) * 100,
-            visible: vis > 0.15,
-          };
+          if (vis > 0.15) {
+            btn.style.display = "flex";
+            btn.style.left = `${((c + 1) / 2) * 100}%`;
+            btn.style.top = `${((-s + 1) / 2) * 100}%`;
+          } else {
+            btn.style.display = "none";
+          }
         }
-        setPinPositions(newPos);
       }
     };
 
     animId = requestAnimationFrame(renderLoop);
+
+    // Pause WebGL rendering loop when globe is scrolled off-screen
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting) {
+          if (animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        } else {
+          if (!animId) {
+            lastTime = performance.now();
+            animId = requestAnimationFrame(renderLoop);
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    if (canvas.parentElement) {
+      observer.observe(canvas.parentElement);
+    }
 
     const onResize = () => {
       if (!canvas) return;
@@ -278,7 +303,8 @@ export function CobeGlobe({
     window.addEventListener("resize", onResize);
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId) cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener("resize", onResize);
       globe.destroy();
     };
@@ -342,15 +368,15 @@ export function CobeGlobe({
 
         {/* Precision Screen-Space Waypoint Overlays */}
         {WAYPOINTS.map((wp) => {
-          const pos = pinPositions[wp.id];
-          if (!pos || !pos.visible) return null;
-
           const isFocused = wp.id === activeWaypointId;
           const isBase = wp.id === "amritsar";
 
           return (
             <button
               key={wp.id}
+              ref={(el) => {
+                pinRefs.current[wp.id] = el;
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 if (onSelectWaypoint) {
@@ -358,8 +384,7 @@ export function CobeGlobe({
                 }
               }}
               style={{
-                left: `${pos.x}%`,
-                top: `${pos.y}%`,
+                display: "none",
                 transform: "translate(-50%, -50%)",
               }}
               className="absolute z-20 pointer-events-auto group flex items-center gap-1.5 focus:outline-none cursor-pointer select-none"

@@ -75,12 +75,6 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     isMobile ? [0.90, 1, 1, 0.92] : [0.82, 1, 1, 0.88]
   );
 
-  const borderRadius = useTransform(
-    scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    ["32px", "0px", "0px", "28px"]
-  );
-
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Navbar slide-up: triggers as container climbs past mid-screen toward top (latest >= 0.10)
@@ -178,25 +172,25 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
           className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden"
           style={{ perspective: "1200px" }}
         >
-          {/* Animated Container Card (Aceternity-style ContainerScroll with Studio Mirage Noir Tokens) */}
+          {/* Animated Container Card with GPU-accelerated transforms (60fps/120fps smooth) */}
           <motion.div
             style={{
               rotateX,
               scale,
-              borderRadius,
-              transformStyle: "preserve-3d",
+              willChange: "transform",
+              transform: "translateZ(0)",
             }}
-            className="relative w-full h-full flex flex-col justify-between px-4 sm:px-6 md:px-8 xl:px-12 py-4 md:py-6 overflow-hidden bg-[#050505] shadow-2xl transition-shadow duration-300 border border-white/10"
+            className="relative w-full h-full flex flex-col justify-between px-4 sm:px-6 md:px-8 xl:px-12 py-4 md:py-6 overflow-hidden bg-[#050505] shadow-2xl border border-white/10 rounded-2xl md:rounded-3xl"
           >
-            {/* Subtle Ambient Radial Lighting */}
+            {/* GPU-native ambient radial lighting (0ms Gaussian blur cost) */}
             <div
-              className="absolute pointer-events-none rounded-full blur-[140px] opacity-15 z-0 transition-colors duration-700"
+              className="absolute pointer-events-none z-0 transition-opacity duration-700"
               style={{
-                width: "55vw",
-                height: "55vw",
+                width: "60vw",
+                height: "60vw",
                 right: "5%",
-                top: "15%",
-                background: accentHex,
+                top: "10%",
+                background: `radial-gradient(circle, rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.14) 0%, rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.03) 45%, transparent 70%)`,
               }}
             />
 
@@ -460,16 +454,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
               </div>
 
               {/* ── RIGHT COLUMN: Option A's Multi-Tab High-DPI Media Bay (7-8 Cols, Dynamic Height) ── */}
-              <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8 h-[clamp(420px,68vh,820px)] rounded-2xl border border-white/10 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group">
-                {/* Dynamic Border Glow Beam */}
-                <BorderBeam
-                  size={480}
-                  duration={12}
-                  borderWidth={1.5}
-                  colorFrom={accentHex}
-                  colorTo="#ffffff"
-                />
-
+              <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8 h-[clamp(420px,68vh,820px)] rounded-2xl border border-white/10 hover:border-white/20 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group transition-colors duration-300">
                 {/* Option A: Media Switcher Tab Header Bar */}
                 <div className="relative z-20 flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-hairline bg-black/60 backdrop-blur-md">
                   <div className="flex items-center gap-1.5 sm:gap-2">
@@ -530,15 +515,15 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-transparent to-[#08080c]/60 pointer-events-none" />
 
-                        {/* Ambient Accent Glow inside Artifact */}
+                        {/* GPU-native ambient accent glow inside artifact (0ms blur cost) */}
                         <div
-                          className="absolute pointer-events-none rounded-full blur-[90px] opacity-25 z-[1]"
+                          className="absolute pointer-events-none z-[1] transition-opacity duration-500"
                           style={{
                             width: "320px",
                             height: "320px",
                             right: "-20px",
                             bottom: "-20px",
-                            background: accentHex,
+                            background: `radial-gradient(circle, rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.22) 0%, rgba(${current.accent.r}, ${current.accent.g}, ${current.accent.b}, 0.05) 50%, transparent 70%)`,
                           }}
                         />
 

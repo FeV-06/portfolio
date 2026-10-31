@@ -70,7 +70,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
           />
 
           {/* Section Deck Header Bar */}
-          <div className="relative z-10 flex items-center justify-between pb-4 border-b border-hairline/60 w-full max-w-7xl mx-auto">
+          <div className="relative z-10 flex items-center justify-between pb-3 border-b border-hairline/60 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto">
             <div className="flex items-center gap-3">
               <span className="text-xs font-mono px-2 py-0.5 rounded border border-white/10 bg-white/[0.03] text-accent font-semibold">
                 DECK 0{activeIndex + 1} / 0{projects.length}
@@ -107,10 +107,10 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             </div>
           </div>
 
-          {/* Main Stage Grid Container */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            {/* ── LEFT COLUMN: Option C's Expandable Technical Dossier (5 Cols) ── */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
+          {/* Main Stage Grid Container — Fluid max width for widescreen / 2K displays */}
+          <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
+            {/* ── LEFT COLUMN: Option C's Expandable Technical Dossier (5 cols on laptop, 4.5 cols on wide) ── */}
+            <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-4 flex flex-col justify-between space-y-4 max-h-[75vh] overflow-y-auto pr-1 scrollbar-none">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={current.slug}
@@ -328,11 +328,11 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
               </AnimatePresence>
             </div>
 
-            {/* ── RIGHT COLUMN: Option A's Multi-Tab High-DPI Media Bay (7 Cols) ── */}
-            <div className="lg:col-span-7 h-[380px] sm:h-[440px] md:h-[500px] lg:h-[540px] rounded-2xl border border-white/10 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group">
+            {/* ── RIGHT COLUMN: Option A's Multi-Tab High-DPI Media Bay (7-8 Cols, Dynamic Height) ── */}
+            <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-8 h-[clamp(420px,68vh,820px)] rounded-2xl border border-white/10 bg-[#08080c] relative overflow-hidden shadow-2xl flex flex-col group">
               {/* Dynamic Border Glow Beam */}
               <BorderBeam
-                size={420}
+                size={480}
                 duration={12}
                 borderWidth={1.5}
                 colorFrom={accentHex}
@@ -375,7 +375,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                 </div>
 
                 <span className="text-[10px] font-mono text-faint hidden sm:inline">
-                  RESOLUTION: 100% FLUID
+                  RESOLUTION: 100% FLUID (DYNAMIC)
                 </span>
               </div>
 
@@ -401,10 +401,10 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
                       {/* Ambient Accent Glow inside Artifact */}
                       <div
-                        className="absolute pointer-events-none rounded-full blur-[80px] opacity-25 z-[1]"
+                        className="absolute pointer-events-none rounded-full blur-[90px] opacity-25 z-[1]"
                         style={{
-                          width: "240px",
-                          height: "240px",
+                          width: "320px",
+                          height: "320px",
                           right: "-20px",
                           bottom: "-20px",
                           background: accentHex,
@@ -438,9 +438,9 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.25 }}
-                      className="w-full h-full flex items-center justify-center p-4 sm:p-6 bg-black/50 rounded-xl overflow-hidden border border-white/5"
+                      className="w-full h-full flex items-center justify-center p-4 sm:p-8 bg-black/50 rounded-xl overflow-hidden border border-white/5"
                     >
-                      <div className="w-full max-w-lg">
+                      <div className="w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl">
                         <ProjectDiagram project={current} />
                       </div>
                     </motion.div>
@@ -453,7 +453,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.25 }}
-                      className="w-full h-full font-mono text-xs p-5 bg-[#050508] rounded-xl overflow-y-auto space-y-2.5 border border-white/5"
+                      className="w-full h-full font-mono text-xs p-5 sm:p-6 bg-[#050508] rounded-xl overflow-y-auto space-y-2.5 border border-white/5"
                     >
                       <div className="text-faint">&gt; [KERNEL_BOOT] Target: {current.slug.toUpperCase()}</div>
                       <div className="text-foreground/80">&gt; Runtime status: 100% offline-first · verified architecture</div>
@@ -480,7 +480,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
           </div>
 
           {/* Bottom Scrub Progress Rail (Option B Navigation) */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto pt-3 border-t border-hairline/60 flex items-center gap-2 sm:gap-4">
+          <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto pt-3 border-t border-hairline/60 flex items-center gap-2 sm:gap-4">
             {projects.map((p, i) => {
               const isActive = activeIndex === i;
               return (

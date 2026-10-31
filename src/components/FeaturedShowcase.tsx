@@ -66,11 +66,10 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   // ── Symmetrical Container Scroll Animation Physics (Entry & Exit) ──
   // Offset ["start end", "end end"]:
-  // Total scroll distance is containerHeight.
   //
   // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
-  // Phase 2 (0.24..0.82): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
-  // Phase 3 (0.82..1.00): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
+  // Phase 2 (0.24..0.78): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
+  // Phase 3 (0.78..0.98): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end end"],
@@ -78,27 +77,28 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.82, 1],
+    [0, 0.24, 0.78, 0.98],
     isMobile ? [12, 0, 0, -10] : [20, 0, 0, -16]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.82, 1],
+    [0, 0.24, 0.78, 0.98],
     isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
   const opacity = useTransform(
     scrollYProgress,
-    [0, 0.08, 0.86, 1],
-    [0.75, 1, 1, 0.75]
+    [0, 0.08, 0.96, 1],
+    [0.75, 1, 1, 0.9]
   );
 
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
-    // Only dispatch to Zustand when state actually changes to eliminate 60fps main-thread re-renders
-    const inProjectsStage = latest >= 0.20 && latest <= 0.88;
+    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
+    // Exit: reveals when container has finished RainTrace and zoomed out into card (latest >= 0.95)
+    const inProjectsStage = latest >= 0.20 && latest <= 0.95;
     if (inProjectsStage !== isStageActiveRef.current) {
       isStageActiveRef.current = inProjectsStage;
       setIsProjectsStageActive(inProjectsStage);
@@ -108,7 +108,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
     const count = projects.length;
     const scrubStart = 0.24;
-    const scrubEnd = 0.82;
+    const scrubEnd = 0.78;
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
@@ -161,11 +161,11 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     const containerTop = rect.top + window.scrollY;
     const containerHeight = containerRef.current.offsetHeight;
 
-    // In ["start end", "end end"] offset:
+    // Offset ["start end", "end end"]:
     // Scroll progress 0.0 begins when top enters bottom: containerTop - window.innerHeight
     const scrollStart = containerTop - window.innerHeight;
     const scrubStart = 0.24;
-    const scrubEnd = 0.82;
+    const scrubEnd = 0.78;
     const scrubRange = scrubEnd - scrubStart;
     const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
     const scrollTarget = scrollStart + targetProgress * containerHeight;

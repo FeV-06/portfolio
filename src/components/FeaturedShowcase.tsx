@@ -77,9 +77,9 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // Navbar slide-up: triggers as container climbs past mid-screen toward top (latest >= 0.10)
-    // and returns when past zoom-out exit (latest <= 0.96)
-    const inProjectsStage = latest >= 0.10 && latest <= 0.96;
+    // Navbar slide-up: triggers ONLY when container top is about to hit the navbar (~80px away, latest >= 0.21)
+    // and returns when zooming out past RainTrace (latest <= 0.88)
+    const inProjectsStage = latest >= 0.21 && latest <= 0.88;
     setIsProjectsStageActive(inProjectsStage);
 
     if (isClickingRef.current) return;

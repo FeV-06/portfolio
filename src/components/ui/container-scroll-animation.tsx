@@ -40,9 +40,9 @@ export const ContainerScroll = ({
 
   // Track stage active state to smoothly slide the navbar up & down
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // When container enters viewport and approaches navbar (>= 0.10)
-    // until it finishes zooming out and exits (<= 0.96)
-    const inProjectsStage = latest >= 0.10 && latest <= 0.96;
+    // Navbar slide-up: triggers ONLY when container is about to hit the navbar (latest >= 0.21)
+    // and returns when zooming out (latest <= 0.88)
+    const inProjectsStage = latest >= 0.21 && latest <= 0.88;
     setIsProjectsStageActive(inProjectsStage);
 
     // Locked full-screen stage between 24% and 85%

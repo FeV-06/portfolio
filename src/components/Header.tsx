@@ -66,8 +66,8 @@ export function Header() {
           )}
         </div>
 
-        {/* Center: FEV Wordmark (Mathematically Centered) */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 select-none pointer-events-auto">
+        {/* Center: FEV Wordmark (Mathematically Centered on desktop, hidden if colliding on small viewports) */}
+        <div className="hidden md:block absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 select-none pointer-events-auto">
           <Link
             href="/"
             className="text-[1.2rem] font-bold tracking-tight uppercase text-foreground/90 hover:text-white transition-colors"

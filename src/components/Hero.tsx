@@ -46,9 +46,9 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-4 pb-12">
-      {/* 3D WebGL Cobe Globe Canvas Stage — Elevated to reveal lower hemisphere */}
-      <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center -translate-y-8 md:-translate-y-14">
+    <section className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
+      {/* 3D WebGL Cobe Globe Canvas Stage — Naturally Centered */}
+      <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
         <CobeGlobe
           className="w-full h-full"
           activeWaypointId={activeWaypointId}
@@ -57,8 +57,8 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
       </div>
 
       {/* Subtle Studio Mirage Radial Vignette */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1] -translate-y-8 md:-translate-y-14">
-        <div className="w-[80vw] h-[80vw] max-w-[850px] max-h-[850px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
+      <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1]">
+        <div className="w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
       </div>
 
       {/* Mirrored Technical Astrometry / Coordinates at Midline */}
@@ -77,10 +77,14 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
         <span className="text-[0.65rem] text-faint mt-1">NODES [ 1 – 5 ]</span>
       </div>
 
-      {/* Central Brand Headline / Wordmark Overlay Removed for Unobstructed Globe Focus */}
+      {/* Top Editorial Subhead / Bio — Unobstructed, tight, elegant */}
+      <div className="relative z-10 flex flex-col items-center text-center max-w-xl px-6 pt-2 pointer-events-none select-none">
+        <p className="text-muted text-[0.82rem] sm:text-[0.88rem] leading-relaxed font-normal">
+          {bio}
+        </p>
+      </div>
 
-
-      {/* ── Interactive HUD Floating Waypoint Card ── */}
+      {/* ── Interactive HUD Floating Waypoint Card (When Node Selected) ── */}
       <AnimatePresence>
         {selectedWaypoint && (
           <motion.div
@@ -141,17 +145,17 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
         )}
       </AnimatePresence>
 
-      {/* ── Segmented HUD Bookmark Navigation Rail ── */}
-      <div className="relative z-20 flex flex-col items-center max-w-2xl px-6 py-5 text-center mt-auto pointer-events-auto w-full bg-[#070709]/90 backdrop-blur-xl rounded-2xl border border-hairline shadow-2xl">
-        {/* Navigation Tour Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-full border border-hairline bg-[#050505]/90 backdrop-blur-xl mb-3.5">
+      {/* ── Deconstructed Floating Waypoint Rail (Option A: Zero Boxed Occlusion) ── */}
+      <div className="relative z-20 flex flex-col items-center gap-3 pb-2 pointer-events-auto w-full px-4">
+        {/* Ultra-slim single-line hairline glass rail */}
+        <div className="inline-flex items-center gap-1 sm:gap-2 p-1 rounded-full border border-white/10 bg-[#050505]/75 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto">
           {WAYPOINTS.map((wp, idx) => {
             const isSelected = selectedWaypoint?.id === wp.id;
             return (
               <button
                 key={wp.id}
                 onClick={() => setActiveWaypoint(isSelected ? null : wp.id)}
-                className={`relative px-3 py-1 rounded-full text-[0.72rem] md:text-[0.76rem] font-mono transition-colors duration-150 cursor-pointer flex items-center gap-1.5 select-none ${
+                className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-colors duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
                   isSelected
                     ? "text-foreground font-semibold"
                     : "text-faint hover:text-foreground"
@@ -164,29 +168,21 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
                     transition={{ type: "spring", stiffness: 450, damping: 32 }}
                   />
                 )}
-                <span className="opacity-50">0{idx + 1}</span>
-                <span className="relative z-10">{wp.name.split(":")[0].replace(" // ", " ")}</span>
+                <span className={isSelected ? "text-accent font-bold" : "opacity-40"}>0{idx + 1}</span>
+                <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>
+                <span className="relative z-10 sm:hidden">{wp.name.split(":")[0].split(" ")[0]}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Narrative Bio */}
-        <p className="text-muted text-[0.88rem] md:text-[0.92rem] leading-relaxed mb-3.5 max-w-lg font-normal">
-          {bio}
-        </p>
-
-        {/* Scroll Cue */}
+        {/* Discrete Scroll Indicator */}
         <button
           onClick={scrollToExplore}
-          className="pill-ghost group hover:border-white/20 transition-all duration-200 cursor-pointer !py-1 !px-3.5 !text-[0.7rem] font-mono"
+          className="inline-flex items-center gap-1 text-[0.66rem] font-mono text-faint hover:text-foreground transition-colors cursor-pointer group"
         >
-          <span className="text-faint group-hover:text-foreground transition-colors">
-            Scroll to explore systems
-          </span>
-          <span className="text-muted group-hover:translate-y-0.5 transition-transform duration-200 ml-1">
-            ↓
-          </span>
+          <span>Scroll to explore systems</span>
+          <span className="text-accent/80 group-hover:translate-y-0.5 transition-transform duration-200">↓</span>
         </button>
       </div>
     </section>

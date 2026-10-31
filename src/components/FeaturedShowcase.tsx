@@ -11,8 +11,17 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Option C: Accordion state for extra project depth (Challenge, Approach, Outcome)
-  const [expandedSection, setExpandedSection] = useState<"challenge" | "approach" | "outcome">("approach");
+  // Option C: Multi-open accordion state for project depth
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    approach: true,
+  });
+
+  const toggleSection = (section: "challenge" | "approach" | "outcome") => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [section]: !prev[section],
+    }));
+  };
 
   // Option A: Multi-tab media stage state (Visual HUD, SVG Blueprint, Live Telemetry)
   const [activeMediaTab, setActiveMediaTab] = useState<"visual" | "blueprint" | "telemetry">("visual");
@@ -128,91 +137,154 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                     </p>
                   </div>
 
-                  {/* ── Option C Expandable Sub-Components (Accordion Dossier) ── */}
+                  {/* ── Option C Expandable Sub-Components (Accordion Dossier with Multi-Open & Smooth Collapse) ── */}
                   <div className="space-y-2 border-t border-hairline/70 pt-3">
                     {/* 01. The Challenge */}
                     <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
                       <button
-                        onClick={() =>
-                          setExpandedSection(expandedSection === "challenge" ? "approach" : "challenge")
-                        }
+                        onClick={() => toggleSection("challenge")}
                         className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                       >
                         <span className="font-semibold tracking-wide">01 // THE CHALLENGE</span>
-                        <span className="text-accent font-bold">
-                          {expandedSection === "challenge" ? "−" : "+"}
-                        </span>
-                      </button>
-                      {expandedSection === "challenge" && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="px-3.5 pb-3 text-xs text-muted leading-relaxed font-normal"
+                        <motion.span
+                          animate={{ rotate: openSections.challenge ? 45 : 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          className="text-accent font-bold text-sm inline-block select-none"
                         >
-                          {current.challenge}
-                        </motion.div>
-                      )}
+                          +
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {openSections.challenge && (
+                          <motion.div
+                            key="challenge-content"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{
+                              opacity: 1,
+                              height: "auto",
+                              transition: {
+                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.2, delay: 0.05 },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              height: 0,
+                              transition: {
+                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.15 },
+                              },
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-3.5 pb-3 pt-0.5 text-xs text-muted leading-relaxed font-normal">
+                              {current.challenge}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* 02. Architectural Approach */}
                     <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
                       <button
-                        onClick={() =>
-                          setExpandedSection(expandedSection === "approach" ? "outcome" : "approach")
-                        }
+                        onClick={() => toggleSection("approach")}
                         className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                       >
                         <span className="font-semibold tracking-wide">02 // ARCHITECTURAL APPROACH</span>
-                        <span className="text-accent font-bold">
-                          {expandedSection === "approach" ? "−" : "+"}
-                        </span>
-                      </button>
-                      {expandedSection === "approach" && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="px-3.5 pb-3 space-y-1.5 text-xs text-foreground/80 leading-relaxed font-mono"
+                        <motion.span
+                          animate={{ rotate: openSections.approach ? 45 : 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          className="text-accent font-bold text-sm inline-block select-none"
                         >
-                          {current.approach.slice(0, 3).map((step, idx) => (
-                            <div key={idx} className="flex gap-2 items-start">
-                              <span className="text-accent font-bold shrink-0">↳</span>
-                              <span className="line-clamp-2">{step}</span>
+                          +
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {openSections.approach && (
+                          <motion.div
+                            key="approach-content"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{
+                              opacity: 1,
+                              height: "auto",
+                              transition: {
+                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.2, delay: 0.05 },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              height: 0,
+                              transition: {
+                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.15 },
+                              },
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-foreground/80 leading-relaxed font-mono">
+                              {current.approach.slice(0, 3).map((step, idx) => (
+                                <div key={idx} className="flex gap-2 items-start">
+                                  <span className="text-accent font-bold shrink-0">↳</span>
+                                  <span className="line-clamp-2">{step}</span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
-                        </motion.div>
-                      )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* 03. Concrete Outcomes & Tests */}
                     <div className="rounded-xl border border-hairline bg-[#09090d]/80 overflow-hidden transition-colors">
                       <button
-                        onClick={() =>
-                          setExpandedSection(expandedSection === "outcome" ? "approach" : "outcome")
-                        }
+                        onClick={() => toggleSection("outcome")}
                         className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                       >
                         <span className="font-semibold tracking-wide">03 // CONCRETE OUTCOMES &amp; TESTS</span>
-                        <span className="text-accent font-bold">
-                          {expandedSection === "outcome" ? "−" : "+"}
-                        </span>
-                      </button>
-                      {expandedSection === "outcome" && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="px-3.5 pb-3 space-y-1.5 text-xs text-emerald-400/90 leading-relaxed font-mono"
+                        <motion.span
+                          animate={{ rotate: openSections.outcome ? 45 : 0 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
+                          className="text-accent font-bold text-sm inline-block select-none"
                         >
-                          {current.outcome.map((res, idx) => (
-                            <div key={idx} className="flex gap-2 items-start">
-                              <span className="text-accent font-bold shrink-0">✓</span>
-                              <span className="text-foreground/80">{res}</span>
+                          +
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {openSections.outcome && (
+                          <motion.div
+                            key="outcome-content"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{
+                              opacity: 1,
+                              height: "auto",
+                              transition: {
+                                height: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.2, delay: 0.05 },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              height: 0,
+                              transition: {
+                                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                                opacity: { duration: 0.15 },
+                              },
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-3.5 pb-3 pt-0.5 space-y-1.5 text-xs text-emerald-400/90 leading-relaxed font-mono">
+                              {current.outcome.map((res, idx) => (
+                                <div key={idx} className="flex gap-2 items-start">
+                                  <span className="text-accent font-bold shrink-0">✓</span>
+                                  <span className="text-foreground/80">{res}</span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
-                        </motion.div>
-                      )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </div>
 

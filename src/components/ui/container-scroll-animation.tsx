@@ -40,13 +40,14 @@ export const ContainerScroll = ({
 
   // Track stage active state to smoothly slide the navbar up & down
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // Navbar slide-up: triggers ONLY when container is about to hit the navbar (latest >= 0.21)
-    // and returns when zooming out (latest <= 0.88)
-    const inProjectsStage = latest >= 0.21 && latest <= 0.88;
+    // Symmetrical Navbar Visibility:
+    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
+    // Exit: reveals when container has finished RainTrace and is zooming out into card (latest >= 0.88)
+    const inProjectsStage = latest >= 0.20 && latest <= 0.88;
     setIsProjectsStageActive(inProjectsStage);
 
-    // Locked full-screen stage between 24% and 85%
-    const locked = latest >= 0.24 && latest <= 0.85;
+    // Locked full-screen stage between 24% and 82%
+    const locked = latest >= 0.24 && latest <= 0.82;
     if (locked !== isStageLocked) {
       setIsStageLocked(locked);
     }
@@ -59,19 +60,19 @@ export const ContainerScroll = ({
     };
   }, [setIsProjectsStageActive]);
 
-  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, 0.82 -> 1.0)
-  // Phase 2 (0.24..0.85): Locked 100% Full-Screen Stage (0deg, scale 1.0)
-  // Phase 3 (0.85..1.00): Exit Zoom Out & Tilt (1.0 -> 0.88, 0deg -> -8deg)
+  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
+  // Phase 2 (0.24..0.82): Locked 100% Full-Screen Stage (0deg, scale 1.0)
+  // Phase 3 (0.82..1.00): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    isMobile ? [12, 0, 0, -6] : [20, 0, 0, -8]
+    [0, 0.24, 0.82, 1],
+    isMobile ? [12, 0, 0, -10] : [20, 0, 0, -16]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    isMobile ? [0.90, 1, 1, 0.92] : [0.82, 1, 1, 0.88]
+    [0, 0.24, 0.82, 1],
+    isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
   const borderRadius = useTransform(

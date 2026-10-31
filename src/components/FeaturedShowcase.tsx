@@ -52,12 +52,13 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // ── Scroll timeline & Container Scroll Animation Physics ──
+  // ── Symmetrical Container Scroll Animation Physics (Entry & Exit) ──
   // Offset ["start end", "end end"]:
-  // Animation starts the instant the container top enters the bottom of the viewport (0.0).
-  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.82 -> 1.0, radius 32px -> 0px)
-  // Phase 2 (0.24..0.85): Locked 100% Full-Screen Stage (0deg, scale 1.0, radius 0px) - Scrubbing 4 projects
-  // Phase 3 (0.85..1.00): Exit Zoom Out (scale 1.0 -> 0.88, rotateX 0deg -> -8deg, radius 0px -> 28px)
+  // Total scroll distance is containerHeight.
+  //
+  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
+  // Phase 2 (0.24..0.82): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
+  // Phase 3 (0.82..1.00): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end end"],
@@ -65,28 +66,35 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    isMobile ? [12, 0, 0, -6] : [20, 0, 0, -8]
+    [0, 0.24, 0.82, 1],
+    isMobile ? [12, 0, 0, -10] : [20, 0, 0, -16]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    isMobile ? [0.90, 1, 1, 0.92] : [0.82, 1, 1, 0.88]
+    [0, 0.24, 0.82, 1],
+    isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
+  );
+
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.08, 0.86, 1],
+    [0.75, 1, 1, 0.75]
   );
 
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // Navbar slide-up: triggers ONLY when container top is about to hit the navbar (~80px away, latest >= 0.21)
-    // and returns when zooming out past RainTrace (latest <= 0.88)
-    const inProjectsStage = latest >= 0.21 && latest <= 0.88;
+    // Symmetrical Navbar Visibility:
+    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
+    // Exit: reveals when container has finished RainTrace and is zooming out into card (latest >= 0.88)
+    const inProjectsStage = latest >= 0.20 && latest <= 0.88;
     setIsProjectsStageActive(inProjectsStage);
 
     if (isClickingRef.current) return;
 
     const count = projects.length;
     const scrubStart = 0.24;
-    const scrubEnd = 0.85;
+    const scrubEnd = 0.82;
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
@@ -143,7 +151,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     // Scroll progress 0.0 begins when top enters bottom: containerTop - window.innerHeight
     const scrollStart = containerTop - window.innerHeight;
     const scrubStart = 0.24;
-    const scrubEnd = 0.85;
+    const scrubEnd = 0.82;
     const scrubRange = scrubEnd - scrubStart;
     const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
     const scrollTarget = scrollStart + targetProgress * containerHeight;
@@ -177,6 +185,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             style={{
               rotateX,
               scale,
+              opacity,
               willChange: "transform",
               transform: "translateZ(0)",
             }}

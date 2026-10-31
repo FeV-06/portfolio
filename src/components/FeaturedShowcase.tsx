@@ -11,6 +11,12 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // Lock to prevent scroll events from fighting programmatic click transitions
+  const isClickingRef = useRef(false);
+  const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+
   // Option C: Multi-open accordion state for project depth
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     approach: true,
@@ -26,24 +32,43 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Option A: Multi-tab media stage state (Visual HUD, SVG Blueprint, Live Telemetry)
   const [activeMediaTab, setActiveMediaTab] = useState<"visual" | "blueprint" | "telemetry">("visual");
 
-  // Option B: Scrubbing scroll physics
+  // Option B: Scrubbing scroll physics with deadband hysteresis
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (isClickingRef.current) return;
+
     const count = projects.length;
-    // Map scroll progress to project index (0..count-1) with small boundary margin
-    const rawIndex = Math.min(Math.floor(latest * count), count - 1);
-    setActiveIndex(Math.max(0, rawIndex));
+    const currentIdx = activeIndexRef.current;
+    const step = 1 / count;
+    const hysteresis = 0.035; // 3.5% deadband to eliminate boundary jitter
+
+    let newIdx = currentIdx;
+    if (latest > (currentIdx + 1) * step + hysteresis && currentIdx < count - 1) {
+      newIdx = Math.min(count - 1, Math.floor(latest * count));
+    } else if (latest < currentIdx * step - hysteresis && currentIdx > 0) {
+      newIdx = Math.max(0, Math.floor(latest * count));
+    }
+
+    if (newIdx !== currentIdx) {
+      setActiveIndex(newIdx);
+    }
   });
 
   const scrollToProject = (targetIdx: number) => {
     if (!containerRef.current) return;
     const clamped = Math.max(0, Math.min(targetIdx, projects.length - 1));
     
-    // Immediately set active index so UI updates instantly
+    // Lock scroll-change updates during programmatic navigation
+    isClickingRef.current = true;
+    if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+    clickTimeoutRef.current = setTimeout(() => {
+      isClickingRef.current = false;
+    }, 750);
+
     setActiveIndex(clamped);
 
     const rect = containerRef.current.getBoundingClientRect();
@@ -55,9 +80,13 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
       const targetProgress = (clamped + 0.5) / projects.length;
       const scrollTarget = containerTop + targetProgress * totalScrollableDistance;
 
-      const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number) => void } }).__lenis;
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { onComplete?: () => void }) => void } }).__lenis;
       if (lenis) {
-        lenis.scrollTo(scrollTarget);
+        lenis.scrollTo(scrollTarget, {
+          onComplete: () => {
+            isClickingRef.current = false;
+          },
+        });
       } else {
         window.scrollTo({ top: scrollTarget, behavior: "smooth" });
       }
@@ -506,18 +535,24 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                   className="flex-1 flex flex-col gap-1.5 cursor-pointer text-left group select-none"
                   aria-label={`Jump to project ${p.name}`}
                 >
-                  <div
-                    className={`h-1 rounded-full transition-all duration-300 ${
-                      isActive ? "bg-accent scale-y-125" : "bg-white/10 group-hover:bg-white/25"
-                    }`}
-                  />
-                  <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className={`truncate ${isActive ? "text-foreground font-bold" : "text-faint group-hover:text-muted"}`}>
+                  <div className="relative h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
+                        isActive ? "bg-accent opacity-100" : "bg-transparent opacity-0"
+                      }`}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] font-mono h-3.5">
+                    <span className={`truncate transition-colors duration-200 ${isActive ? "text-foreground font-bold" : "text-faint group-hover:text-muted"}`}>
                       0{i + 1} {p.name}
                     </span>
-                    {isActive && (
-                      <span className="text-accent text-[9px] hidden sm:inline">ACTIVE</span>
-                    )}
+                    <span
+                      className={`text-accent text-[9px] hidden sm:inline transition-opacity duration-200 shrink-0 ml-1 ${
+                        isActive ? "opacity-100 font-semibold" : "opacity-0 pointer-events-none select-none"
+                      }`}
+                    >
+                      ACTIVE
+                    </span>
                   </div>
                 </button>
               );

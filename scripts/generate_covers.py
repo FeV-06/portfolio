@@ -376,9 +376,9 @@ def create_fermas_svg():
         <text x="14" y="76" fill="rgba(240,240,240,0.8)" font-family="monospace" font-size="10">03    while (left &lt; right) {{</text>
         <text x="14" y="100" fill="#ffffff" font-family="monospace" font-size="10">04      let sum = nums[left] + nums[right];</text>
         
-        <!-- Live Badges -->
-        <g transform="translate(180, 88)">
-          <rect width="110" height="18" rx="4" fill="rgba({accent_rgb}, 0.25)" stroke="{accent}" stroke-width="0.8"/>
+        <!-- Live Inlay Badge (Placed cleanly in right margin without overlapping code) -->
+        <g transform="translate(215, 62)">
+          <rect width="95" height="18" rx="4" fill="rgba({accent_rgb}, 0.25)" stroke="{accent}" stroke-width="0.8"/>
           <text x="8" y="13" fill="#ffffff" font-family="monospace" font-size="8">sum: 14 [MATCH]</text>
         </g>
 

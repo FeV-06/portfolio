@@ -53,44 +53,46 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   }, []);
 
   // ── Scroll timeline & Container Scroll Animation Physics ──
-  // Phase 1 (0.00..0.14): Entry Tilt & Zoom In (16deg -> 0deg, scale 0.88 -> 1.0)
-  // Phase 2 (0.14..0.86): Locked 100% Full-Screen Stage (0deg, scale 1.0)
-  // Phase 3 (0.86..1.00): Exit Zoom Out (scale 1.0 -> 0.88, rotateX 0deg -> -8deg)
+  // Offset ["start end", "end end"]:
+  // Animation starts the instant the container top enters the bottom of the viewport (0.0).
+  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.82 -> 1.0, radius 32px -> 0px)
+  // Phase 2 (0.24..0.85): Locked 100% Full-Screen Stage (0deg, scale 1.0, radius 0px) - Scrubbing 4 projects
+  // Phase 3 (0.85..1.00): Exit Zoom Out (scale 1.0 -> 0.88, rotateX 0deg -> -8deg, radius 0px -> 28px)
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end end"],
+    offset: ["start end", "end end"],
   });
 
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.14, 0.86, 1],
-    isMobile ? [10, 0, 0, -6] : [16, 0, 0, -8]
+    [0, 0.24, 0.85, 1],
+    isMobile ? [12, 0, 0, -6] : [20, 0, 0, -8]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.14, 0.86, 1],
-    isMobile ? [0.93, 1, 1, 0.93] : [0.88, 1, 1, 0.88]
+    [0, 0.24, 0.85, 1],
+    isMobile ? [0.90, 1, 1, 0.92] : [0.82, 1, 1, 0.88]
   );
 
   const borderRadius = useTransform(
     scrollYProgress,
-    [0, 0.14, 0.86, 1],
-    ["24px", "0px", "0px", "24px"]
+    [0, 0.24, 0.85, 1],
+    ["32px", "0px", "0px", "28px"]
   );
 
-  // Synchronize Navbar hide/show & Scrubbing between 14% and 86%
+  // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // Navbar slide-up: triggers when container approaches navbar (latest >= 0.02)
+    // Navbar slide-up: triggers as container climbs past mid-screen toward top (latest >= 0.10)
     // and returns when past zoom-out exit (latest <= 0.96)
-    const inProjectsStage = latest >= 0.02 && latest <= 0.96;
+    const inProjectsStage = latest >= 0.10 && latest <= 0.96;
     setIsProjectsStageActive(inProjectsStage);
 
     if (isClickingRef.current) return;
 
     const count = projects.length;
-    const scrubStart = 0.14;
-    const scrubEnd = 0.86;
+    const scrubStart = 0.24;
+    const scrubEnd = 0.85;
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
@@ -141,26 +143,26 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
     const rect = containerRef.current.getBoundingClientRect();
     const containerTop = rect.top + window.scrollY;
-    const totalScrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
+    const containerHeight = containerRef.current.offsetHeight;
 
-    if (totalScrollableDistance > 0) {
-      // Calculate target within Phase 2 locked full-screen stage
-      const scrubStart = 0.14;
-      const scrubEnd = 0.86;
-      const scrubRange = scrubEnd - scrubStart;
-      const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
-      const scrollTarget = containerTop + targetProgress * totalScrollableDistance;
+    // In ["start end", "end end"] offset:
+    // Scroll progress 0.0 begins when top enters bottom: containerTop - window.innerHeight
+    const scrollStart = containerTop - window.innerHeight;
+    const scrubStart = 0.24;
+    const scrubEnd = 0.85;
+    const scrubRange = scrubEnd - scrubStart;
+    const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
+    const scrollTarget = scrollStart + targetProgress * containerHeight;
 
-      const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { onComplete?: () => void }) => void } }).__lenis;
-      if (lenis) {
-        lenis.scrollTo(scrollTarget, {
-          onComplete: () => {
-            isClickingRef.current = false;
-          },
-        });
-      } else {
-        window.scrollTo({ top: scrollTarget, behavior: "smooth" });
-      }
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { onComplete?: () => void }) => void } }).__lenis;
+    if (lenis) {
+      lenis.scrollTo(scrollTarget, {
+        onComplete: () => {
+          isClickingRef.current = false;
+        },
+      });
+    } else {
+      window.scrollTo({ top: scrollTarget, behavior: "smooth" });
     }
   };
 

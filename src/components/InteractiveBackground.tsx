@@ -97,9 +97,8 @@ export function InteractiveBackground() {
         return;
       }
 
-      // Clear with true noir ground
-      ctx.fillStyle = "#050505";
-      ctx.fillRect(0, 0, width, height);
+      // Clear transparently so background never covers HTML content
+      ctx.clearRect(0, 0, width, height);
 
       // Dampen mouse velocity
       mouse.vx *= 0.88;
@@ -218,7 +217,7 @@ export function InteractiveBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 w-full h-full select-none"
+      className="pointer-events-none fixed inset-0 -z-10 w-full h-full select-none"
     />
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import type { Project } from "@/lib/data";
 import { BorderBeam } from "@/components/BorderBeam";
 
@@ -10,40 +10,12 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const [index, setIndex] = useState(0);
   const current = projects[index];
 
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // 3D Perspective Tilt Motion Values
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 120, damping: 20 });
-  const mouseYSpring = useSpring(y, { stiffness: 120, damping: 20 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-6deg", "6deg"]);
-
   const nextProject = () => {
     setIndex((prev) => (prev + 1) % projects.length);
   };
 
   const prevProject = () => {
     setIndex((prev) => (prev - 1 + projects.length) % projects.length);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    x.set(mouseX / width - 0.5);
-    y.set(mouseY / height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
   };
 
   const accentHex = `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`;
@@ -74,39 +46,28 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
         </div>
       </div>
 
-      {/* 3D Perspective Canvas Container */}
-      <div style={{ perspective: "1200px" }} className="w-full">
+      {/* Showcase Card Container (Flat 2D, No 3D Tilt) */}
+      <div className="w-full">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.slug}
-            ref={containerRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-              rotateX,
-              rotateY,
-              transformStyle: "preserve-3d",
-            }}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
+            exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#07070a]/90 border border-white/10 rounded-2xl p-6 md:p-10 backdrop-blur-xl shadow-2xl transition-shadow duration-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden"
+            className="group/card relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#07070a]/90 border border-white/10 hover:border-white/20 rounded-2xl p-6 md:p-10 backdrop-blur-xl shadow-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(0,0,0,0.85)] overflow-hidden"
           >
-            {/* Dynamic Laser Border Beam */}
+            {/* Dynamic Subtle Border Beam */}
             <BorderBeam
               size={320}
-              duration={10}
-              borderWidth={1.5}
+              duration={12}
+              borderWidth={1.2}
               colorFrom={accentHex}
-              colorTo="#ffffff"
+              colorTo="rgba(255,255,255,0.4)"
             />
 
             {/* Left Column: Narrative Metadata */}
-            <div
-              style={{ transform: "translateZ(30px)" }}
-              className="lg:col-span-5 flex flex-col justify-between space-y-6"
-            >
+            <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
               <div>
                 <div className="flex items-center gap-3 mb-3">
                   <span className="label-caps">{current.year}</span>
@@ -160,23 +121,20 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             </div>
 
             {/* Right Column: Visual Artifact & Live Telemetry Canvas */}
-            <div
-              style={{ transform: "translateZ(55px)" }}
-              className="lg:col-span-7 h-[300px] md:h-[380px] rounded-xl border border-white/10 bg-[#070709] relative overflow-hidden flex flex-col justify-between p-4 group shadow-xl"
-            >
+            <div className="lg:col-span-7 h-[300px] md:h-[380px] rounded-xl border border-white/10 bg-[#070709] relative overflow-hidden flex flex-col justify-between p-4 shadow-xl">
               {/* Visual Project Image Asset */}
               <div className="absolute inset-0 z-0">
                 <img
                   src={current.image}
                   alt={current.name}
-                  className="w-full h-full object-cover object-center opacity-85 transition-transform duration-700 group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover object-center opacity-85 transition-transform duration-700 group-hover/card:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/80 pointer-events-none" />
               </div>
 
               {/* Accent Ambient Glow */}
               <div
-                className="absolute pointer-events-none rounded-full blur-[90px] opacity-25 z-[1]"
+                className="absolute pointer-events-none rounded-full blur-[90px] opacity-20 group-hover/card:opacity-35 transition-opacity duration-500 z-[1]"
                 style={{
                   width: "280px",
                   height: "280px",

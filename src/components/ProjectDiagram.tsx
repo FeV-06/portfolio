@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Project } from "@/lib/data";
 
 /**
@@ -5,7 +6,7 @@ import type { Project } from "@/lib/data";
  * Monochrome hairlines + accent strokes; small caps labels; no images.
  * Each reads as a technical blueprint of the system the case study claims.
  */
-export function ProjectDiagram({ project }: { project: Project }) {
+export const ProjectDiagram = memo(function ProjectDiagram({ project }: { project: Project }) {
   const { r, g, b } = project.accent;
   const accent = `rgb(${r}, ${g}, ${b})`;
   const accentFaint = `rgba(${r}, ${g}, ${b}, 0.35)`;
@@ -323,4 +324,4 @@ export function ProjectDiagram({ project }: { project: Project }) {
       <text x="494" y="172" fontSize="9" fill={text} fontFamily={mono}>all layers independent</text>
     </svg>
   );
-}
+});

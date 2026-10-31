@@ -19,12 +19,24 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const setIsProjectsStageActive = usePortfolioStore((s) => s.setIsProjectsStageActive);
+  const isStageActiveRef = useRef(false);
 
   // Lock to prevent scroll events from fighting programmatic click transitions
   const isClickingRef = useRef(false);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
+
+  // Pre-decode all project cover assets off the main thread directly into GPU texture memory
+  useEffect(() => {
+    projects.forEach((p) => {
+      const img = new Image();
+      img.src = p.image;
+      if (img.decode) {
+        img.decode().catch(() => {});
+      }
+    });
+  }, [projects]);
 
   // Option C: Multi-open accordion state for project depth
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
@@ -85,10 +97,12 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
-    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
-    // Exit: reveals when container has finished RainTrace and is zooming out into card (latest >= 0.88)
+    // Only dispatch to Zustand when state actually changes to eliminate 60fps main-thread re-renders
     const inProjectsStage = latest >= 0.20 && latest <= 0.88;
-    setIsProjectsStageActive(inProjectsStage);
+    if (inProjectsStage !== isStageActiveRef.current) {
+      isStageActiveRef.current = inProjectsStage;
+      setIsProjectsStageActive(inProjectsStage);
+    }
 
     if (isClickingRef.current) return;
 
@@ -245,13 +259,13 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
             <div className="relative z-10 w-full max-w-[94vw] 2xl:max-w-[1720px] mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
               {/* ── LEFT COLUMN: Option C's Expandable Technical Dossier (5 cols on laptop, 4.5 cols on wide) ── */}
               <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-4 flex flex-col justify-between space-y-4 max-h-[75vh] overflow-y-auto pr-1 scrollbar-none">
-                <AnimatePresence mode="wait">
+                <AnimatePresence>
                   <motion.div
                     key={current.slug}
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -14 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
                     className="space-y-4"
                   >
                     {/* Category & Year */}
@@ -506,20 +520,21 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
                 {/* Media Viewport Canvas */}
                 <div className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center p-3 sm:p-4">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence>
                     {activeMediaTab === "visual" && (
                       <motion.div
                         key={`visual-${current.slug}`}
-                        initial={{ opacity: 0, scale: 0.98 }}
+                        initial={{ opacity: 0, scale: 0.99 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.25 }}
+                        exit={{ opacity: 0, scale: 0.99 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
                         className="w-full h-full relative rounded-xl overflow-hidden flex flex-col justify-between border border-white/5 bg-[#050508]"
                       >
                         {/* High-Res Visual Image Asset */}
                         <img
                           src={current.image}
                           alt={current.name}
+                          decoding="async"
                           className="absolute inset-0 w-full h-full object-cover object-center opacity-90 transition-transform duration-700 group-hover:scale-[1.02]"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-transparent to-[#08080c]/60 pointer-events-none" />

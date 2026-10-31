@@ -42,10 +42,26 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const scrollToProject = (targetIdx: number) => {
     if (!containerRef.current) return;
     const clamped = Math.max(0, Math.min(targetIdx, projects.length - 1));
-    const containerTop = containerRef.current.offsetTop;
-    const containerHeight = containerRef.current.offsetHeight;
-    const scrollTarget = containerTop + (clamped / projects.length) * containerHeight + 10;
-    window.scrollTo({ top: scrollTarget, behavior: "smooth" });
+    
+    // Immediately set active index so UI updates instantly
+    setActiveIndex(clamped);
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const containerTop = rect.top + window.scrollY;
+    const totalScrollableDistance = containerRef.current.offsetHeight - window.innerHeight;
+
+    if (totalScrollableDistance > 0) {
+      // Target the safe center of the project's scrub slot: (clamped + 0.5) / count
+      const targetProgress = (clamped + 0.5) / projects.length;
+      const scrollTarget = containerTop + targetProgress * totalScrollableDistance;
+
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number) => void } }).__lenis;
+      if (lenis) {
+        lenis.scrollTo(scrollTarget);
+      } else {
+        window.scrollTo({ top: scrollTarget, behavior: "smooth" });
+      }
+    }
   };
 
   const current = projects[activeIndex];

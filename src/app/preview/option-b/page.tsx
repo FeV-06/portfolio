@@ -26,6 +26,29 @@ export default function OptionBPage() {
   const current = projects[activeIndex];
   const accentHex = `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`;
 
+  const scrollToProject = (i: number) => {
+    const target = containerRef.current;
+    if (!target) return;
+    const clamped = Math.max(0, Math.min(i, projects.length - 1));
+    setActiveIndex(clamped);
+
+    const rect = target.getBoundingClientRect();
+    const containerTop = rect.top + window.scrollY;
+    const totalScrollableDistance = target.offsetHeight - window.innerHeight;
+
+    if (totalScrollableDistance > 0) {
+      const targetProgress = (clamped + 0.5) / projects.length;
+      const scrollTarget = containerTop + targetProgress * totalScrollableDistance;
+
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number) => void } }).__lenis;
+      if (lenis) {
+        lenis.scrollTo(scrollTarget);
+      } else {
+        window.scrollTo({ top: scrollTarget, behavior: "smooth" });
+      }
+    }
+  };
+
   return (
     <div className="w-full bg-[#050505] text-foreground">
       {/* Floating Preview Switcher Toolbar */}
@@ -169,12 +192,7 @@ export default function OptionBPage() {
                     <div
                       key={p.slug}
                       className="flex-1 flex flex-col gap-1 cursor-pointer"
-                      onClick={() => {
-                        const target = containerRef.current;
-                        if (!target) return;
-                        const top = target.offsetTop + (i / projects.length) * target.offsetHeight;
-                        window.scrollTo({ top, behavior: "smooth" });
-                      }}
+                      onClick={() => scrollToProject(i)}
                     >
                       <div
                         className={`h-1 rounded-full transition-all duration-300 ${

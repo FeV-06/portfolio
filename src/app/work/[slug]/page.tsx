@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { allProjects } from "@/lib/data";
@@ -8,9 +9,11 @@ export function generateStaticParams() {
   return allProjects.map((p) => ({ slug: p.slug }));
 }
 
-export default async function ProjectPage({
+async function ProjectContent({
   params,
-}: PageProps<"/work/[slug]">) {
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const project = allProjects.find((p) => p.slug === slug);
   if (!project) notFound();
@@ -170,5 +173,15 @@ export default async function ProjectPage({
 
       <Footer next={{ label: "About me", href: "/about" }} />
     </>
+  );
+}
+
+export default function ProjectPage(props: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#050505]" />}>
+      <ProjectContent params={props.params} />
+    </Suspense>
   );
 }

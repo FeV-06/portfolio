@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { CobeGlobe, WAYPOINTS, type Waypoint } from "@/components/CobeGlobe";
+import { projects } from "@/lib/data";
+import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { usePortfolioStore } from "@/lib/store";
 
 type HeroProps = {
@@ -13,12 +15,55 @@ type HeroProps = {
   right: string;
 };
 
-export function Hero({ alias, bio, left, right }: HeroProps) {
+// Great-circle trajectory computation from Base Station Amritsar
+function computeTrajectory(lat2: number, lon2: number) {
+  const lat1 = 31.634;
+  const lon1 = 74.8723;
+  const toRad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toRad;
+  const dLon = (lon2 - lon1) * toRad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const distanceKm = Math.round(6371 * c);
+
+  const y = Math.sin(dLon) * Math.cos(lat2 * toRad);
+  const x =
+    Math.cos(lat1 * toRad) * Math.sin(lat2 * toRad) -
+    Math.sin(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.cos(dLon);
+  const bearingDeg = Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+
+  return { distanceKm, bearingDeg };
+}
+
+export function Hero({ bio, left, right }: HeroProps) {
   const activeWaypointId = usePortfolioStore((s) => s.activeWaypointId);
   const setActiveWaypoint = usePortfolioStore((s) => s.setActiveWaypoint);
   const selectedWaypoint = WAYPOINTS.find((w) => w.id === activeWaypointId) || null;
 
-  // Keyboard shortcut listener: keys 1..5 cycle through waypoints
+  // Mobile drawer tab state
+  const [mobileTab, setMobileTab] = useState<"overview" | "blueprint" | "telemetry">("overview");
+
+  // Track active project metadata
+  const activeProject = selectedWaypoint
+    ? projects.find(
+        (p) =>
+          p.slug === selectedWaypoint.slug ||
+          (selectedWaypoint.slug && p.slug.includes(selectedWaypoint.slug))
+      )
+    : null;
+
+  const accentRgb = activeProject
+    ? `${activeProject.accent.r}, ${activeProject.accent.g}, ${activeProject.accent.b}`
+    : "202, 138, 4";
+
+  // Trajectory metrics from Amritsar base
+  const trajectory = selectedWaypoint
+    ? computeTrajectory(selectedWaypoint.lat, selectedWaypoint.lng)
+    : null;
+
+  // Keyboard shortcut listener: keys 1..5 cycle through waypoints, Esc dismisses
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -47,7 +92,7 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
 
   return (
     <section className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
-      {/* 3D WebGL Cobe Globe Canvas Stage — Naturally Centered */}
+      {/* 3D WebGL Cobe Globe Canvas Stage — Centered */}
       <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
         <CobeGlobe
           className="w-full h-full"
@@ -61,91 +106,378 @@ export function Hero({ alias, bio, left, right }: HeroProps) {
         <div className="w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
       </div>
 
-      {/* Mirrored Technical Astrometry / Coordinates at Midline */}
-      <div className="hidden lg:flex flex-col gap-1 absolute left-8 top-1/2 -translate-y-1/2 select-none pointer-events-none z-10 font-mono">
-        <span className="text-[0.78rem] text-foreground/80 tracking-wide">{left}</span>
-        <span className="text-[0.66rem] text-faint">31.6340° N, 74.8723° E</span>
-        <span className="text-[0.65rem] text-accent/90 mt-1 flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-          STATION ONLINE
-        </span>
-      </div>
-
-      <div className="hidden lg:flex flex-col gap-1 items-end absolute right-8 top-1/2 -translate-y-1/2 select-none text-right pointer-events-none z-10 font-mono">
-        <span className="text-[0.78rem] text-foreground/80 tracking-wide">{right}</span>
-        <span className="text-[0.66rem] text-faint">DISTRIBUTED & LOCAL-FIRST</span>
-        <span className="text-[0.65rem] text-faint mt-1">NODES [ 1 – 5 ]</span>
-      </div>
-
-      {/* Top Editorial Subhead / Bio — Unobstructed, tight, elegant */}
+      {/* Top Editorial Subhead / Bio */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl px-6 pt-2 pointer-events-none select-none">
         <p className="text-muted text-[0.82rem] sm:text-[0.88rem] leading-relaxed font-normal">
           {bio}
         </p>
       </div>
 
-      {/* ── Interactive HUD Floating Waypoint Card (When Node Selected) ── */}
+      {/* ── AMBIENT STATE: Mirrored Midline Astrometry (When NO Node is Selected) ── */}
+      <AnimatePresence>
+        {!selectedWaypoint && (
+          <>
+            <motion.div
+              key="ambient-left"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden lg:flex flex-col gap-1 absolute left-8 top-1/2 -translate-y-1/2 select-none pointer-events-none z-10 font-mono"
+            >
+              <span className="text-[0.78rem] text-foreground/80 tracking-wide">{left}</span>
+              <span className="text-[0.66rem] text-faint">31.6340° N, 74.8723° E</span>
+              <span className="text-[0.65rem] text-accent/90 mt-1 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                STATION ONLINE
+              </span>
+            </motion.div>
+
+            <motion.div
+              key="ambient-right"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 16 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden lg:flex flex-col gap-1 items-end absolute right-8 top-1/2 -translate-y-1/2 select-none text-right pointer-events-none z-10 font-mono"
+            >
+              <span className="text-[0.78rem] text-foreground/80 tracking-wide">{right}</span>
+              <span className="text-[0.66rem] text-faint">DISTRIBUTED & LOCAL-FIRST</span>
+              <span className="text-[0.65rem] text-faint mt-1">NODES [ 1 – 5 ]</span>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* ── ON-DEMAND DESKTOP STATE: Bilateral Symmetrical Left & Right Wings (≥ 1024px) ── */}
+      <AnimatePresence>
+        {selectedWaypoint && (
+          <div className="hidden lg:block pointer-events-none">
+            {/* ── LEFT WING: Narrative, Challenge, & Outcomes ── */}
+            <motion.div
+              key={`hud-left-${selectedWaypoint.id}`}
+              initial={{ opacity: 0, x: -32 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -32 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute left-6 xl:left-10 top-1/2 -translate-y-1/2 w-[340px] xl:w-[380px] rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto z-30 flex flex-col justify-between p-5"
+              style={{
+                boxShadow: `0 24px 60px rgba(0,0,0,0.85), 0 0 35px rgba(${accentRgb}, 0.08)`,
+              }}
+            >
+              {/* Header Telemetry */}
+              <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[11px] font-mono">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="w-2 h-2 rounded-full animate-ping"
+                    style={{ background: `rgb(${accentRgb})` }}
+                  />
+                  <span className="text-foreground/90 font-bold tracking-wide">
+                    NODE // {selectedWaypoint.id.toUpperCase()}
+                  </span>
+                </div>
+                <span className="text-[10px] text-faint">
+                  [{selectedWaypoint.lat > 0 ? `${selectedWaypoint.lat.toFixed(1)}°N` : `${Math.abs(selectedWaypoint.lat).toFixed(1)}°S`},{" "}
+                  {selectedWaypoint.lng > 0 ? `${selectedWaypoint.lng.toFixed(1)}°E` : `${Math.abs(selectedWaypoint.lng).toFixed(1)}°W`}]
+                </span>
+              </div>
+
+              {/* Title & Narrative */}
+              <div className="pt-3.5 space-y-2">
+                <div className="text-[10px] font-mono text-faint uppercase tracking-wider">
+                  {selectedWaypoint.region || "CONTINENTAL SECTOR"}
+                </div>
+                <h3 className="text-lg xl:text-xl font-black text-foreground tracking-tight leading-snug">
+                  {selectedWaypoint.name}
+                </h3>
+                <p className="text-xs font-mono text-faint">
+                  {selectedWaypoint.tagline}
+                </p>
+                <p className="text-xs text-muted leading-relaxed pt-1 font-normal line-clamp-3">
+                  {activeProject?.challenge || selectedWaypoint.desc}
+                </p>
+              </div>
+
+              {/* Verified Outcome Receipts */}
+              {activeProject?.outcome && activeProject.outcome.length > 0 && (
+                <div className="pt-3 space-y-1.5 border-t border-white/5 mt-3">
+                  <span className="text-[10px] font-mono text-faint tracking-wider block">
+                    VERIFIED OUTCOMES
+                  </span>
+                  {activeProject.outcome.slice(0, 2).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="text-[11px] font-mono text-foreground/80 flex items-start gap-1.5"
+                    >
+                      <span className="text-accent font-bold shrink-0">✓</span>
+                      <span className="line-clamp-2 leading-relaxed">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Action Bay */}
+              <div className="flex items-center justify-between pt-3.5 border-t border-white/10 mt-3">
+                {selectedWaypoint.slug ? (
+                  <Link
+                    href={`/work/${selectedWaypoint.slug}`}
+                    className="pill !py-1.5 !px-4 !text-xs font-semibold"
+                  >
+                    Case study →
+                  </Link>
+                ) : selectedWaypoint.link ? (
+                  <a
+                    href={selectedWaypoint.link}
+                    target={selectedWaypoint.link.startsWith("http") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="pill !py-1.5 !px-4 !text-xs font-semibold"
+                  >
+                    Open link ↗
+                  </a>
+                ) : null}
+
+                {activeProject?.repo && (
+                  <a
+                    href={activeProject.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-mono text-muted hover:text-foreground sweep transition-colors"
+                  >
+                    View repo ↗
+                  </a>
+                )}
+              </div>
+            </motion.div>
+
+            {/* ── RIGHT WING: Trajectory Telemetry & Architecture Blueprint ── */}
+            <motion.div
+              key={`hud-right-${selectedWaypoint.id}`}
+              initial={{ opacity: 0, x: 32 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 32 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute right-6 xl:right-10 top-1/2 -translate-y-1/2 w-[340px] xl:w-[380px] rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto z-30 flex flex-col justify-between p-5"
+              style={{
+                boxShadow: `0 24px 60px rgba(0,0,0,0.85), 0 0 35px rgba(${accentRgb}, 0.08)`,
+              }}
+            >
+              {/* Header Telemetry & Close Control */}
+              <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[11px] font-mono">
+                <span className="text-accent font-semibold tracking-wider">
+                  TRAJECTORY // {trajectory ? `${trajectory.distanceKm.toLocaleString()} KM` : "ORBITAL LINK"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-faint hidden sm:inline">[Esc]</span>
+                  <button
+                    onClick={() => setActiveWaypoint(null)}
+                    className="text-faint hover:text-foreground text-xs px-1.5 py-0.5 rounded transition-colors cursor-pointer select-none"
+                    aria-label="Dismiss waypoint preview"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              {/* Vector Architecture Blueprint */}
+              <div className="pt-3 space-y-2">
+                <div className="flex items-center justify-between text-[10px] font-mono text-faint">
+                  <span>ARCHITECTURE BLUEPRINT</span>
+                  <span className="text-accent">
+                    {trajectory ? `BEARING ${trajectory.bearingDeg}°` : "ACTIVE"}
+                  </span>
+                </div>
+
+                {activeProject ? (
+                  <div className="rounded-xl border border-white/10 bg-[#040407] p-2 overflow-hidden flex items-center justify-center">
+                    <div className="w-full max-w-[340px] mx-auto py-1">
+                      <ProjectDiagram project={activeProject} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-white/10 bg-[#040407] p-4 text-xs font-mono text-muted text-center leading-relaxed">
+                    Local system node anchored at Amritsar Base Workstation.
+                  </div>
+                )}
+              </div>
+
+              {/* Tech Stack Chips */}
+              {activeProject && (
+                <div className="pt-3 space-y-1.5 border-t border-white/5 mt-3">
+                  <span className="text-[10px] font-mono text-faint tracking-wider block">
+                    SYSTEM RUNTIME & STACK
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeProject.stack.map((item) => (
+                      <span
+                        key={item}
+                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.04] border border-white/10 text-foreground/80"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Status Footer */}
+              <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-3 text-[10px] font-mono text-faint">
+                <span className="flex items-center gap-1.5 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  NODE LINK SYNCHRONIZED
+                </span>
+                <span>ZERO CLOUD DEPS</span>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ── ON-DEMAND MOBILE & TABLET STATE: Option C Bottom Command Drawer (< 1024px) ── */}
       <AnimatePresence>
         {selectedWaypoint && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed md:absolute z-30 bottom-24 md:bottom-auto md:top-20 md:right-10 w-[90vw] max-w-sm p-5 rounded-xl border border-hairline bg-[#08080a]/95 backdrop-blur-2xl shadow-2xl pointer-events-auto"
+            key={`drawer-mobile-${selectedWaypoint.id}`}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden fixed z-30 bottom-24 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg rounded-2xl border border-white/15 bg-[#08080c]/95 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto"
+            style={{
+              boxShadow: `0 -10px 40px rgba(0,0,0,0.85), 0 0 35px rgba(${accentRgb}, 0.1)`,
+            }}
           >
-            {/* Header / Badge */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-hairline">
-              <span className="text-[0.65rem] font-mono uppercase tracking-wider px-2 py-0.5 rounded border border-accent/40 bg-accent/10 text-accent font-semibold">
-                {selectedWaypoint.badge}
-              </span>
+            {/* Drawer Header Tabs */}
+            <div className="flex items-center justify-between px-3 py-2 border-b border-hairline bg-black/60">
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setMobileTab("overview")}
+                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                    mobileTab === "overview"
+                      ? "bg-accent text-black font-bold"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Overview
+                </button>
+                <button
+                  onClick={() => setMobileTab("blueprint")}
+                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                    mobileTab === "blueprint"
+                      ? "bg-accent text-black font-bold"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Blueprint
+                </button>
+                <button
+                  onClick={() => setMobileTab("telemetry")}
+                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                    mobileTab === "telemetry"
+                      ? "bg-accent text-black font-bold"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Telemetry
+                </button>
+              </div>
+
               <button
                 onClick={() => setActiveWaypoint(null)}
-                className="text-faint hover:text-foreground text-xs px-1.5 py-0.5 rounded transition-colors cursor-pointer"
-                aria-label="Dismiss waypoint preview"
+                className="text-faint hover:text-foreground text-xs px-2 py-0.5 rounded transition-colors cursor-pointer select-none"
+                aria-label="Close command console"
               >
-                ✕
+                ✕ Close
               </button>
             </div>
 
-            {/* Waypoint Narrative */}
-            <div className="pt-3 space-y-1.5">
-              <h3 className="text-[0.95rem] font-bold text-foreground tracking-tight">
-                {selectedWaypoint.name}
-              </h3>
-              <p className="text-[0.72rem] font-mono text-faint">
-                {selectedWaypoint.tagline}
-              </p>
-              <p className="text-[0.82rem] text-muted leading-relaxed pt-1 font-normal">
-                {selectedWaypoint.desc}
-              </p>
-            </div>
+            {/* Drawer Body Viewport */}
+            <div className="p-4 max-h-[38vh] overflow-y-auto">
+              {mobileTab === "overview" && (
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-mono text-faint uppercase">
+                        {selectedWaypoint.region || "CONTINENTAL NODE"}
+                      </span>
+                      <h3 className="text-base font-black text-foreground tracking-tight">
+                        {selectedWaypoint.name}
+                      </h3>
+                      <p className="text-[11px] font-mono text-accent mt-0.5">
+                        {selectedWaypoint.tagline}
+                      </p>
+                    </div>
 
-            {/* Action Links */}
-            <div className="flex items-center gap-3 pt-4 border-t border-hairline mt-3">
-              {selectedWaypoint.slug ? (
-                <Link
-                  href={`/work/${selectedWaypoint.slug}`}
-                  className="pill !py-1 !px-3.5 !text-[0.75rem]"
-                >
-                  Case study →
-                </Link>
-              ) : selectedWaypoint.link ? (
-                <a
-                  href={selectedWaypoint.link}
-                  target={selectedWaypoint.link.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  className="pill !py-1 !px-3.5 !text-[0.75rem]"
-                >
-                  Open link ↗
-                </a>
-              ) : null}
+                    {selectedWaypoint.slug && (
+                      <Link
+                        href={`/work/${selectedWaypoint.slug}`}
+                        className="pill !py-1 !px-3 !text-xs font-semibold shrink-0"
+                      >
+                        Case study →
+                      </Link>
+                    )}
+                  </div>
+
+                  <p className="text-xs text-muted leading-relaxed font-normal">
+                    {activeProject?.challenge || selectedWaypoint.desc}
+                  </p>
+
+                  {activeProject && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {activeProject.stack.map((s) => (
+                        <span
+                          key={s}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.04] border border-white/10 text-foreground/80"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mobileTab === "blueprint" && (
+                <div className="space-y-2">
+                  <div className="text-[10px] font-mono text-faint flex justify-between">
+                    <span>SYSTEM SCHEMATIC BLUEPRINT</span>
+                    <span className="text-accent">{selectedWaypoint.name}</span>
+                  </div>
+                  {activeProject ? (
+                    <div className="w-full max-w-sm mx-auto p-2 rounded-xl bg-black/50 border border-white/5">
+                      <ProjectDiagram project={activeProject} />
+                    </div>
+                  ) : (
+                    <div className="p-4 text-center font-mono text-xs text-faint">
+                      Local workstation node.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mobileTab === "telemetry" && (
+                <div className="font-mono text-xs space-y-1.5 p-3 rounded-xl bg-black/60 border border-white/5 text-foreground/80">
+                  <div className="text-faint">&gt; [NODE] {selectedWaypoint.id.toUpperCase()}</div>
+                  <div className="text-accent">
+                    &gt; Distance: {trajectory ? `${trajectory.distanceKm.toLocaleString()} KM` : "LOCAL"}
+                  </div>
+                  <div className="text-emerald-400">&gt; Status: 100% offline-local · verified</div>
+                  {activeProject && (
+                    <div className="pt-1 space-y-1">
+                      {activeProject.outcome.map((o, idx) => (
+                        <div key={idx} className="text-foreground/75 text-[11px] ml-2">
+                          ↳ {o}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Deconstructed Floating Waypoint Rail (Option A: Zero Boxed Occlusion) ── */}
+      {/* ── Deconstructed Floating Waypoint Rail ── */}
       <div className="relative z-20 flex flex-col items-center gap-3 pb-2 pointer-events-auto w-full px-4">
         {/* Ultra-slim single-line hairline glass rail */}
         <div className="inline-flex items-center gap-1 sm:gap-2 p-1 rounded-full border border-white/10 bg-[#050505]/75 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto">

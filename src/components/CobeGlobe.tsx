@@ -49,6 +49,8 @@ const CONTINENTAL_CORRIDORS = [
   { region: "South Asia // Bay Hub", lat: 12.9716, lng: 77.5946 },
 ];
 
+export const TOP_FOUR_PROJECT_IDS = ["blinky", "fermas", "theblackbox", "voicenotes"] as const;
+
 export const RAW_WAYPOINTS: Waypoint[] = [
   {
     id: "amritsar",
@@ -84,6 +86,17 @@ export const RAW_WAYPOINTS: Waypoint[] = [
     slug: "fermas-vscode",
   },
   {
+    id: "theblackbox",
+    name: "TheBlackBox: Modular Widget Platform",
+    tagline: "Local-First Productivity Platform & SDK",
+    badge: "LOCAL-FIRST SDK",
+    lat: 59.3293,
+    lng: 18.0686,
+    desc: "Local-first productivity platform with modular widget system, SDK architecture for custom widgets, and JSON API inspector.",
+    link: "https://the-black-box.vercel.app/dashboard",
+    slug: "theblackbox",
+  },
+  {
     id: "voicenotes",
     name: "VoiceNotes: Local-First AI Voice Platform",
     tagline: "100% Offline AI Voice Notes & RAG",
@@ -113,17 +126,6 @@ export const RAW_WAYPOINTS: Waypoint[] = [
     desc: "Fully offline peer-to-peer messaging over Bluetooth Low Energy. AES-256 encrypted, multi-hop relay, zero internet required.",
     link: "https://github.com/FeV-06/BLEchat",
     slug: "blechat",
-  },
-  {
-    id: "theblackbox",
-    name: "TheBlackBox: Modular Widget Platform",
-    tagline: "Local-First Productivity Platform & SDK",
-    badge: "LOCAL-FIRST SDK",
-    lat: 59.3293,
-    lng: 18.0686,
-    desc: "Local-first productivity platform with modular widget system, SDK architecture for custom widgets, and JSON API inspector.",
-    link: "https://the-black-box.vercel.app/dashboard",
-    slug: "theblackbox",
   },
   {
     id: "smart-attendance",

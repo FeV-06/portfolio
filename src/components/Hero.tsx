@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { CobeGlobe, WAYPOINTS, type Waypoint } from "@/components/CobeGlobe";
+import { CobeGlobe, WAYPOINTS, TOP_FOUR_PROJECT_IDS, type Waypoint } from "@/components/CobeGlobe";
 import { allProjects } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { usePortfolioStore } from "@/lib/store";
@@ -457,31 +457,49 @@ export function Hero({ bio, left, right }: HeroProps) {
 
       {/* ── Deconstructed Floating Waypoint Rail ── */}
       <div className="relative z-20 flex flex-col items-center gap-3 pb-2 pointer-events-auto w-full px-4">
-        {/* Ultra-slim single-line hairline glass rail */}
-        <div className="inline-flex items-center gap-1 sm:gap-2 p-1 rounded-full border border-white/10 bg-[#050505]/75 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto">
+        {/* Ultra-slim single-line hairline glass rail with Top Four highlighted */}
+        <div className="inline-flex items-center gap-1 sm:gap-1.5 p-1 rounded-full border border-white/10 bg-[#050505]/80 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto scrollbar-none">
           {WAYPOINTS.map((wp, idx) => {
             const isSelected = selectedWaypoint?.id === wp.id;
+            const isTopFour = (TOP_FOUR_PROJECT_IDS as readonly string[]).includes(wp.id);
+            const isBase = wp.id === "amritsar";
+            const showDividerBefore = idx === 5; // Separates Top 4 from Archive nodes
+
             return (
-              <button
-                key={wp.id}
-                onClick={() => setActiveWaypoint(isSelected ? null : wp.id)}
-                className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-colors duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
-                  isSelected
-                    ? "text-foreground font-semibold"
-                    : "text-faint hover:text-foreground"
-                }`}
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId="active-waypoint-pill"
-                    className="absolute inset-0 rounded-full border border-accent/60 bg-accent/15"
-                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  />
+              <div key={wp.id} className="inline-flex items-center">
+                {showDividerBefore && (
+                  <span className="w-px h-3.5 bg-white/10 mx-1.5 shrink-0" aria-hidden="true" />
                 )}
-                <span className={isSelected ? "text-accent font-bold" : "opacity-40"}>0{idx + 1}</span>
-                <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>
-                <span className="relative z-10 sm:hidden">{wp.name.split(":")[0].split(" ")[0]}</span>
-              </button>
+                <button
+                  onClick={() => setActiveWaypoint(isSelected ? null : wp.id)}
+                  className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-all duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
+                    isSelected
+                      ? "text-foreground font-semibold"
+                      : isTopFour
+                      ? "text-foreground/90 font-medium bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-accent/40"
+                      : isBase
+                      ? "text-foreground/80 hover:text-foreground"
+                      : "text-faint hover:text-foreground/80 opacity-70 hover:opacity-100"
+                  }`}
+                  title={`${wp.name}${isTopFour ? " (Featured System)" : ""}`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="active-waypoint-pill"
+                      className="absolute inset-0 rounded-full border border-accent/60 bg-accent/15"
+                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    />
+                  )}
+                  {isTopFour && !isSelected && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent/90 shrink-0" />
+                  )}
+                  <span className={isSelected ? "text-accent font-bold" : isTopFour ? "text-accent/80 font-semibold" : "opacity-40"}>
+                    0{idx + 1}
+                  </span>
+                  <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>
+                  <span className="relative z-10 sm:hidden">{wp.name.split(":")[0].split(" ")[0]}</span>
+                </button>
+              </div>
             );
           })}
         </div>

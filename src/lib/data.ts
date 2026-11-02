@@ -181,62 +181,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "raintrace",
-    name: "RainTrace",
-    short:
-      "Hyperlocal rainfall detection & urban flood mesh. A MobileNetV2 + GRU model turns municipal traffic cameras into optical rain gauges feeding a 100 m road-weather lattice.",
-    category: "ML / Geospatial",
-    tags: ["Computer Vision", "Privacy-First", "GIS"],
-    stack: ["Python", "PyTorch", "Leaflet"],
-    year: "2025",
-    role: "Model & mesh architecture",
-    accent: { r: "34", g: "211", b: "238" },
-    image: "/assets/projects/raintrace.png",
-    challenge:
-      "Street-level flood awareness without deploying physical sensors — and without the server ever learning where rain actually is.",
-    approach: [
-      "Trained a MobileNetV2 + GRU spatiotemporal model that turns municipal traffic camera video into optical rain gauges: street-level rainfall detection with no physical sensor hardware.",
-      "Paired the model with a 100 m micro-lattice road-weather mesh for real-time, street-by-street flood awareness.",
-      "Built a companion GIS simulation (Leaflet, Amritsar) with a privacy-first data flow: the server never knows where rain actually is and renders streets purely from sparse tower reports.",
-    ],
-    outcome: [
-      "Street-level rainfall signal from hardware cities already own — traffic cameras.",
-      "Privacy preserved by construction: the server renders from sparse reports, never ground truth.",
-      "The mesh model generalizes to any grid city — Amritsar is the reference deployment.",
-    ],
-  },
-];
-
-/** Archive — earlier work, demoted to the secondary strip but still fully documented. */
-export const archive: Project[] = [
-  {
-    slug: "blechat",
-    name: "BLEchat",
-    short:
-      "Fully offline peer-to-peer messaging over Bluetooth Low Energy. AES-256 encrypted, multi-hop relay, no internet required.",
-    category: "Systems / Mobile",
-    tags: ["Offline-First", "P2P", "Encrypted"],
-    stack: ["Kotlin", "Jetpack Compose", "Android BLE APIs"],
-    link: "https://github.com/FeV-06/BLEchat",
-    repo: "https://github.com/FeV-06/BLEchat",
-    year: "2025",
-    role: "Design, BLE stack, app development",
-    accent: { r: "34", g: "197", b: "94" },
-    image: "/assets/projects/blechat.png",
-    challenge:
-      "Messaging without internet means no servers, no fallbacks, and radio hardware with strict constraints. The BLE GATT architecture had to be designed from scratch — nothing off the shelf fits a chat transport.",
-    approach: [
-      "Implemented the BLE GATT communication architecture from scratch, tested across Android 13-16 devices.",
-      "Built AES-256 encrypted messaging so device-to-device communication stays private by default.",
-      "Designed a multi-hop message relay mechanism — devices forward messages to extend range beyond a single radio link.",
-      "Planned BLE mesh networking to further scale decentralized device communication.",
-    ],
-    outcome: [
-      "Working offline messenger that runs with zero infrastructure — no cell towers, no Wi-Fi, no servers.",
-      "Multi-hop relay extends practical communication range across a chain of devices.",
-    ],
-  },
-  {
     slug: "theblackbox",
     name: "TheBlackBox",
     short:
@@ -262,6 +206,62 @@ export const archive: Project[] = [
     outcome: [
       "Live platform with a growing widget ecosystem — core widgets shipped, SDK in design.",
       "Widget portability means configurations are shareable, not trapped in a database.",
+    ],
+  },
+];
+
+/** Archive — earlier work, demoted to the secondary strip but still fully documented. */
+export const archive: Project[] = [
+  {
+    slug: "raintrace",
+    name: "RainTrace",
+    short:
+      "Hyperlocal rainfall detection & urban flood mesh. A MobileNetV2 + GRU model turns municipal traffic cameras into optical rain gauges feeding a 100 m road-weather lattice.",
+    category: "ML / Geospatial",
+    tags: ["Computer Vision", "Privacy-First", "GIS"],
+    stack: ["Python", "PyTorch", "Leaflet"],
+    year: "2025",
+    role: "Model & mesh architecture",
+    accent: { r: "34", g: "211", b: "238" },
+    image: "/assets/projects/raintrace.png",
+    challenge:
+      "Street-level flood awareness without deploying physical sensors — and without the server ever learning where rain actually is.",
+    approach: [
+      "Trained a MobileNetV2 + GRU spatiotemporal model that turns municipal traffic camera video into optical rain gauges: street-level rainfall detection with no physical sensor hardware.",
+      "Paired the model with a 100 m micro-lattice road-weather mesh for real-time, street-by-street flood awareness.",
+      "Built a companion GIS simulation (Leaflet, Amritsar) with a privacy-first data flow: the server never knows where rain actually is and renders streets purely from sparse tower reports.",
+    ],
+    outcome: [
+      "Street-level rainfall signal from hardware cities already own — traffic cameras.",
+      "Privacy preserved by construction: the server renders from sparse reports, never ground truth.",
+      "The mesh model generalizes to any grid city — Amritsar is the reference deployment.",
+    ],
+  },
+  {
+    slug: "blechat",
+    name: "BLEchat",
+    short:
+      "Fully offline peer-to-peer messaging over Bluetooth Low Energy. AES-256 encrypted, multi-hop relay, no internet required.",
+    category: "Systems / Mobile",
+    tags: ["Offline-First", "P2P", "Encrypted"],
+    stack: ["Kotlin", "Jetpack Compose", "Android BLE APIs"],
+    link: "https://github.com/FeV-06/BLEchat",
+    repo: "https://github.com/FeV-06/BLEchat",
+    year: "2025",
+    role: "Design, BLE stack, app development",
+    accent: { r: "34", g: "197", b: "94" },
+    image: "/assets/projects/blechat.png",
+    challenge:
+      "Messaging without internet means no servers, no fallbacks, and radio hardware with strict constraints. The BLE GATT architecture had to be designed from scratch — nothing off the shelf fits a chat transport.",
+    approach: [
+      "Implemented the BLE GATT communication architecture from scratch, tested across Android 13-16 devices.",
+      "Built AES-256 encrypted messaging so device-to-device communication stays private by default.",
+      "Designed a multi-hop message relay mechanism — devices forward messages to extend range beyond a single radio link.",
+      "Planned BLE mesh networking to further scale decentralized device communication.",
+    ],
+    outcome: [
+      "Working offline messenger that runs with zero infrastructure — no cell towers, no Wi-Fi, no servers.",
+      "Multi-hop relay extends practical communication range across a chain of devices.",
     ],
   },
   {

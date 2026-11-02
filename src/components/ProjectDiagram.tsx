@@ -18,49 +18,85 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
 
   if (project.slug === "blinky") {
     return (
-      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Blinky agentic tool loop architecture">
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Blinky dual-engine desktop agent architecture">
         <defs>
           <marker id="arrow-k" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-k-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {/* LLM core */}
-        <rect x="240" y="20" width="160" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="256" y="42" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">LLM</text>
-        <text x="256" y="60" fontSize="9" fill={text} fontFamily={mono}>tool-calling model</text>
+        {/* 1. User Intent In */}
+        <rect x="24" y="16" width="130" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">user intent</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>voice · text · shortcut</text>
 
-        {/* Tool loop arrows: LLM <-> tools */}
-        <path d="M248 74 C 200 110, 190 130, 176 158" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k)" />
-        <path d="M392 74 C 440 110, 450 130, 464 158" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k)" />
+        {/* Arrow: Intent -> System 1 */}
+        <path d="M154 38 L188 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k-bright)" />
 
-        {/* Loop guards */}
-        <rect x="120" y="160" width="130" height="34" rx="17" fill="none" stroke={accentFaint} />
-        <text x="132" y="181" fontSize="9" fill={accent} fontFamily={mono}>step / time budget</text>
-        <rect x="390" y="160" width="130" height="34" rx="17" fill="none" stroke={accentFaint} />
-        <text x="402" y="181" fontSize="9" fill={accent} fontFamily={mono}>circuit breaker</text>
+        {/* 2. System 1 Classifier */}
+        <rect x="190" y="16" width="180" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="202" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">system 1 classifier</text>
+        <text x="202" y="50" fontSize="8" fill={accent} fontFamily={mono}>&lt;5ms fast-path &amp; routing</text>
 
-        {/* Tools row */}
-        {[
-          { x: 40, label: "mcp tools" },
-          { x: 190, label: "computer-use" },
-          { x: 340, label: "os shell" },
-          { x: 490, label: "allowlist…" },
-        ].map((t) => (
-          <g key={t.label}>
-            <rect x={t.x} y="220" width="120" height="42" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-            <text x={t.x + 12} y="242" fontSize="9" fill={textBright} fontFamily={mono}>{t.label}</text>
-            <text x={t.x + 12} y="254" fontSize="8" fill={text} fontFamily={mono}>schema-normalized</text>
-          </g>
-        ))}
-        <path d="M100 220 L100 194" stroke={lineFaint} strokeWidth="1" />
-        <path d="M250 220 L250 194" stroke={lineFaint} strokeWidth="1" />
-        <path d="M400 220 L400 194" stroke={lineFaint} strokeWidth="1" />
-        <path d="M550 220 L550 194" stroke={lineFaint} strokeWidth="1" />
+        {/* 3. Screen Perception & Capture (Top Right) */}
+        <rect x="464" y="16" width="152" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="476" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">screen capture</text>
+        <text x="476" y="50" fontSize="8" fill={text} fontFamily={mono}>pipewire · hyprland · dxcam</text>
+
+        {/* Split Arrows from System 1 */}
+        {/* Left Branch: Fast-Path Reflex */}
+        <path d="M230 60 C 200 78, 150 82, 120 96" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k-bright)" />
+        {/* Right Branch: System 2 Agent Loop */}
+        <path d="M330 60 C 340 74, 350 82, 356 96" fill="none" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-k)" />
+
+        {/* 4. Reflex Fast-Path Box (Left) */}
+        <rect x="24" y="98" width="190" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={accentFaint} />
+        <text x="36" y="118" fontSize="10" fill={accent} fontFamily={mono} fontWeight="600">reflex fast-path (&lt;5ms)</text>
+        <text x="36" y="132" fontSize="8" fill={textBright} fontFamily={mono}>media · volume · apps · lock</text>
+        <text x="36" y="144" fontSize="8" fill={text} fontFamily={mono}>bypasses llm inference</text>
+
+        {/* 5. System 2 Agent Loop Box (Middle) */}
+        <rect x="230" y="98" width="210" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="242" y="118" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">system 2 agent loop</text>
+        <text x="242" y="132" fontSize="8" fill={text} fontFamily={mono}>ollama · openai · groq · gemini</text>
+        <text x="242" y="144" fontSize="8" fill={accent} fontFamily={mono}>mcp tools · step circuit breakers</text>
+
+        {/* Perception Arrow: Capture -> Spatial Grounding */}
+        <path d="M540 60 L540 96" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-k)" />
+
+        {/* 6. Spatial Grounding Box (Right) */}
+        <rect x="464" y="98" width="152" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="476" y="118" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">spatial grounding</text>
+        <text x="476" y="132" fontSize="8" fill={text} fontFamily={mono}>tesseract ocr · omniparser</text>
+        <text x="476" y="144" fontSize="8" fill={text} fontFamily={mono}>@ref chips [@eN] · iou cache</text>
+
+        {/* Feed spatial ground to System 2 */}
+        <path d="M464 125 L442 125" stroke={accentFaint} strokeWidth="1.4" strokeDasharray="4 3" markerEnd="url(#arrow-k)" />
+
+        {/* Arrows to blinky-daemon */}
+        <path d="M119 152 L119 186" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-k-bright)" />
+        <path d="M335 152 L335 186" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-k)" />
+
+        {/* 7. Actuation Core: blinky-daemon (Bottom Left/Center) */}
+        <rect x="24" y="188" width="416" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="208" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">blinky-daemon // actuation core</text>
+        <text x="36" y="222" fontSize="8" fill={text} fontFamily={mono}>linux: uinput virtual kbd/mouse · atspi accessibility · hyprland ipc</text>
+        <text x="36" y="234" fontSize="8" fill={text} fontFamily={mono}>windows: sendinput · pywinauto · uia element tree</text>
+
+        {/* 8. Expo Mobile Companion (Bottom Right) */}
+        <rect x="464" y="188" width="152" height="54" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="476" y="208" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">expo mobile sentinel</text>
+        <text x="476" y="222" fontSize="8" fill={text} fontFamily={mono}>wss :9001 · wol magic packet</text>
+        <text x="476" y="234" fontSize="8" fill={accent} fontFamily={mono}>tls pinning · antigravity gate</text>
+
+        {/* Bi-directional link daemon <-> mobile */}
+        <path d="M440 215 L462 215" stroke={accentFaint} strokeWidth="1.2" strokeDasharray="3 3" />
 
         {/* Port callouts */}
-        <text x="16" y="272" fontSize="9" fill={text} fontFamily={mono}>windows · x11 · wayland — one loop, three surfaces</text>
-        <text x="470" y="272" fontSize="9" fill={text} fontFamily={mono}>json-mode fallback</text>
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>windows · x11 · wayland — dual-engine system 1/2 · sub-5ms reflex bypass · 1st global overall</text>
       </svg>
     );
   }

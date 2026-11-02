@@ -15,28 +15,6 @@ type HeroProps = {
   right: string;
 };
 
-// Great-circle trajectory computation from Base Station Amritsar
-function computeTrajectory(lat2: number, lon2: number) {
-  const lat1 = 31.634;
-  const lon1 = 74.8723;
-  const toRad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * toRad;
-  const dLon = (lon2 - lon1) * toRad;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) ** 2;
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  const distanceKm = Math.round(6371 * c);
-
-  const y = Math.sin(dLon) * Math.cos(lat2 * toRad);
-  const x =
-    Math.cos(lat1 * toRad) * Math.sin(lat2 * toRad) -
-    Math.sin(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.cos(dLon);
-  const bearingDeg = Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
-
-  return { distanceKm, bearingDeg };
-}
-
 export function Hero({ bio, left, right }: HeroProps) {
   const activeWaypointId = usePortfolioStore((s) => s.activeWaypointId);
   const setActiveWaypoint = usePortfolioStore((s) => s.setActiveWaypoint);
@@ -57,11 +35,6 @@ export function Hero({ bio, left, right }: HeroProps) {
   const accentRgb = activeProject
     ? `${activeProject.accent.r}, ${activeProject.accent.g}, ${activeProject.accent.b}`
     : "202, 138, 4";
-
-  // Trajectory metrics from Amritsar base
-  const trajectory = selectedWaypoint
-    ? computeTrajectory(selectedWaypoint.lat, selectedWaypoint.lng)
-    : null;
 
   // Keyboard shortcut listener: keys 1..5 cycle through waypoints, Esc dismisses
   useEffect(() => {
@@ -268,7 +241,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 {/* Header Telemetry & Close Control */}
                 <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[clamp(10px,0.68vw,15px)] font-mono">
                   <span className="text-accent font-semibold tracking-wider">
-                    TRAJECTORY // {trajectory ? `${trajectory.distanceKm.toLocaleString()} KM` : "ORBITAL LINK"}
+                    TECHNICAL BLUEPRINT
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-faint hidden sm:inline">[Esc]</span>
@@ -286,8 +259,8 @@ export function Hero({ bio, left, right }: HeroProps) {
                 <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between text-[clamp(10px,0.6vw,14px)] font-mono text-faint">
                     <span>ARCHITECTURE BLUEPRINT</span>
-                    <span className="text-accent">
-                      {trajectory ? `BEARING ${trajectory.bearingDeg}°` : "ACTIVE"}
+                    <span className="text-accent uppercase">
+                      {activeProject?.category || "LOCAL-FIRST"}
                     </span>
                   </div>
 
@@ -327,7 +300,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-1 text-[clamp(10px,0.68vw,15px)] font-mono text-faint">
                   <span className="flex items-center gap-2 text-emerald-400">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    NODE LINK SYNCHRONIZED
+                    VERIFIED RUNTIME
                   </span>
                   <span>ZERO CLOUD DEPS</span>
                 </div>
@@ -463,7 +436,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 <div className="font-mono text-xs space-y-1.5 p-3 rounded-xl bg-black/60 border border-white/5 text-foreground/80">
                   <div className="text-faint">&gt; [NODE] {selectedWaypoint.id.toUpperCase()}</div>
                   <div className="text-accent">
-                    &gt; Distance: {trajectory ? `${trajectory.distanceKm.toLocaleString()} KM` : "LOCAL"}
+                    &gt; Architecture: {activeProject?.category || "Local-First"}
                   </div>
                   <div className="text-emerald-400">&gt; Status: 100% offline-local · verified</div>
                   {activeProject && (

@@ -35,19 +35,19 @@ export const ContainerScroll = ({
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start end", "end end"],
+    offset: ["start end", "end start"],
   });
 
   // Track stage active state to smoothly slide the navbar up & down
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
-    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
-    // Exit: reveals when container has tilted and zoomed out into card (latest >= 0.96)
-    const inProjectsStage = latest >= 0.20 && latest <= 0.96;
+    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.18)
+    // Exit: reveals when container has tilted and cleared the top (latest >= 0.94)
+    const inProjectsStage = latest >= 0.18 && latest <= 0.94;
     setIsProjectsStageActive(inProjectsStage);
 
-    // Locked full-screen stage between 24% and 76%
-    const locked = latest >= 0.24 && latest <= 0.76;
+    // Locked full-screen stage between 20% and 80%
+    const locked = latest >= 0.20 && latest <= 0.80;
     if (locked !== isStageLocked) {
       setIsStageLocked(locked);
     }
@@ -60,24 +60,24 @@ export const ContainerScroll = ({
     };
   }, [setIsProjectsStageActive]);
 
-  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
-  // Phase 2 (0.24..0.76): Locked 100% Full-Screen Stage (0deg, scale 1.0)
-  // Phase 3 (0.76..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
+  // Phase 1 (0.00..0.20): Symmetrical Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
+  // Phase 2 (0.20..0.80): Locked 100% Full-Screen Stage (0deg, scale 1.0)
+  // Phase 3 (0.80..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.76, 1],
+    [0, 0.20, 0.80, 1],
     isMobile ? [12, 0, 0, -12] : [20, 0, 0, -20]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.76, 1],
+    [0, 0.20, 0.80, 1],
     isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
   const borderRadius = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.76, 1],
+    [0, 0.20, 0.80, 1],
     ["32px", "0px", "0px", "32px"]
   );
 

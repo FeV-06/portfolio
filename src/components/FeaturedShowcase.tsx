@@ -66,25 +66,26 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   }, []);
 
   // ── Symmetrical Container Scroll Animation Physics (Entry & Exit) ──
-  // Offset ["start end", "end end"]:
+  // Offset ["start end", "end start"]:
+  // Total scroll distance is containerHeight + window.innerHeight (500vh).
   //
-  // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
-  // Phase 2 (0.24..0.76): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
-  // Phase 3 (0.76..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
+  // Phase 1 (0.00..0.20): Symmetrical Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
+  // Phase 2 (0.20..0.80): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
+  // Phase 3 (0.80..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start end", "end end"],
+    offset: ["start end", "end start"],
   });
 
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.76, 1],
+    [0, 0.20, 0.80, 1],
     isMobile ? [12, 0, 0, -12] : [20, 0, 0, -20]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.76, 1],
+    [0, 0.20, 0.80, 1],
     isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
@@ -97,9 +98,9 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
-    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
-    // Exit: reveals when container has tilted and zoomed out into card (latest >= 0.96)
-    const inProjectsStage = latest >= 0.20 && latest <= 0.96;
+    // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.18)
+    // Exit: reveals when container has tilted and cleared the top (latest >= 0.94)
+    const inProjectsStage = latest >= 0.18 && latest <= 0.94;
     if (inProjectsStage !== isStageActiveRef.current) {
       isStageActiveRef.current = inProjectsStage;
       setIsProjectsStageActive(inProjectsStage);
@@ -108,8 +109,8 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     if (isClickingRef.current) return;
 
     const count = projects.length;
-    const scrubStart = 0.24;
-    const scrubEnd = 0.76;
+    const scrubStart = 0.20;
+    const scrubEnd = 0.80;
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
@@ -162,14 +163,17 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     const containerTop = rect.top + window.scrollY;
     const containerHeight = containerRef.current.offsetHeight;
 
-    // Offset ["start end", "end end"]:
+    // In ["start end", "end start"] offset:
     // Scroll progress 0.0 begins when top enters bottom: containerTop - window.innerHeight
+    // Total travel distance from 0.0 to 1.0 is: containerHeight + window.innerHeight
     const scrollStart = containerTop - window.innerHeight;
-    const scrubStart = 0.24;
-    const scrubEnd = 0.76;
+    const totalTravelDistance = containerHeight + window.innerHeight;
+
+    const scrubStart = 0.20;
+    const scrubEnd = 0.80;
     const scrubRange = scrubEnd - scrubStart;
     const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
-    const scrollTarget = scrollStart + targetProgress * containerHeight;
+    const scrollTarget = scrollStart + targetProgress * totalTravelDistance;
 
     const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, opts?: { onComplete?: () => void }) => void } }).__lenis;
     if (lenis) {
@@ -187,8 +191,8 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   return (
     <section className="relative w-full border-t border-hairline bg-[#050505]">
-      {/* Scroll track spanning multiple viewports (420vh) for full-screen entry, scrub, and zoom-out */}
-      <div ref={containerRef} className="relative h-[420vh] w-full">
+      {/* Scroll track spanning multiple viewports (400vh) for full-screen entry, scrub, and exit */}
+      <div ref={containerRef} className="relative h-[400vh] w-full">
         {/* Sticky 100vh Full-Screen Stage with 3D Perspective */}
         <div
           className="sticky top-0 h-[100dvh] w-full flex items-center justify-center overflow-hidden"

@@ -170,6 +170,78 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
     );
   }
 
+  if (project.slug === "fermas") {
+    return (
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Fermas pure-Rust autonomous AI agent architecture">
+        <defs>
+          <marker id="arrow-fr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
+          </marker>
+          <marker id="arrow-fr-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
+        </defs>
+
+        {/* 1. Top Ingress: TUI -> Core State Machine -> LLM */}
+        <rect x="24" y="16" width="180" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">fermas-cli // ratatui tui</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>zero node.js · native terminal ui</text>
+
+        <path d="M204 38 L232 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-fr-bright)" />
+
+        <rect x="234" y="16" width="200" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="246" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">fermas-core (tokio actor)</text>
+        <text x="246" y="50" fontSize="8" fill={accent} fontFamily={mono}>byte-stable prompt cache prefix</text>
+
+        <path d="M434 38 L462 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-fr-bright)" />
+
+        <rect x="464" y="16" width="152" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="476" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">fermas-llm transport</text>
+        <text x="476" y="50" fontSize="8" fill={text} fontFamily={mono}>anthropic · openrouter · ollama</text>
+
+        {/* Downward links to subsystem tier */}
+        <path d="M114 60 L114 84" stroke={lineFaint} strokeWidth="1.2" />
+        <path d="M334 60 L334 84" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-fr-bright)" />
+        <path d="M530 60 L530 84" stroke={lineFaint} strokeWidth="1.2" />
+
+        {/* 2. Subsystem Tier: Memory/Skills, Tools/PTY, Linux Desktop Daemon */}
+        <rect x="24" y="86" width="195" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">jit skill engine &amp; memory</text>
+        <text x="36" y="120" fontSize="8" fill={text} fontFamily={mono}>procedural memory · wasm sandbox</text>
+        <text x="36" y="132" fontSize="8" fill={accent} fontFamily={mono}>curator background telemetry</text>
+
+        <rect x="231" y="86" width="200" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="243" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">fermas-tools // sandbox</text>
+        <text x="243" y="120" fontSize="8" fill={text} fontFamily={mono}>portable-pty · ripgrep · cdp browser</text>
+        <text x="243" y="132" fontSize="8" fill={accent} fontFamily={mono}>secret redaction · smart approvals</text>
+
+        <rect x="443" y="86" width="173" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="455" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">fermas-daemon // linux os</text>
+        <text x="455" y="120" fontSize="8" fill={text} fontFamily={mono}>niri &amp; hyprland wayland ipc</text>
+        <text x="455" y="132" fontSize="8" fill={accent} fontFamily={mono}>uinput virtual kbd · pipewire</text>
+
+        {/* Downward links to Orchestration & Storage Core */}
+        <path d="M334 142 L334 166" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-fr-bright)" />
+
+        {/* 3. Orchestration & Persistence Core (Bottom) */}
+        <rect x="24" y="168" width="592" height="64" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <g transform="translate(36, 186)">
+          <text x="0" y="0" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">fermas-orchestration // subagent dag scheduler</text>
+          <text x="0" y="16" fontSize="8" fill={text} fontFamily={mono}>isolated child channels · schema validation · tick-locked cron</text>
+          <text x="0" y="30" fontSize="8" fill={accent} fontFamily={mono}>telegram &amp; whatsapp multi-profile gateways</text>
+        </g>
+        <g transform="translate(370, 186)">
+          <text x="0" y="0" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">fermas-state // sqlite fts5</text>
+          <text x="0" y="16" fontSize="8" fill={text} fontFamily={mono}>multi-profile isolation: Arc&lt;ProfileContext&gt;</text>
+          <text x="0" y="30" fontSize="8" fill={accent} fontFamily={mono}>atomic rollback snapshots · zero gc pauses</text>
+        </g>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>pure rust 2021 · 15 tokio crates · zero gc pauses · 1/10th memory footprint vs python runtime</text>
+      </svg>
+    );
+  }
+
   if (project.slug === "fermas-vscode") {
     return (
       <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Fermas-VSCode execution engine architecture">

@@ -154,31 +154,30 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "fermas-vscode",
-    name: "Fermas-VSCode",
+    slug: "fermas",
+    name: "Fermas",
     short:
-      "In-editor code execution & algorithm visualizer. Omniscient AST step interpreter for JS/TS, Python, and Rust running directly in VS Code — zero host toolchains, auto-inferred pointer badges, and live tri-lingual concurrency swimlanes.",
-    category: "Dev Tools / Visualizer",
-    tags: ["1st Place Winner", "AST Step Interpreter", "Tri-Lingual Concurrency", "VS Code"],
-    stack: ["TypeScript", "Rust", "VS Code API", "React 19", "AST", "Vite", "TailwindCSS"],
-    link: "https://github.com/Aizen-sys957/fermas-vscode",
-    repo: "https://github.com/Aizen-sys957/fermas-vscode",
+      "Pure-Rust autonomous AI agent runtime. High-throughput async actor model across 15 Tokio crates, byte-stable prompt caching, Ratatui TUI, JIT skill discovery, and native Linux desktop daemon.",
+    category: "Systems / Autonomous Agents",
+    tags: ["Pure Rust", "Async Actor Runtime", "Prompt Cache Integrity", "Ratatui TUI"],
+    stack: ["Rust", "Tokio", "Ratatui", "SQLite FTS5", "uinput", "PipeWire", "WASM"],
+    repo: "https://github.com/FeV-06/fermas-private",
     year: "2026",
-    role: "Lead Architect & Engine Developer, 4-hour build",
-    accent: { r: "59", g: "130", b: "246" },
-    image: "/assets/projects/fermas-vscode.png",
+    role: "Lead Systems Architect & Runtime Engineer",
+    accent: { r: "239", g: "68", b: "68" },
+    image: "/assets/projects/fermas.png",
     challenge:
-      "Developers learning data structures and concurrency step through code blind: they cannot see scope bindings filling, pointers mutating across heap structures, or the runtime interleaving between call stacks, microtasks, and event loops. Existing visualizers either require heavyweight host toolchains (Python/Rust compilers) installed locally or only support toy, hardcoded algorithms.",
+      "Traditional Python agent frameworks suffer from garbage collection pauses, heavy memory footprints (>1.5 GB), fragile global state, and non-deterministic prompt cache invalidation that destroys LLM prefix caching. Building an autonomous agent in pure Rust required an actor-based runtime with sub-millisecond turn cycles, strict prompt-cache byte stability, and safe Linux desktop automation.",
     approach: [
-      "Engineered an in-editor omniscient AST step interpreter: parses and steps through arbitrary JS/TS, Python, and Rust code with zero host toolchains or local runtime compiler installs required.",
-      "Implemented auto-inferred heap pointer badges: statically analyzes array index operations in active stack frames to project dynamic colored pointer badges (left, right, i, ptr) directly above indexed heap array cells with read/write glowing.",
-      "Built tri-lingual concurrency event-loop swimlanes: models JavaScript eager Promises (call stack → microtask queue priority → macrotask timers), Python cooperative coroutines (asyncio ready queue), and Rust lazy pull-based Future state machines (zero CPU execution until explicitly polled).",
-      "Deep native editor integration: built CodeLens triggers (⚡ Run in Fermas), synchronized gutter markers, live recursion call-tree unwinding, and statement-level inlay hints (/* [Tick 3: nums[left]=0, nums[right]=2] */).",
+      "Architected a modular 15-crate pure-Rust agent runtime on Tokio: decoupled state machines (fermas-core), model transport (fermas-llm), TUI presentation (fermas-tui), tool execution (fermas-tools), and subagent orchestration (fermas-orchestration).",
+      "Enforced strict prompt cache integrity: guaranteed byte-stable system prompts (SOUL.md, AGENTS.md) and strict user/assistant turn alternation to achieve 100% KV prefix cache hits across Anthropic, OpenRouter, and Ollama sessions.",
+      "Engineered a JIT skill engine with procedural memory: dynamic SKILL.md parsing with sandboxed WASM/C-ABI execution (wasmtime/libloading) and automated background curator usage telemetry.",
+      "Built native Linux desktop daemon (fermas-daemon): integrated MIT Niri and Hyprland Wayland compositors, PipeWire video frame capture, and a persistent kernel uinput virtual keyboard/mouse device.",
     ],
     outcome: [
-      "1st Place at Velocity Hackathon 2026 (TSS, GNDU; built under a 4-hour constraint).",
-      "Zero-toolchain instant execution: runs and visualizes three language paradigms in a self-contained webview sandbox on clean machines without local compiler dependencies.",
-      "Packaged as a production VSIX extension (fermas-0.1.0.vsix) with decoupled host/webview contracts consuming immutable memory snapshots.",
+      "1/10th memory footprint and instant cold-start compared to Python agent runtimes with zero garbage collection overhead.",
+      "100% byte-stable prompt caching prefix verified across multi-turn sessions, reducing token latency by up to 70%.",
+      "Unified single static binary deploying zero external runtime dependencies with bundled SQLite FTS5 session persistence.",
     ],
   },
   {
@@ -212,6 +211,34 @@ export const projects: Project[] = [
 
 /** Archive — earlier work, demoted to the secondary strip but still fully documented. */
 export const archive: Project[] = [
+  {
+    slug: "fermas-vscode",
+    name: "Fermas-VSCode",
+    short:
+      "In-editor code execution & algorithm visualizer. Omniscient AST step interpreter for JS/TS, Python, and Rust running directly in VS Code — zero host toolchains, auto-inferred pointer badges, and live tri-lingual concurrency swimlanes.",
+    category: "Dev Tools / Visualizer",
+    tags: ["1st Place Winner", "AST Step Interpreter", "Tri-Lingual Concurrency", "VS Code"],
+    stack: ["TypeScript", "Rust", "VS Code API", "React 19", "AST", "Vite", "TailwindCSS"],
+    link: "https://github.com/Aizen-sys957/fermas-vscode",
+    repo: "https://github.com/Aizen-sys957/fermas-vscode",
+    year: "2026",
+    role: "Lead Architect & Engine Developer, 4-hour build",
+    accent: { r: "59", g: "130", b: "246" },
+    image: "/assets/projects/fermas-vscode.png",
+    challenge:
+      "Developers learning data structures and concurrency step through code blind: they cannot see scope bindings filling, pointers mutating across heap structures, or the runtime interleaving between call stacks, microtasks, and event loops. Existing visualizers either require heavyweight host toolchains (Python/Rust compilers) installed locally or only support toy, hardcoded algorithms.",
+    approach: [
+      "Engineered an in-editor omniscient AST step interpreter: parses and steps through arbitrary JS/TS, Python, and Rust code with zero host toolchains or local runtime compiler installs required.",
+      "Implemented auto-inferred heap pointer badges: statically analyzes array index operations in active stack frames to project dynamic colored pointer badges (left, right, i, ptr) directly above indexed heap array cells with read/write glowing.",
+      "Built tri-lingual concurrency event-loop swimlanes: models JavaScript eager Promises (call stack → microtask queue priority → macrotask timers), Python cooperative coroutines (asyncio ready queue), and Rust lazy pull-based Future state machines (zero CPU execution until explicitly polled).",
+      "Deep native editor integration: built CodeLens triggers (⚡ Run in Fermas), synchronized gutter markers, live recursion call-tree unwinding, and statement-level inlay hints (/* [Tick 3: nums[left]=0, nums[right]=2] */).",
+    ],
+    outcome: [
+      "1st Place at Velocity Hackathon 2026 (TSS, GNDU; built under a 4-hour constraint).",
+      "Zero-toolchain instant execution: runs and visualizes three language paradigms in a self-contained webview sandbox on clean machines without local compiler dependencies.",
+      "Packaged as a production VSIX extension (fermas-0.1.0.vsix) with decoupled host/webview contracts consuming immutable memory snapshots.",
+    ],
+  },
   {
     slug: "raintrace",
     name: "RainTrace",

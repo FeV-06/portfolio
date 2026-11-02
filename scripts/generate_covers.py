@@ -326,6 +326,102 @@ def create_voicenotes_svg():
   </g>
 </svg>"""
 
+def create_fermas_agent_svg():
+    accent = "#ef4444"
+    accent_rgb = "239, 68, 68"
+    return f"""<svg width="1200" height="750" viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  {get_grid_defs(accent)}
+  <!-- Background -->
+  <rect width="1200" height="750" fill="#070709"/>
+  <rect width="1200" height="750" fill="url(#grid)"/>
+
+  <!-- Radial ambient glow -->
+  <circle cx="950" cy="180" r="320" fill="{accent}" opacity="0.08" filter="url(#glow-blur)"/>
+  <circle cx="150" cy="580" r="300" fill="{accent}" opacity="0.05" filter="url(#glow-blur)"/>
+
+  <!-- Main Window Frame -->
+  <g transform="translate(60, 50)">
+    <rect width="1080" height="650" rx="16" fill="#0b0c10" stroke="rgba(255,255,255,0.09)" stroke-width="1.2"/>
+
+    <!-- Top Bar -->
+    <path d="M 0 16 Q 0 0 16 0 L 1064 0 Q 1080 0 1080 16 L 1080 48 L 0 48 Z" fill="#0f1117" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+    <circle cx="24" cy="24" r="5" fill="#ef4444"/>
+    <circle cx="42" cy="24" r="5" fill="#f59e0b"/>
+    <circle cx="60" cy="24" r="5" fill="#10b981"/>
+
+    <text x="90" y="28" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="12" font-weight="600">fermas.tui // PURE RUST AUTONOMOUS AI AGENT RUNTIME</text>
+
+    <!-- Top Badge -->
+    <g transform="translate(860, 12)">
+      <rect width="200" height="24" rx="12" fill="rgba({accent_rgb}, 0.12)" stroke="{accent}" stroke-width="1"/>
+      <circle cx="14" cy="12" r="3.5" fill="{accent}"/>
+      <text x="26" y="16" fill="{accent}" font-family="monospace" font-size="10" font-weight="700">PURE RUST · 15 CRATES</text>
+    </g>
+
+    <!-- Column 1: Tokio Core & Prompt Cache (Left) -->
+    <g transform="translate(30, 70)">
+      <rect width="320" height="550" rx="12" fill="#12141c" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <text x="20" y="32" fill="{accent}" font-family="monospace" font-size="11" font-weight="700">FERMAS-CORE // STATE MACHINE</text>
+      <text x="20" y="48" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">BYTE-STABLE KV PROMPT CACHE</text>
+
+      <g transform="translate(20, 68)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba({accent_rgb}, 0.3)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">Prompt Cache Integrity</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">byte-stable prefix · deferred invalidation</text>
+      </g>
+
+      <g transform="translate(20, 138)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">Multi-Profile Isolation</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">Arc&lt;ProfileContext&gt; · SQLite WAL</text>
+      </g>
+
+      <g transform="translate(20, 208)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">JIT Skill Engine</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">dynamic injection · curator telemetry</text>
+      </g>
+
+      <g transform="translate(20, 278)">
+        <rect width="280" height="150" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <text x="16" y="26" fill="{accent}" font-family="monospace" font-size="10" font-weight="700">STORAGE &amp; ORCHESTRATION</text>
+        <text x="16" y="52" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">SQLite Engine: <tspan fill="#10b981">FTS5 Full-Text</tspan></text>
+        <text x="16" y="74" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">Kanban DAG: <tspan fill="{accent}">Multi-Agent</tspan></text>
+        <text x="16" y="96" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">Cron Scheduler: <tspan fill="#10b981">Tick-Locked</tspan></text>
+        <text x="16" y="118" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">Gateway: <tspan fill="#ffffff">Telegram + WhatsApp</tspan></text>
+        <text x="16" y="138" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">atomic snapshots · rollback defense</text>
+      </g>
+    </g>
+
+    <!-- Column 2: Pure Rust Ratatui TUI (Right) -->
+    <g transform="translate(370, 70)">
+      <rect width="680" height="550" rx="12" fill="#12141c" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <text x="24" y="32" fill="{accent}" font-family="monospace" font-size="11" font-weight="700">RATATUI TUI INTERACTION // ZERO NODE.JS</text>
+      <text x="24" y="48" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">HIGH-THROUGHPUT ASYNC WORKER POOL</text>
+
+      <g transform="translate(24, 68)">
+        <rect width="632" height="450" rx="8" fill="#08090d" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <text x="20" y="30" fill="{accent}" font-family="monospace" font-size="11">&gt; cargo run --release -p fermas-cli</text>
+        <text x="20" y="56" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[fermas-daemon] Native MIT niri &amp; hyprland compositor detected</text>
+        <text x="20" y="78" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[fermas-memory] Loaded 15 JIT skills · cache prefix verified byte-stable</text>
+        <text x="20" y="100" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[fermas-tools] PTY terminal active · uinput virtual device bound</text>
+        <text x="20" y="122" fill="#10b981" font-family="monospace" font-size="10">[fermas-orchestration] Subagent DAG channel ready (max 10 concurrent)</text>
+
+        <rect x="20" y="150" width="592" height="1" fill="rgba(255,255,255,0.08)"/>
+
+        <text x="20" y="180" fill="rgba(240,240,240,0.5)" font-family="monospace" font-size="10">--- SUBAGENT EXECUTION STREAM ---</text>
+        <text x="20" y="206" fill="rgba(240,240,240,0.9)" font-family="monospace" font-size="10">&gt; delegate_task: workspace=/home/fev/GitRepos/portfolio</text>
+        <text x="20" y="228" fill="{accent}" font-family="monospace" font-size="10">&gt; worker-1 [research]: 0ms cold-start · Tokio async runtime</text>
+        <text x="20" y="250" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">&gt; worker-2 [compiler]: cargo check --release (zero gc pauses)</text>
+        <text x="20" y="272" fill="#10b981" font-family="monospace" font-size="10">&gt; status: 1/10th memory footprint vs Python runtime</text>
+      </g>
+    </g>
+  </g>
+</svg>"""
+
 # 3. FERMAS-VSCODE
 def create_fermas_svg():
     accent = "#3b82f6"
@@ -606,6 +702,7 @@ def create_raintrace_svg():
 if __name__ == "__main__":
     render_svg_to_png(create_blinky_svg(), os.path.join(OUT_DIR, "blinky.png"))
     render_svg_to_png(create_voicenotes_svg(), os.path.join(OUT_DIR, "voicenotes.png"))
+    render_svg_to_png(create_fermas_agent_svg(), os.path.join(OUT_DIR, "fermas.png"))
     render_svg_to_png(create_fermas_svg(), os.path.join(OUT_DIR, "fermas-vscode.png"))
     render_svg_to_png(create_raintrace_svg(), os.path.join(OUT_DIR, "raintrace.png"))
     print("All covers generated successfully.")

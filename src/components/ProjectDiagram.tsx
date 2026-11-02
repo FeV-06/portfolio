@@ -108,46 +108,64 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
           <marker id="arrow-v" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-v-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {/* Clients */}
-        {["expo app", "web dashboard"].map((label, i) => (
-          <g key={label}>
-            <rect x={40 + i * 150} y="24" width="120" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-            <text x={52 + i * 150} y="50" fontSize="9" fill={textBright} fontFamily={mono}>{label}</text>
-          </g>
-        ))}
+        {/* 1. Tri-Surface Clients & Secure Ingress */}
+        <rect x="24" y="16" width="168" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">expo android app</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>120hz reanimated 4 · native</text>
 
-        {/* Sync queue */}
-        <path d="M100 68 L100 96" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
-        <path d="M250 68 L250 96" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
-        <rect x="40" y="98" width="290" height="30" rx="15" fill="none" stroke={accentFaint} />
-        <text x="52" y="117" fontSize="9" fill={accent} fontFamily={mono}>offline-first sync queue</text>
-        <text x="200" y="117" fontSize="8" fill={text} fontFamily={mono}>works → queues → syncs</text>
+        <rect x="204" y="16" width="168" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="216" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">neural dashboard</text>
+        <text x="216" y="50" fontSize="8" fill={text} fontFamily={mono}>next.js 16 · web streaming</text>
 
-        {/* FastAPI core */}
-        <rect x="40" y="146" width="290" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="58" y="168" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">fastapi core</text>
-        <text x="58" y="186" fontSize="9" fill={text} fontFamily={mono}>4-field intent router · rag gate · user-confirm</text>
+        <rect x="384" y="16" width="232" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="396" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">tailscale funnel (https)</text>
+        <text x="396" y="50" fontSize="8" fill={accent} fontFamily={mono}>signed-url audio stream · direct</text>
 
-        {/* Model ladder */}
-        <path d="M330 176 L400 176" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
-        <rect x="402" y="146" width="100" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="414" y="168" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ollama</text>
-        <text x="414" y="184" fontSize="8" fill={text} fontFamily={mono}>router · judge · titles</text>
-        <text x="414" y="196" fontSize="8" fill={text} fontFamily={mono}>per-role models</text>
+        {/* Downward links from clients */}
+        <path d="M108 60 L108 82" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v-bright)" />
+        <path d="M288 60 L288 82" stroke={lineFaint} strokeWidth="1.2" />
 
-        {/* Storage */}
-        <path d="M502 176 L560 176" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v)" />
-        <rect x="562" y="146" width="70" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="574" y="168" fontSize="9" fill={textBright} fontFamily={mono}>local</text>
-        <text x="574" y="182" fontSize="8" fill={text} fontFamily={mono}>audio +</text>
-        <text x="574" y="194" fontSize="8" fill={text} fontFamily={mono}>vectors</text>
+        {/* 2. Offline Sync Queue */}
+        <rect x="24" y="82" width="276" height="32" rx="6" fill="none" stroke={accentFaint} />
+        <text x="36" y="102" fontSize="9" fill={accent} fontFamily={mono}>offline sync queue · idempotent tombstones</text>
 
-        {/* No-cloud statement */}
-        <rect x="16" y="216" width="608" height="52" rx="12" fill="none" stroke={lineFaint} strokeDasharray="3 6" />
-        <text x="30" y="238" fontSize="9" fill={text} fontFamily={mono}>no cloud dependency anywhere in the loop — inference, retrieval, sync stay on your machines</text>
-        <text x="30" y="256" fontSize="9" fill={accent} fontFamily={mono}>122+ tests · signed-url streaming (tailscale funnel) · systemd deploy</text>
+        {/* 3. Multi-Model Engine Ladder (Top Right) */}
+        <rect x="320" y="76" width="296" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="96" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">multi-model ollama ladder</text>
+        <text x="332" y="110" fontSize="8" fill={text} fontFamily={mono}>gemma4:e4b (router/judge) · e2b (rag chat)</text>
+        <text x="332" y="122" fontSize="8" fill={accent} fontFamily={mono}>per-role dispatch · adaptive 75% compaction</text>
+
+        {/* Downward link from Sync Queue to FastAPI */}
+        <path d="M162 114 L162 134" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v-bright)" />
+
+        {/* 4. FastAPI Neural Core (Bottom Left) */}
+        <rect x="24" y="136" width="276" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="156" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">fastapi neural core</text>
+        <text x="36" y="172" fontSize="8" fill={text} fontFamily={mono}>4-field intent router [ctx, query, act, mode]</text>
+        <text x="36" y="184" fontSize="8" fill={accent} fontFamily={mono}>confirmation gate · citation verification</text>
+        <text x="36" y="196" fontSize="7.5" fill={text} fontFamily={mono}>faster-whisper transcription</text>
+
+        {/* Core <-> Model Ladder */}
+        <path d="M300 152 L320 108" stroke={lineFaint} strokeWidth="1.2" strokeDasharray="3 3" />
+
+        {/* Core -> RAG Storage */}
+        <path d="M300 174 L320 174" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-v-bright)" />
+
+        {/* 5. Hybrid Storage & Semantic Vector Mesh (Bottom Right) */}
+        <rect x="320" y="146" width="296" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="166" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">hybrid search // rrf fusion</text>
+        <text x="332" y="180" fontSize="8" fill={text} fontFamily={mono}>pgvector (nomic-embed) + tsvector fts</text>
+        <text x="332" y="192" fontSize="8" fill={accent} fontFamily={mono}>reciprocal rank fusion · lean context capping</text>
+
+        {/* Footer info line */}
+        <rect x="16" y="220" width="608" height="46" rx="10" fill="none" stroke={lineFaint} strokeDasharray="3 6" />
+        <text x="28" y="238" fontSize="8.5" fill={text} fontFamily={mono}>zero cloud dependency anywhere in the loop — inference, embeddings, retrieval stay on private hardware</text>
+        <text x="28" y="252" fontSize="8.5" fill={accent} fontFamily={mono}>174 tests passing · faster-whisper · signed-url streaming (tailscale funnel) · systemd deploy</text>
       </svg>
     );
   }

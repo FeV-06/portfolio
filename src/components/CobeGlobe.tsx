@@ -13,9 +13,33 @@ export interface Waypoint {
   desc: string;
   link?: string;
   slug?: string;
+  region?: string;
 }
 
-export const WAYPOINTS: Waypoint[] = [
+// Mulberry32 deterministic seeded PRNG
+function mulberry32(a: number) {
+  return function () {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Major continental tech hub clusters on real landmasses to prevent ocean voids
+const CONTINENTAL_ZONES = [
+  { region: "US West Coast", lat: 37.7749, lng: -122.4194 },
+  { region: "Western Europe", lat: 52.5200, lng: 13.4050 },
+  { region: "East Asia", lat: 35.6762, lng: 139.6503 },
+  { region: "US East Coast", lat: 40.7128, lng: -74.0060 },
+  { region: "Southeast Asia", lat: 1.3521, lng: 103.8198 },
+  { region: "Northern Europe", lat: 59.3293, lng: 18.0686 },
+  { region: "South America", lat: -23.5505, lng: -46.6333 },
+  { region: "Oceania", lat: -33.8688, lng: 151.2093 },
+  { region: "East Africa", lat: -1.2921, lng: 36.8219 },
+];
+
+export const RAW_WAYPOINTS: Waypoint[] = [
   {
     id: "amritsar",
     name: "Base Node // Amritsar",
@@ -25,6 +49,7 @@ export const WAYPOINTS: Waypoint[] = [
     lng: 74.8723,
     desc: "Arch Linux daily driver, local Ollama gateways, self-hosted AI infrastructure, and systems core.",
     link: "/about",
+    region: "South Asia // Base",
   },
   {
     id: "blinky",
@@ -69,6 +94,40 @@ export const WAYPOINTS: Waypoint[] = [
     slug: "raintrace",
   },
 ];
+
+export const GLOBE_SEED = 2026;
+
+/**
+ * Deterministically distributes project nodes across continental landmasses using a seed
+ * to completely eliminate node pin collisions while keeping Base Node Amritsar anchored.
+ */
+export function getSeededWaypoints(seed: number = GLOBE_SEED): Waypoint[] {
+  const rng = mulberry32(seed);
+  const shuffled = [...CONTINENTAL_ZONES];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return RAW_WAYPOINTS.map((wp, idx) => {
+    // Keep Amritsar anchored as the primary physical station
+    if (wp.id === "amritsar" || idx === 0) {
+      return { ...wp };
+    }
+    const zone = shuffled[(idx - 1) % shuffled.length];
+    // Seeded micro-jitter within +/- 2.5 degrees so it stays on landmass
+    const jitterLat = (rng() - 0.5) * 5.0;
+    const jitterLng = (rng() - 0.5) * 5.0;
+    return {
+      ...wp,
+      lat: parseFloat((zone.lat + jitterLat).toFixed(4)),
+      lng: parseFloat((zone.lng + jitterLng).toFixed(4)),
+      region: zone.region,
+    };
+  });
+}
+
+export const WAYPOINTS: Waypoint[] = getSeededWaypoints(GLOBE_SEED);
 
 interface CobeGlobeProps {
   className?: string;

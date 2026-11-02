@@ -46,9 +46,8 @@ export function WaypointOptionA({ waypoint, onClose }: WaypointOptionAProps) {
           <span className="text-foreground/90 font-semibold tracking-wide">
             NODE // {waypoint.id.toUpperCase()}
           </span>
-          <span className="text-faint text-[10px]">
-            [{waypoint.lat > 0 ? `${waypoint.lat.toFixed(1)}°N` : `${Math.abs(waypoint.lat).toFixed(1)}°S`},{" "}
-            {waypoint.lng > 0 ? `${waypoint.lng.toFixed(1)}°E` : `${Math.abs(waypoint.lng).toFixed(1)}°W`}]
+          <span className="text-accent/90 text-[10px] font-semibold">
+            {waypoint.region || "ONLINE"}
           </span>
         </div>
         <button

@@ -10,6 +10,7 @@ import { WaypointOptionC } from "@/components/waypoint-preview/WaypointOptionC";
 
 export default function WaypointsPreviewPage() {
   const [selectedOption, setSelectedOption] = useState<"A" | "B" | "C">("A");
+  const [hotspotStyle, setHotspotStyle] = useState<"A" | "B" | "C">("A");
   const [activeSeed, setActiveSeed] = useState<number>(2026);
   const [activeWaypointId, setActiveWaypointId] = useState<string | null>("voicenotes");
 
@@ -26,6 +27,13 @@ export default function WaypointsPreviewPage() {
         return;
       }
       const key = e.key.toUpperCase();
+      if (e.shiftKey) {
+        if (key === "A") setHotspotStyle("A");
+        if (key === "B") setHotspotStyle("B");
+        if (key === "C") setHotspotStyle("C");
+        return;
+      }
+
       if (key === "A") setSelectedOption("A");
       if (key === "B") setSelectedOption("B");
       if (key === "C") setSelectedOption("C");
@@ -104,6 +112,49 @@ export default function WaypointsPreviewPage() {
           ))}
         </div>
 
+        {/* Hotspot Visual Style Selector */}
+        <div className="flex items-center gap-1 bg-white/[0.06] p-1 rounded-xl border border-white/10">
+          <span className="text-[10px] font-mono text-accent uppercase px-2 font-bold hidden sm:inline">
+            HOTSPOT:
+          </span>
+          <button
+            type="button"
+            onClick={() => setHotspotStyle("A")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              hotspotStyle === "A"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option A: Tactical Radar Reticle (Shift+A)"
+          >
+            A // Radar
+          </button>
+          <button
+            type="button"
+            onClick={() => setHotspotStyle("B")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              hotspotStyle === "B"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option B: Optical Lens Flare (Shift+B)"
+          >
+            B // Beacon
+          </button>
+          <button
+            type="button"
+            onClick={() => setHotspotStyle("C")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              hotspotStyle === "C"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option C: Target Caliper (Shift+C)"
+          >
+            C // Caliper
+          </button>
+        </div>
+
         {/* Home Link */}
         <Link
           href="/"
@@ -119,6 +170,7 @@ export default function WaypointsPreviewPage() {
           className="w-full h-full"
           activeWaypointId={activeWaypointId}
           onSelectWaypoint={(wp) => setActiveWaypointId(wp ? wp.id : null)}
+          hotspotStyle={hotspotStyle}
         />
       </div>
 

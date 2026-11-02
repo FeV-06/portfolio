@@ -150,7 +150,7 @@ export function WaypointOptionC({ waypoint, onClose }: WaypointOptionCProps) {
           <div className="font-mono text-xs space-y-1.5 p-3 rounded-xl bg-black/60 border border-white/5 text-foreground/80">
             <div className="text-faint">&gt; [BOOT] Connecting to node {waypoint.id.toUpperCase()}...</div>
             <div className="text-emerald-400">&gt; Status: 100% verified architecture · online</div>
-            <div className="text-accent">&gt; Coordinates: {waypoint.lat}° N, {waypoint.lng}° E</div>
+            <div className="text-accent">&gt; Sector: {waypoint.region || "GLOBAL SECTOR"}</div>
             {project && (
               <>
                 <div className="text-muted leading-relaxed pt-1">&gt; Focus: {project.short}</div>

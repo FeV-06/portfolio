@@ -128,7 +128,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 className="flex flex-col gap-1.5 select-none pointer-events-none font-mono"
               >
                 <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-wide font-semibold">{left}</span>
-                <span className="text-[clamp(0.68rem,0.72vw,1.0rem)] text-faint">31.6340° N, 74.8723° E</span>
+                <span className="text-[clamp(0.68rem,0.72vw,1.0rem)] text-faint">PRIMARY SYSTEMS CORE</span>
                 <span className="text-[clamp(0.66rem,0.7vw,0.95rem)] text-accent/90 mt-1 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
                   STATION ONLINE
@@ -157,9 +157,8 @@ export function Hero({ bio, left, right }: HeroProps) {
                       NODE // {selectedWaypoint.id.toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-faint">
-                    [{selectedWaypoint.lat > 0 ? `${selectedWaypoint.lat.toFixed(1)}°N` : `${Math.abs(selectedWaypoint.lat).toFixed(1)}°S`},{" "}
-                    {selectedWaypoint.lng > 0 ? `${selectedWaypoint.lng.toFixed(1)}°E` : `${Math.abs(selectedWaypoint.lng).toFixed(1)}°W`}]
+                  <span className="text-accent/90 font-semibold uppercase">
+                    {selectedWaypoint.region || "ONLINE NODE"}
                   </span>
                 </div>
 

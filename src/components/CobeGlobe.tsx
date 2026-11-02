@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import createGlobe, { type Globe } from "cobe";
+import { projects } from "@/lib/data";
 
 export interface Waypoint {
   id: string;
@@ -133,12 +134,14 @@ interface CobeGlobeProps {
   className?: string;
   activeWaypointId: string | null;
   onSelectWaypoint?: (waypoint: Waypoint | null) => void;
+  hotspotStyle?: "A" | "B" | "C";
 }
 
 export function CobeGlobe({
   className = "",
   activeWaypointId,
   onSelectWaypoint,
+  hotspotStyle = "A",
 }: CobeGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const globeRef = useRef<Globe | null>(null);
@@ -426,9 +429,15 @@ export function CobeGlobe({
         />
 
         {/* Precision Screen-Space Waypoint Overlays */}
-        {WAYPOINTS.map((wp) => {
+        {WAYPOINTS.map((wp, idx) => {
           const isFocused = wp.id === activeWaypointId;
           const isBase = wp.id === "amritsar";
+          const wpProject = projects.find(
+            (p) => p.slug === wp.slug || (wp.slug && p.slug.includes(wp.slug)) || p.slug.includes(wp.id)
+          );
+          const accentRgb = wpProject
+            ? `${wpProject.accent.r}, ${wpProject.accent.g}, ${wpProject.accent.b}`
+            : "202, 138, 4";
 
           return (
             <button
@@ -446,37 +455,147 @@ export function CobeGlobe({
                 display: "none",
                 transform: "translate(-50%, -50%)",
               }}
-              className="absolute z-20 pointer-events-auto group flex items-center gap-1.5 focus:outline-none cursor-pointer select-none"
+              className="absolute z-20 pointer-events-auto group flex items-center gap-2 focus:outline-none cursor-pointer select-none"
               title={`${wp.name} — Click to focus`}
             >
-              {/* Precision Reticle Crosshair */}
-              <div
-                className={`relative flex items-center justify-center transition-all duration-200 ${
-                  isFocused ? "scale-125" : "group-hover:scale-110"
-                }`}
-              >
-                <div
-                  className={`w-2.5 h-2.5 rounded-full border transition-colors ${
-                    isFocused || isBase
-                      ? "border-accent bg-accent"
-                      : "border-white/60 bg-white/20 group-hover:border-accent group-hover:bg-accent"
-                  }`}
-                />
-                {(isFocused || isBase) && (
-                  <div className="absolute inset-0 rounded-full border border-accent animate-ping opacity-75" />
-                )}
-              </div>
+              {/* ── OPTION A: Tactical Radar Reticle (Sonar Waves & Crosshairs) ── */}
+              {hotspotStyle === "A" && (
+                <>
+                  <div className="relative flex items-center justify-center">
+                    {/* Concentric Sonar Ping Ring 1 */}
+                    <div
+                      className={`absolute -inset-2.5 rounded-full border border-accent/60 pointer-events-none ${
+                        isFocused || isBase ? "animate-ping" : "group-hover:animate-ping opacity-0 group-hover:opacity-60"
+                      } [animation-duration:2.8s]`}
+                    />
+                    {/* Concentric Sonar Ping Ring 2 */}
+                    {isFocused && (
+                      <div className="absolute -inset-4 rounded-full border border-accent/30 animate-ping [animation-duration:2.8s] [animation-delay:1.4s] pointer-events-none" />
+                    )}
 
-              {/* Minimalist Micro Label */}
-              <span
-                className={`hidden sm:inline-block text-[0.62rem] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded transition-all backdrop-blur-sm ${
-                  isFocused
-                    ? "bg-accent/20 border border-accent/60 text-white font-bold"
-                    : "bg-black/60 border border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
-                }`}
-              >
-                {wp.id.toUpperCase()}
-              </span>
+                    {/* Cardinal Crosshair Ticks */}
+                    <div
+                      className={`absolute -inset-2.5 pointer-events-none transition-all duration-300 ${
+                        isFocused ? "scale-100 opacity-100" : "opacity-0 group-hover:opacity-80 scale-75"
+                      }`}
+                    >
+                      <span className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-1 bg-accent" />
+                      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0.5 h-1 bg-accent" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-0.5 bg-accent" />
+                      <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-0.5 bg-accent" />
+                    </div>
+
+                    {/* Luminous Core */}
+                    <div
+                      className={`relative w-2.5 h-2.5 rounded-full border transition-all duration-300 ${
+                        isFocused
+                          ? "border-accent bg-accent scale-125 shadow-[0_0_15px_rgba(202,138,4,0.9)]"
+                          : isBase
+                          ? "border-accent bg-accent/80 shadow-[0_0_8px_rgba(202,138,4,0.6)]"
+                          : "border-white/80 bg-white/30 group-hover:bg-accent group-hover:border-accent group-hover:scale-125 shadow-[0_0_8px_rgba(255,255,255,0.4)]"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Telemetry Capsule Label */}
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border ${
+                      isFocused
+                        ? "bg-black/90 border-accent/60 text-accent font-bold shadow-[0_0_15px_rgba(202,138,4,0.3)]"
+                        : "bg-black/75 border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
+                    }`}
+                  >
+                    <span className={`w-1 h-1 rounded-full ${isFocused ? "bg-accent animate-pulse" : "bg-white/40"}`} />
+                    <span>0{idx + 1} // {wp.id.toUpperCase()}</span>
+                  </span>
+                </>
+              )}
+
+              {/* ── OPTION B: Optical Lens Flare Beacon (Pure Gaussian Light & Breathing Halo) ── */}
+              {hotspotStyle === "B" && (
+                <>
+                  <div className="relative flex items-center justify-center">
+                    {/* Soft Gaussian Ambient Flare */}
+                    <div
+                      className={`absolute rounded-full transition-all duration-500 pointer-events-none ${
+                        isFocused
+                          ? "w-8 h-8 opacity-90 scale-125"
+                          : "w-6 h-6 opacity-35 group-hover:opacity-85 group-hover:scale-125"
+                      }`}
+                      style={{
+                        background: `radial-gradient(circle, rgba(${accentRgb}, 0.7) 0%, rgba(${accentRgb}, 0.15) 50%, transparent 75%)`,
+                      }}
+                    />
+
+                    {/* Respiration Breathing Ring */}
+                    <div
+                      className="absolute w-4 h-4 rounded-full border border-white/20 animate-pulse pointer-events-none"
+                      style={{ animationDuration: "3.2s" }}
+                    />
+
+                    {/* Pure Titanium Core */}
+                    <div
+                      className={`relative w-2 h-2 rounded-full transition-all duration-300 ${
+                        isFocused
+                          ? "bg-white scale-150 shadow-[0_0_12px_#ffffff]"
+                          : "bg-white/90 group-hover:scale-125 group-hover:bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Clean Monospace Leader Tag */}
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none ${
+                      isFocused
+                        ? "text-accent font-bold"
+                        : "text-white/60 group-hover:text-white"
+                    }`}
+                  >
+                    <span className={`w-3 h-px transition-colors ${isFocused ? "bg-accent" : "bg-white/30 group-hover:bg-white"}`} />
+                    <span>{wp.id.toUpperCase()}</span>
+                  </span>
+                </>
+              )}
+
+              {/* ── OPTION C: Geodesic Target Caliper (Faceted Diamond & Segmented Calipers) ── */}
+              {hotspotStyle === "C" && (
+                <>
+                  <div className="relative flex items-center justify-center">
+                    {/* Segmented Orbital Calipers */}
+                    <div
+                      className={`absolute -inset-2.5 transition-all duration-300 pointer-events-none ${
+                        isFocused
+                          ? "scale-100 opacity-100"
+                          : "scale-125 opacity-0 group-hover:opacity-75 group-hover:scale-100"
+                      }`}
+                    >
+                      <span className="absolute inset-0 rounded-full border border-dashed border-accent/60 animate-[spin_8s_linear_infinite]" />
+                    </div>
+
+                    {/* 45° Rotated Faceted Diamond */}
+                    <div
+                      className={`relative w-2.5 h-2.5 rotate-45 border transition-all duration-200 ${
+                        isFocused
+                          ? "bg-accent border-white scale-110 shadow-[0_0_12px_rgba(202,138,4,0.8)]"
+                          : isBase
+                          ? "bg-accent/80 border-accent/40"
+                          : "bg-white/30 border-white/60 group-hover:bg-accent group-hover:border-accent group-hover:scale-110"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Chamfered Caliper Micro-Badge */}
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border ${
+                      isFocused
+                        ? "bg-accent text-black font-black border-accent shadow-[0_0_10px_rgba(202,138,4,0.4)]"
+                        : "bg-black/80 text-foreground/80 border-white/15 group-hover:border-accent/60"
+                    }`}
+                  >
+                    <span>[ 0{idx + 1} · {wp.id.toUpperCase()} ]</span>
+                  </span>
+                </>
+              )}
             </button>
           );
         })}

@@ -57,15 +57,8 @@ export function InteractiveBackground() {
       mouse.active = false;
     };
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave, { passive: true });
-    window.addEventListener("resize", handleResize);
 
     // ── Low-Density Space Dust (32 Particles) ──
     const PARTICLE_COUNT = 32;
@@ -85,7 +78,39 @@ export function InteractiveBackground() {
     // Grid constants
     const SPACING = 38;
     const LATTICE_RADIUS = 200;
+    const LATTICE_RADIUS_SQ = LATTICE_RADIUS * LATTICE_RADIUS;
     const DUST_RADIUS = 160;
+
+    // High-performance offscreen canvas: pre-render thousands of resting quiet dots ONCE
+    // to eliminate 5,000+ per-frame fillRect calls and free up main thread / GPU for 60fps Cobe globe
+    let offscreenCanvas: HTMLCanvasElement | null = null;
+    let cols = Math.ceil(width / SPACING);
+    let rows = Math.ceil(height / SPACING);
+
+    const buildOffscreenLattice = (w: number, h: number) => {
+      offscreenCanvas = document.createElement("canvas");
+      offscreenCanvas.width = w;
+      offscreenCanvas.height = h;
+      const octx = offscreenCanvas.getContext("2d");
+      if (!octx) return;
+      octx.fillStyle = "rgba(255, 255, 255, 0.035)";
+      cols = Math.ceil(w / SPACING);
+      rows = Math.ceil(h / SPACING);
+      for (let i = 0; i <= cols; i++) {
+        for (let j = 0; j <= rows; j++) {
+          octx.fillRect(i * SPACING, j * SPACING, 1, 1);
+        }
+      }
+    };
+    buildOffscreenLattice(width, height);
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      buildOffscreenLattice(width, height);
+    };
+    window.addEventListener("resize", handleResize);
 
     let animId = 0;
 
@@ -100,51 +125,52 @@ export function InteractiveBackground() {
       // Clear transparently so background never covers HTML content
       ctx.clearRect(0, 0, width, height);
 
+      // Blit pre-cached quiet lattice in a single fast GPU draw call (0ms CPU cost)
+      if (offscreenCanvas) {
+        ctx.drawImage(offscreenCanvas, 0, 0);
+      }
+
       // Dampen mouse velocity
       mouse.vx *= 0.88;
       mouse.vy *= 0.88;
 
-      // ── 1. Magnetic Crosshair Lattice (Linear Architecture) ──
-      const cols = Math.ceil(width / SPACING);
-      const rows = Math.ceil(height / SPACING);
+      // ── 1. Magnetic Crosshair Lattice (Only compute bounded neighborhood near cursor) ──
+      if (mouse.active) {
+        const minCol = Math.max(0, Math.floor((mouse.x - LATTICE_RADIUS) / SPACING));
+        const maxCol = Math.min(cols, Math.ceil((mouse.x + LATTICE_RADIUS) / SPACING));
+        const minRow = Math.max(0, Math.floor((mouse.y - LATTICE_RADIUS) / SPACING));
+        const maxRow = Math.min(rows, Math.ceil((mouse.y + LATTICE_RADIUS) / SPACING));
 
-      for (let i = 0; i <= cols; i++) {
-        for (let j = 0; j <= rows; j++) {
-          const originX = i * SPACING;
-          const originY = j * SPACING;
+        for (let i = minCol; i <= maxCol; i++) {
+          for (let j = minRow; j <= maxRow; j++) {
+            const originX = i * SPACING;
+            const originY = j * SPACING;
 
-          const dx = mouse.x - originX;
-          const dy = mouse.y - originY;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+            const dx = mouse.x - originX;
+            const dy = mouse.y - originY;
+            const distSq = dx * dx + dy * dy;
 
-          let drawX = originX;
-          let drawY = originY;
-          let alpha = 0.035;
-          let isNear = false;
+            if (distSq < LATTICE_RADIUS_SQ) {
+              const dist = Math.sqrt(distSq);
+              const force = 1 - dist / LATTICE_RADIUS;
+              // Elastic magnetic pull towards cursor
+              const drawX = originX + (dx / dist) * force * 10;
+              const drawY = originY + (dy / dist) * force * 10;
+              const alpha = 0.035 + force * 0.42;
 
-          if (mouse.active && dist < LATTICE_RADIUS) {
-            const force = 1 - dist / LATTICE_RADIUS;
-            // Elastic magnetic pull towards cursor
-            drawX += (dx / dist) * force * 10;
-            drawY += (dy / dist) * force * 10;
-            alpha = 0.035 + force * 0.42;
-            isNear = true;
-          }
+              // Clear the quiet resting dot underneath
+              ctx.clearRect(originX - 1.5, originY - 1.5, 4, 4);
 
-          if (isNear) {
-            // Precision Amber Crosshair (+)
-            ctx.strokeStyle = `rgba(202, 138, 4, ${alpha * 0.85})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(drawX - 2.5, drawY);
-            ctx.lineTo(drawX + 2.5, drawY);
-            ctx.moveTo(drawX, drawY - 2.5);
-            ctx.lineTo(drawX, drawY + 2.5);
-            ctx.stroke();
-          } else {
-            // Resting quiet dot
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-            ctx.fillRect(drawX, drawY, 1, 1);
+              // Precision Amber Crosshair (+)
+              ctx.strokeStyle = `rgba(202, 138, 4, ${alpha * 0.85})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(drawX - 2.5, drawY);
+              ctx.lineTo(drawX + 2.5, drawY);
+              ctx.moveTo(drawX, drawY - 2.5);
+              ctx.lineTo(drawX, drawY + 2.5);
+              ctx.stroke();
+            }
           }
         }
       }

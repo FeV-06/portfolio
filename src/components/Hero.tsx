@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { CobeGlobe, WAYPOINTS, type Waypoint } from "@/components/CobeGlobe";
-import { projects } from "@/lib/data";
+import { allProjects } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { usePortfolioStore } from "@/lib/store";
 
@@ -25,7 +25,7 @@ export function Hero({ bio, left, right }: HeroProps) {
 
   // Track active project metadata
   const activeProject = selectedWaypoint
-    ? projects.find(
+    ? allProjects.find(
         (p) =>
           p.slug === selectedWaypoint.slug ||
           (selectedWaypoint.slug && p.slug.includes(selectedWaypoint.slug))
@@ -224,7 +224,7 @@ export function Hero({ bio, left, right }: HeroProps) {
               >
                 <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-wide font-semibold">{right}</span>
                 <span className="text-[clamp(0.68rem,0.72vw,1.0rem)] text-faint">DISTRIBUTED & LOCAL-FIRST</span>
-                <span className="text-[clamp(0.66rem,0.7vw,0.95rem)] text-faint mt-1">NODES [ 1 – 5 ]</span>
+                <span className="text-[clamp(0.66rem,0.7vw,0.95rem)] text-faint mt-1">{`NODES [ 1 – ${WAYPOINTS.length} ]`}</span>
               </motion.div>
             ) : (
               <motion.div

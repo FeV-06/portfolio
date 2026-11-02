@@ -54,15 +54,14 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Option A: Multi-tab media stage state (Visual HUD, SVG Blueprint, Live Telemetry)
   const [activeMediaTab, setActiveMediaTab] = useState<"visual" | "blueprint" | "telemetry">("visual");
 
-  // Track viewport width for responsive mobile scale
+  // Track viewport width for responsive mobile scale via threshold listener (zero continuous resize re-renders)
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    const mql = window.matchMedia("(max-width: 768px)");
+    setIsMobile(mql.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
   }, []);
 
   // ── Symmetrical Container Scroll Animation Physics (Entry & Exit) ──

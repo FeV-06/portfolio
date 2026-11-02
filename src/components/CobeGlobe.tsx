@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import createGlobe, { type Globe } from "cobe";
-import { projects } from "@/lib/data";
+import { allProjects } from "@/lib/data";
 
 export interface Waypoint {
   id: string;
@@ -15,6 +15,7 @@ export interface Waypoint {
   link?: string;
   slug?: string;
   region?: string;
+  unitVec?: [number, number, number];
 }
 
 // Mulberry32 deterministic seeded PRNG
@@ -27,16 +28,24 @@ function mulberry32(a: number) {
   };
 }
 
-// Major continental tech hub corridors on real landmasses within hemispheric visibility from Amritsar
-// to guarantee parabolic arcs stay elevated above the surface without antipodal tunneling or clipping
-const CONTINENTAL_ZONES = [
+// Continental tech corridors across real landmasses within visible arc elevation from Amritsar Base
+const CONTINENTAL_CORRIDORS = [
   { region: "Western Europe", lat: 51.5074, lng: -0.1278 },
   { region: "Central Europe", lat: 52.5200, lng: 13.4050 },
-  { region: "East Asia", lat: 35.6762, lng: 139.6503 },
-  { region: "Southeast Asia", lat: 1.3521, lng: 103.8198 },
-  { region: "Northern Europe", lat: 59.3293, lng: 18.0686 },
-  { region: "East Africa", lat: -1.2921, lng: 36.8219 },
+  { region: "Nordic Corridor", lat: 59.3293, lng: 18.0686 },
   { region: "Mediterranean", lat: 37.9838, lng: 23.7275 },
+  { region: "Iberian Hub", lat: 40.4168, lng: -3.7038 },
+  { region: "East Africa", lat: -1.2921, lng: 36.8219 },
+  { region: "Southern Africa", lat: -26.2041, lng: 28.0473 },
+  { region: "West Africa", lat: 5.6037, lng: -0.1870 },
+  { region: "Levant Corridor", lat: 25.2048, lng: 55.2708 },
+  { region: "Central Asia", lat: 41.2995, lng: 69.2401 },
+  { region: "East Asia // Tokyo", lat: 35.6762, lng: 139.6503 },
+  { region: "East Asia // Seoul", lat: 37.5665, lng: 126.9780 },
+  { region: "East Asia // Taipei", lat: 25.0330, lng: 121.5654 },
+  { region: "Southeast Asia // Singapore", lat: 1.3521, lng: 103.8198 },
+  { region: "Southeast Asia // Bangkok", lat: 13.7563, lng: 100.5018 },
+  { region: "Western Australia", lat: -31.9505, lng: 115.8605 },
   { region: "South Asia // Bay Hub", lat: 12.9716, lng: 77.5946 },
 ];
 
@@ -94,9 +103,43 @@ export const RAW_WAYPOINTS: Waypoint[] = [
     desc: "MobileNetV2 + GRU turns municipal traffic cameras into optical rain gauges feeding a 100m street flood mesh.",
     slug: "raintrace",
   },
+  {
+    id: "blechat",
+    name: "BLEchat: Offline P2P Messenger",
+    tagline: "AES-256 Encrypted Multi-Hop BLE Mesh",
+    badge: "OFFLINE P2P",
+    lat: 52.5200,
+    lng: 13.4050,
+    desc: "Fully offline peer-to-peer messaging over Bluetooth Low Energy. AES-256 encrypted, multi-hop relay, zero internet required.",
+    link: "https://github.com/FeV-06/BLEchat",
+    slug: "blechat",
+  },
+  {
+    id: "theblackbox",
+    name: "TheBlackBox: Modular Widget Platform",
+    tagline: "Local-First Productivity Platform & SDK",
+    badge: "LOCAL-FIRST SDK",
+    lat: 59.3293,
+    lng: 18.0686,
+    desc: "Local-first productivity platform with modular widget system, SDK architecture for custom widgets, and JSON API inspector.",
+    link: "https://the-black-box.vercel.app/dashboard",
+    slug: "theblackbox",
+  },
+  {
+    id: "smart-attendance",
+    name: "Smart Attendance: Geo-Fenced QR Auth",
+    tagline: "Multi-Role Anti-Proxy Verification System",
+    badge: "ROTATING QR AUTH",
+    lat: 51.5074,
+    lng: -0.1278,
+    desc: "Multi-role attendance system combining geo-fencing boundary enforcement and 10s rotating QR codes to prevent proxy presence.",
+    link: "https://github.com/FeV-06/fev-attendance-system-local",
+    slug: "smart-attendance",
+  },
 ];
 
 export const GLOBE_SEED = 2026;
+export const NODE_EXCLUSION_RADIUS_DEG = 24;
 
 function haversineDist(lat1: number, lon1: number, lat2: number, lon2: number) {
   const toRad = Math.PI / 180;
@@ -109,50 +152,85 @@ function haversineDist(lat1: number, lon1: number, lat2: number, lon2: number) {
 }
 
 /**
- * Deterministically distributes project nodes across continental landmasses using a seed
- * with minimum angular distance checking to guarantee zero node label collisions.
+ * Seeded RNG node distribution: takes a fixed seed and an exclusion radius parameter.
+ * Once a position is chosen, all candidate values within the radius parameter are removed
+ * from the pool so subsequent project nodes cannot be placed too close to each other.
  */
-export function getSeededWaypoints(seed: number = GLOBE_SEED): Waypoint[] {
+export function getSeededWaypoints(
+  seed: number = GLOBE_SEED,
+  exclusionRadius: number = NODE_EXCLUSION_RADIUS_DEG
+): Waypoint[] {
   const rng = mulberry32(seed);
-  const shuffled = [...CONTINENTAL_ZONES];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
   const base = RAW_WAYPOINTS[0];
-  const chosen: Waypoint[] = [{ ...base, region: "South Asia // Base" }];
-  const remainingZones = [...shuffled];
+  const r0 = (base.lat * Math.PI) / 180;
+  const a0 = (base.lng * Math.PI) / 180 - Math.PI;
+  const cosLat0 = Math.cos(r0);
+  const sinLat0 = Math.sin(r0);
+  const baseUnitVec: [number, number, number] = [
+    -cosLat0 * Math.cos(a0),
+    sinLat0,
+    cosLat0 * Math.sin(a0),
+  ];
+  const chosen: Waypoint[] = [{ ...base, region: "South Asia // Base", unitVec: baseUnitVec }];
+
+  // Initial candidate pool with nodes too close to base station removed
+  let available = CONTINENTAL_CORRIDORS.filter(
+    (c) => haversineDist(c.lat, c.lng, base.lat, base.lng) >= exclusionRadius
+  );
 
   for (let idx = 1; idx < RAW_WAYPOINTS.length; idx++) {
     const wp = RAW_WAYPOINTS[idx];
-    // Pick zone with at least 32 degrees distance from all chosen nodes to eliminate pin overlap
-    let bestZoneIdx = -1;
-    for (let i = 0; i < remainingZones.length; i++) {
-      const z = remainingZones[i];
-      let ok = true;
-      for (const c of chosen) {
-        if (haversineDist(z.lat, z.lng, c.lat, c.lng) < 32) {
-          ok = false;
-          break;
+
+    let selected: (typeof CONTINENTAL_CORRIDORS)[number];
+    if (available.length > 0) {
+      const pickIdx = Math.floor(rng() * available.length);
+      selected = available[pickIdx];
+    } else {
+      // Fallback: pick corridor with maximum angular separation from all chosen nodes
+      let bestCandidate = CONTINENTAL_CORRIDORS[0];
+      let maxMinDist = -1;
+      for (const c of CONTINENTAL_CORRIDORS) {
+        let minDist = Infinity;
+        for (const ch of chosen) {
+          const d = haversineDist(c.lat, c.lng, ch.lat, ch.lng);
+          if (d < minDist) minDist = d;
+        }
+        if (minDist > maxMinDist) {
+          maxMinDist = minDist;
+          bestCandidate = c;
         }
       }
-      if (ok) {
-        bestZoneIdx = i;
-        break;
-      }
+      selected = bestCandidate;
     }
-    if (bestZoneIdx === -1) bestZoneIdx = 0;
-    const [zone] = remainingZones.splice(bestZoneIdx, 1);
-    const jitterLat = (rng() - 0.5) * 3.0;
-    const jitterLng = (rng() - 0.5) * 3.0;
+
+    const jitterLat = (rng() - 0.5) * 2.0;
+    const jitterLng = (rng() - 0.5) * 2.0;
+
+    const lat = parseFloat((selected.lat + jitterLat).toFixed(4));
+    const lng = parseFloat((selected.lng + jitterLng).toFixed(4));
+
+    const r = (lat * Math.PI) / 180;
+    const a = (lng * Math.PI) / 180 - Math.PI;
+    const cosLat = Math.cos(r);
+    const sinLat = Math.sin(r);
+    const unitVec: [number, number, number] = [
+      -cosLat * Math.cos(a),
+      sinLat,
+      cosLat * Math.sin(a),
+    ];
 
     chosen.push({
       ...wp,
-      lat: parseFloat((zone.lat + jitterLat).toFixed(4)),
-      lng: parseFloat((zone.lng + jitterLng).toFixed(4)),
-      region: zone.region,
+      lat,
+      lng,
+      region: selected.region,
+      unitVec,
     });
+
+    // Remove chosen location and all surrounding candidate values within exclusionRadius
+    available = available.filter(
+      (c) => haversineDist(c.lat, c.lng, selected.lat, selected.lng) >= exclusionRadius
+    );
   }
 
   return chosen;
@@ -213,7 +291,7 @@ export function CobeGlobe({
     const targetTheta = (wp.lat * PI) / 180;
 
     // Normalize phi to closest rotational equivalent
-    let curPhi = phiRef.current;
+    const curPhi = phiRef.current;
     let diffPhi = (targetPhi - (curPhi % (PI * 2))) % (PI * 2);
     if (diffPhi > PI) diffPhi -= PI * 2;
     if (diffPhi < -PI) diffPhi += PI * 2;
@@ -347,37 +425,30 @@ export function CobeGlobe({
         theta: thetaRef.current,
       });
 
-      // Update Waypoint Screen Projections via direct DOM style updates (zero React re-renders)
-      if (tickCount % 2 === 0) {
-        const PI = Math.PI;
-        const curPhi = phiRef.current;
-        const curTheta = thetaRef.current;
-        const cosTheta = Math.cos(curTheta);
-        const sinTheta = Math.sin(curTheta);
-        const cosPhi = Math.cos(curPhi);
-        const sinPhi = Math.sin(curPhi);
+      // Update Waypoint Screen Projections via direct DOM style updates on every frame (zero React re-renders)
+      const curPhi = phiRef.current;
+      const curTheta = thetaRef.current;
+      const cosTheta = Math.cos(curTheta);
+      const sinTheta = Math.sin(curTheta);
+      const cosPhi = Math.cos(curPhi);
+      const sinPhi = Math.sin(curPhi);
 
-        for (const wp of WAYPOINTS) {
-          const btn = pinRefs.current[wp.id];
-          if (!btn) continue;
+      for (let i = 0; i < WAYPOINTS.length; i++) {
+        const wp = WAYPOINTS[i];
+        const btn = pinRefs.current[wp.id];
+        if (!btn) continue;
 
-          const r = (wp.lat * PI) / 180;
-          const a = (wp.lng * PI) / 180 - PI;
-          const cosLat = Math.cos(r);
-          const sinLat = Math.sin(r);
-          const t = [-cosLat * Math.cos(a), sinLat, cosLat * Math.sin(a)];
+        const t = wp.unitVec || [-1, 0, 0];
+        const c = cosPhi * t[0] + sinPhi * t[2];
+        const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
+        const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
 
-          const c = cosPhi * t[0] + sinPhi * t[2];
-          const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
-          const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
-
-          if (vis > 0.15) {
-            btn.style.display = "flex";
-            btn.style.left = `${((c + 1) / 2) * 100}%`;
-            btn.style.top = `${((-s + 1) / 2) * 100}%`;
-          } else {
-            btn.style.display = "none";
-          }
+        if (vis > 0.15) {
+          btn.style.display = "flex";
+          btn.style.left = `${((c + 1) / 2) * 100}%`;
+          btn.style.top = `${((-s + 1) / 2) * 100}%`;
+        } else {
+          btn.style.display = "none";
         }
       }
     };
@@ -487,7 +558,7 @@ export function CobeGlobe({
         {WAYPOINTS.map((wp, idx) => {
           const isFocused = wp.id === activeWaypointId;
           const isBase = wp.id === "amritsar";
-          const wpProject = projects.find(
+          const wpProject = allProjects.find(
             (p) => p.slug === wp.slug || (wp.slug && p.slug.includes(wp.slug)) || p.slug.includes(wp.id)
           );
           const accentRgb = wpProject
@@ -560,7 +631,7 @@ export function CobeGlobe({
                     }`}
                   >
                     <span className={`w-1 h-1 rounded-full ${isFocused ? "bg-accent animate-pulse" : "bg-white/40"}`} />
-                    <span>0{idx + 1} // {wp.id.toUpperCase()}</span>
+                    <span>{`0${idx + 1} // ${wp.id.toUpperCase()}`}</span>
                   </span>
                 </>
               )}

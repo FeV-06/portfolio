@@ -316,36 +316,72 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
           <marker id="arrow-t" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-t-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {["w. clock", "w. tasks", "w. json api", "w. user"].map((label, i) => (
-          <g key={label}>
-            <rect x={40 + i * 120} y="28" width="100" height="40" rx="6" fill="rgba(255,255,255,0.03)" stroke={line} />
-            <text x={50 + i * 120} y="52" fontSize="9" fill={textBright} fontFamily={mono}>{label}</text>
+        {/* 1. Top Control Layer: Canvas, Manifest Runtime, AES Vault */}
+        <rect x="24" y="16" width="190" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">freeform canvas engine</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>react-rnd · multi-canvas · snap</text>
+
+        <rect x="226" y="16" width="230" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="238" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">manifest widget runtime</text>
+        <text x="238" y="50" fontSize="8" fill={accent} fontFamily={mono}>schema-driven forms · json portability</text>
+
+        <rect x="468" y="16" width="148" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="480" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">client aes vault</text>
+        <text x="480" y="50" fontSize="8" fill={text} fontFamily={mono}>encrypted local secrets</text>
+
+        {/* Connection from top to widget bus */}
+        <path d="M119 60 L119 82" stroke={lineFaint} strokeWidth="1.2" />
+        <path d="M341 60 L341 82" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-t-bright)" />
+        <path d="M542 60 L542 82" stroke={lineFaint} strokeWidth="1.2" />
+
+        {/* 2. 14+ Built-In Widget Deck */}
+        <rect x="24" y="84" width="592" height="44" rx="8" fill="rgba(255,255,255,0.02)" stroke={lineFaint} />
+        {[
+          { x: 34, name: "custom_api", badge: "json inspector" },
+          { x: 132, name: "kanban", badge: "subtasks & dnd" },
+          { x: 230, name: "focus_session", badge: "pomodoro / charts" },
+          { x: 332, name: "google_cal", badge: "month crud" },
+          { x: 428, name: "gmail_inbox", badge: "query presets" },
+          { x: 524, name: "news_reader", badge: "readability" },
+        ].map((w) => (
+          <g key={w.name}>
+            <rect x={w.x} y="90" width="90" height="32" rx="5" fill="rgba(255,255,255,0.03)" stroke={line} />
+            <text x={w.x + 8} y="103" fontSize="8.5" fill={textBright} fontFamily={mono} fontWeight="600">{w.name}</text>
+            <text x={w.x + 8} y="115" fontSize="7" fill={accent} fontFamily={mono}>{w.badge}</text>
           </g>
         ))}
-        <text x="512" y="52" fontSize="10" fill={text} fontFamily={mono}>+ n</text>
 
-        {[90, 210, 330, 450].map((cx) => (
-          <path key={cx} d={`M${cx} 68 L${cx} 110`} fill="none" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-t)" />
-        ))}
-        <text x="30" y="95" fontSize="9" fill={text} fontFamily={mono}>mount / unmount</text>
+        {/* Connection to Local Core */}
+        <path d="M189 128 L189 152" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-t-bright)" />
 
-        <rect x="40" y="110" width="410" height="70" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="58" y="138" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">local-first core</text>
-        <text x="58" y="156" fontSize="9" fill={text} fontFamily={mono}>state · config · import / export — yours, portable</text>
-        <rect x="340" y="126" width="96" height="26" rx="13" fill="none" stroke={accentFaint} />
-        <text x="352" y="143" fontSize="9" fill={accent} fontFamily={mono}>widget sdk</text>
+        {/* 3. Local-First Core Store (Bottom Left) */}
+        <rect x="24" y="154" width="330" height="84" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="38" y="176" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">local-first core (zustand)</text>
+        <text x="38" y="194" fontSize="8.5" fill={text} fontFamily={mono}>0ms optimistic ui latency · instant localStorage persistence</text>
+        <text x="38" y="208" fontSize="8.5" fill={text} fontFamily={mono}>multi-canvas switching · undo/redo · mobile deck layouts</text>
+        <text x="38" y="224" fontSize="8.5" fill={accent} fontFamily={mono}>100% functional offline without cloud connectivity</text>
 
-        <path d="M450 145 L528 145" fill="none" stroke={accentFaint} strokeWidth="1.2" strokeDasharray="4 4" markerEnd="url(#arrow-t)" />
-        <rect x="530" y="120" width="80" height="50" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="542" y="141" fontSize="9" fill={textBright} fontFamily={mono}>supabase</text>
-        <text x="542" y="157" fontSize="8" fill={text} fontFamily={mono}>auth · sync</text>
-        <text x="438" y="112" fontSize="8" fill={text} fontFamily={mono}>if online</text>
+        {/* Arrow to Sync & OAuth */}
+        <path d="M354 174 L378 174" stroke={accent} strokeWidth="1.4" className="stroke-animate" markerEnd="url(#arrow-t-bright)" />
+        <path d="M354 216 L378 216" stroke={lineFaint} strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#arrow-t)" />
 
-        <rect x="16" y="200" width="608" height="60" rx="12" fill="none" stroke={lineFaint} strokeDasharray="3 6" />
-        <text x="30" y="224" fontSize="9" fill={text} fontFamily={mono}>import / export: widgets ship as portable configs — nothing trapped in a database</text>
-        <text x="30" y="242" fontSize="9" fill={text} fontFamily={mono}>sdk: developers publish custom widgets via npm</text>
+        {/* 4. Supabase Hybrid Sync (Bottom Right Top) */}
+        <rect x="380" y="154" width="236" height="38" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="392" y="170" fontSize="9.5" fill={textBright} fontFamily={mono} fontWeight="600">supabase sync engine</text>
+        <text x="392" y="183" fontSize="8" fill={text} fontFamily={mono}>debounced push · offline queue · realtime</text>
+
+        {/* 5. Server-Isolated OAuth (Bottom Right Bottom) */}
+        <rect x="380" y="200" width="236" height="38" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="392" y="216" fontSize="9.5" fill={textBright} fontFamily={mono} fontWeight="600">server-isolated oauth</text>
+        <text x="392" y="229" fontSize="8" fill={accent} fontFamily={mono}>httponly cookies · 0 client token leakage</text>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>local-first freeform canvas · 14+ widgets · manifest sdk · client aes vault · zero cloud lock-in</text>
       </svg>
     );
   }

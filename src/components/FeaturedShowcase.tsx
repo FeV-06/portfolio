@@ -11,7 +11,6 @@ import {
 } from "framer-motion";
 import type { Project } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
-import { BorderBeam } from "@/components/BorderBeam";
 import { usePortfolioStore } from "@/lib/store";
 
 export function FeaturedShowcase({ projects }: { projects: Project[] }) {
@@ -25,7 +24,9 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const isClickingRef = useRef(false);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const activeIndexRef = useRef(activeIndex);
-  activeIndexRef.current = activeIndex;
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   // Pre-decode all project cover assets off the main thread directly into GPU texture memory
   useEffect(() => {
@@ -68,8 +69,8 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   // Offset ["start end", "end end"]:
   //
   // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
-  // Phase 2 (0.24..0.78): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
-  // Phase 3 (0.78..0.98): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
+  // Phase 2 (0.24..0.76): Locked 100% Full-Screen Stage (0deg, scale 1.0) - Scrubbing 4 projects
+  // Phase 3 (0.76..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end end"],
@@ -77,28 +78,28 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.78, 0.98],
-    isMobile ? [12, 0, 0, -10] : [20, 0, 0, -16]
+    [0, 0.24, 0.76, 1],
+    isMobile ? [12, 0, 0, -12] : [20, 0, 0, -20]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.78, 0.98],
+    [0, 0.24, 0.76, 1],
     isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
   const opacity = useTransform(
     scrollYProgress,
-    [0, 0.08, 0.96, 1],
-    [0.75, 1, 1, 0.9]
+    [0, 0.08, 0.92, 1],
+    [0.75, 1, 1, 0.75]
   );
 
   // Synchronize Navbar hide/show & Scrubbing
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
     // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
-    // Exit: reveals when container has finished RainTrace and zoomed out into card (latest >= 0.95)
-    const inProjectsStage = latest >= 0.20 && latest <= 0.95;
+    // Exit: reveals when container has tilted and zoomed out into card (latest >= 0.96)
+    const inProjectsStage = latest >= 0.20 && latest <= 0.96;
     if (inProjectsStage !== isStageActiveRef.current) {
       isStageActiveRef.current = inProjectsStage;
       setIsProjectsStageActive(inProjectsStage);
@@ -108,7 +109,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
 
     const count = projects.length;
     const scrubStart = 0.24;
-    const scrubEnd = 0.78;
+    const scrubEnd = 0.76;
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
@@ -165,7 +166,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     // Scroll progress 0.0 begins when top enters bottom: containerTop - window.innerHeight
     const scrollStart = containerTop - window.innerHeight;
     const scrubStart = 0.24;
-    const scrubEnd = 0.78;
+    const scrubEnd = 0.76;
     const scrubRange = scrubEnd - scrubStart;
     const targetProgress = scrubStart + ((clamped + 0.5) / projects.length) * scrubRange;
     const scrollTarget = scrollStart + targetProgress * containerHeight;
@@ -183,7 +184,6 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   };
 
   const current = projects[activeIndex];
-  const accentHex = `rgb(${current.accent.r}, ${current.accent.g}, ${current.accent.b})`;
 
   return (
     <section className="relative w-full border-t border-hairline bg-[#050505]">
@@ -227,7 +227,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                   Featured Systems
                 </h2>
                 <span className="hidden sm:inline-block text-xs font-mono text-faint">
-                  // FULL-SCREEN INERTIA SCRUB
+                  {"// FULL-SCREEN INERTIA SCRUB"}
                 </span>
               </div>
 
@@ -528,7 +528,6 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                 <div className="relative flex-1 w-full h-full overflow-hidden p-3 sm:p-4 grid grid-cols-1 grid-rows-1">
                   {projects.map((project, idx) => {
                     const isActive = activeIndex === idx;
-                    const pAccentHex = `rgb(${project.accent.r}, ${project.accent.g}, ${project.accent.b})`;
 
                     return (
                       <div
@@ -577,7 +576,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                             <div className="text-foreground/80">&gt; Runtime status: 100% offline-first · verified architecture</div>
                             <div className="text-accent">&gt; Stack: {project.stack.join(" • ")}</div>
                             <div className="text-muted leading-relaxed pt-1">
-                              &gt; Challenge: "{project.challenge}"
+                              &gt; Challenge: &quot;{project.challenge}&quot;
                             </div>
                             <div className="text-emerald-400 pt-1 space-y-1">
                               &gt; Verified outcomes:

@@ -42,12 +42,12 @@ export const ContainerScroll = ({
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     // Symmetrical Navbar Visibility:
     // Entry: hides when container top is ~80px below navbar, about to hit it (latest >= 0.20)
-    // Exit: reveals when container has finished RainTrace and zoomed out into card (latest >= 0.95)
-    const inProjectsStage = latest >= 0.20 && latest <= 0.95;
+    // Exit: reveals when container has tilted and zoomed out into card (latest >= 0.96)
+    const inProjectsStage = latest >= 0.20 && latest <= 0.96;
     setIsProjectsStageActive(inProjectsStage);
 
-    // Locked full-screen stage between 24% and 78%
-    const locked = latest >= 0.24 && latest <= 0.78;
+    // Locked full-screen stage between 24% and 76%
+    const locked = latest >= 0.24 && latest <= 0.76;
     if (locked !== isStageLocked) {
       setIsStageLocked(locked);
     }
@@ -61,30 +61,30 @@ export const ContainerScroll = ({
   }, [setIsProjectsStageActive]);
 
   // Phase 1 (0.00..0.24): Rising Entry Tilt & Zoom In (20deg -> 0deg, scale 0.84 -> 1.0)
-  // Phase 2 (0.24..0.78): Locked 100% Full-Screen Stage (0deg, scale 1.0)
-  // Phase 3 (0.78..0.98): In-View Exit Tilt & Zoom Out (0deg -> -16deg, scale 1.0 -> 0.84)
+  // Phase 2 (0.24..0.76): Locked 100% Full-Screen Stage (0deg, scale 1.0)
+  // Phase 3 (0.76..1.00): Symmetrical Exit Tilt & Zoom Out (0deg -> -20deg, scale 1.0 -> 0.84)
   const rotateX = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.78, 0.98],
-    isMobile ? [12, 0, 0, -10] : [20, 0, 0, -16]
+    [0, 0.24, 0.76, 1],
+    isMobile ? [12, 0, 0, -12] : [20, 0, 0, -20]
   );
 
   const scale = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.78, 0.98],
+    [0, 0.24, 0.76, 1],
     isMobile ? [0.90, 1, 1, 0.90] : [0.84, 1, 1, 0.84]
   );
 
   const borderRadius = useTransform(
     scrollYProgress,
-    [0, 0.24, 0.85, 1],
-    ["32px", "0px", "0px", "28px"]
+    [0, 0.24, 0.76, 1],
+    ["32px", "0px", "0px", "32px"]
   );
 
   const opacity = useTransform(
     scrollYProgress,
-    [0, 0.05, 0.92, 1],
-    [0.7, 1, 1, 0.8]
+    [0, 0.08, 0.92, 1],
+    [0.75, 1, 1, 0.75]
   );
 
   return (

@@ -114,11 +114,17 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     const scrubRange = scrubEnd - scrubStart;
 
     if (latest < scrubStart) {
-      if (activeIndexRef.current !== 0) setActiveIndex(0);
+      if (activeIndexRef.current !== 0) {
+        activeIndexRef.current = 0;
+        setActiveIndex(0);
+      }
       return;
     }
     if (latest > scrubEnd) {
-      if (activeIndexRef.current !== count - 1) setActiveIndex(count - 1);
+      if (activeIndexRef.current !== count - 1) {
+        activeIndexRef.current = count - 1;
+        setActiveIndex(count - 1);
+      }
       return;
     }
 
@@ -135,6 +141,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
     }
 
     if (newIdx !== currentIdx) {
+      activeIndexRef.current = newIdx;
       setActiveIndex(newIdx);
     }
   });
@@ -157,6 +164,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
       isClickingRef.current = false;
     }, 850);
 
+    activeIndexRef.current = clamped;
     setActiveIndex(clamped);
 
     const rect = containerRef.current.getBoundingClientRect();
@@ -204,14 +212,14 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
               rotateX,
               scale,
               opacity,
-              willChange: "transform",
-              transform: "translateZ(0)",
+              willChange: "transform, opacity",
             }}
-            className="relative w-full h-full flex flex-col justify-between px-4 sm:px-6 md:px-8 xl:px-12 py-4 md:py-6 overflow-hidden bg-[#050505] shadow-2xl border border-white/10 rounded-2xl md:rounded-3xl"
+            transformTemplate={(_, t) => `${t} translateZ(0)`}
+            className="relative w-full h-full flex flex-col justify-between px-4 sm:px-6 md:px-8 xl:px-12 py-4 md:py-6 overflow-hidden bg-[#050505] shadow-2xl border border-white/10 rounded-2xl md:rounded-3xl [backface-visibility:hidden] [transform-style:preserve-3d]"
           >
             {/* GPU-native ambient radial lighting (0ms Gaussian blur cost) */}
             <div
-              className="absolute pointer-events-none z-0 transition-opacity duration-700"
+              className="absolute pointer-events-none z-0 transition-opacity duration-700 will-change-[opacity]"
               style={{
                 width: "60vw",
                 height: "60vw",
@@ -270,10 +278,10 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                       <div
                         key={project.slug}
                         style={{ gridArea: "1 / 1 / 2 / 2" }}
-                        className={`space-y-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`space-y-4 transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${
                           isActive
-                            ? "opacity-100 translate-y-0 pointer-events-auto z-10"
-                            : "opacity-0 translate-y-2 pointer-events-none z-0"
+                            ? "opacity-100 translate-y-0 pointer-events-auto z-10 visible"
+                            : "opacity-0 translate-y-2 pointer-events-none z-0 invisible"
                         }`}
                       >
                         {/* Category & Year */}
@@ -537,10 +545,10 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                       <div
                         key={`media-${project.slug}`}
                         style={{ gridArea: "1 / 1 / 2 / 2" }}
-                        className={`w-full h-full relative transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`w-full h-full relative transition-[opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity] ${
                           isActive
-                            ? "opacity-100 pointer-events-auto z-10"
-                            : "opacity-0 pointer-events-none z-0"
+                            ? "opacity-100 pointer-events-auto z-10 visible"
+                            : "opacity-0 pointer-events-none z-0 invisible"
                         }`}
                       >
                         {activeMediaTab === "visual" && (

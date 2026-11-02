@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
-import { CobeGlobe, getSeededWaypoints } from "@/components/CobeGlobe";
+import { CobeGlobe, getSeededWaypoints, type MarkerBallStyle } from "@/components/CobeGlobe";
 import { WaypointOptionA } from "@/components/waypoint-preview/WaypointOptionA";
 import { WaypointOptionB } from "@/components/waypoint-preview/WaypointOptionB";
 import { WaypointOptionC } from "@/components/waypoint-preview/WaypointOptionC";
@@ -11,13 +11,18 @@ import { WaypointOptionC } from "@/components/waypoint-preview/WaypointOptionC";
 export default function WaypointsPreviewPage() {
   const [selectedOption, setSelectedOption] = useState<"A" | "B" | "C">("A");
   const [hotspotStyle, setHotspotStyle] = useState<"A" | "B" | "C">("A");
+  const [markerBallStyle, setMarkerBallStyle] = useState<MarkerBallStyle>("none");
   const [activeSeed, setActiveSeed] = useState<number>(2026);
   const [activeWaypointId, setActiveWaypointId] = useState<string | null>("voicenotes");
 
   const waypoints = getSeededWaypoints(activeSeed);
   const selectedWaypoint = waypoints.find((w) => w.id === activeWaypointId) || null;
 
-  // Keyboard shortcut listener: keys A, B, C switch preview options; 1..5 switch waypoints
+  // Keyboard shortcut listener:
+  // - Shift+A/B/C: Hotspot style
+  // - Alt+1/2/3/0: Marker Ball style (1=Needle, 2=Clean/None, 3=Pad, 0=Original)
+  // - A/B/C: UI design options
+  // - 1..5: Waypoints
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -31,6 +36,14 @@ export default function WaypointsPreviewPage() {
         if (key === "A") setHotspotStyle("A");
         if (key === "B") setHotspotStyle("B");
         if (key === "C") setHotspotStyle("C");
+        return;
+      }
+
+      if (e.altKey) {
+        if (e.key === "1") setMarkerBallStyle("needle");
+        if (e.key === "2") setMarkerBallStyle("none");
+        if (e.key === "3") setMarkerBallStyle("pad");
+        if (e.key === "0") setMarkerBallStyle("original");
         return;
       }
 
@@ -155,6 +168,61 @@ export default function WaypointsPreviewPage() {
           </button>
         </div>
 
+        {/* WebGL Marker Ball Style Selector (White/Orange Spheres) */}
+        <div className="flex items-center gap-1 bg-white/[0.06] p-1 rounded-xl border border-white/10">
+          <span className="text-[10px] font-mono text-accent uppercase px-2 font-bold hidden sm:inline">
+            MARKER BALLS:
+          </span>
+          <button
+            type="button"
+            onClick={() => setMarkerBallStyle("none")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              markerBallStyle === "none"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option 2: Clean DOM Unification (0 WebGL balls, Alt+2)"
+          >
+            2 // Clean (DOM)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMarkerBallStyle("needle")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              markerBallStyle === "needle"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option 1: Micro-Luminous Needle Point (Alt+1)"
+          >
+            1 // Needle
+          </button>
+          <button
+            type="button"
+            onClick={() => setMarkerBallStyle("pad")}
+            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              markerBallStyle === "pad"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Option 3: Translucent Surface Radar Pad (Alt+3)"
+          >
+            3 // Pad
+          </button>
+          <button
+            type="button"
+            onClick={() => setMarkerBallStyle("original")}
+            className={`px-2 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
+              markerBallStyle === "original"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-faint hover:text-foreground hover:bg-white/10"
+            }`}
+            title="Legacy: Original Bulky 0.09 Discs (Alt+0)"
+          >
+            Orig
+          </button>
+        </div>
+
         {/* Home Link */}
         <Link
           href="/"
@@ -171,6 +239,7 @@ export default function WaypointsPreviewPage() {
           activeWaypointId={activeWaypointId}
           onSelectWaypoint={(wp) => setActiveWaypointId(wp ? wp.id : null)}
           hotspotStyle={hotspotStyle}
+          markerBallStyle={markerBallStyle}
         />
       </div>
 

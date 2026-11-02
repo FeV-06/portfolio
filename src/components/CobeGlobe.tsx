@@ -130,11 +130,14 @@ export function getSeededWaypoints(seed: number = GLOBE_SEED): Waypoint[] {
 
 export const WAYPOINTS: Waypoint[] = getSeededWaypoints(GLOBE_SEED);
 
+export type MarkerBallStyle = "needle" | "none" | "pad" | "original";
+
 interface CobeGlobeProps {
   className?: string;
   activeWaypointId: string | null;
   onSelectWaypoint?: (waypoint: Waypoint | null) => void;
   hotspotStyle?: "A" | "B" | "C";
+  markerBallStyle?: MarkerBallStyle;
 }
 
 export function CobeGlobe({
@@ -142,6 +145,7 @@ export function CobeGlobe({
   activeWaypointId,
   onSelectWaypoint,
   hotspotStyle = "A",
+  markerBallStyle = "none",
 }: CobeGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const globeRef = useRef<Globe | null>(null);
@@ -197,19 +201,39 @@ export function CobeGlobe({
     let width = canvas.clientWidth || 800;
     let height = canvas.clientHeight || 800;
 
-    // Marker styling: Warm amber (#ca8a04 -> [0.85, 0.58, 0.05]) for active/base, bone white for others
-    const markers = WAYPOINTS.map((wp) => {
-      const isFocused = wp.id === activeWaypointId;
-      const isBase = wp.id === "amritsar";
-      return {
-        id: wp.id,
-        location: [wp.lat, wp.lng] as [number, number],
-        size: isFocused ? 0.09 : isBase ? 0.075 : 0.055,
-        color: (isFocused || isBase
-          ? [0.85, 0.58, 0.05]
-          : [0.88, 0.88, 0.92]) as [number, number, number],
-      };
-    });
+    // WebGL Marker Ball Style options:
+    // 'none' (Option 2 - Full DOM Unification): 0 radius, arcs terminate cleanly into DOM reticles
+    // 'needle' (Option 1 - Micro-Luminous Needle Point): tiny razor-sharp 0.018 light singularity
+    // 'pad' (Option 3 - Translucent Surface Radar Pad): ultra-dim surface landing footprint
+    // 'original': legacy 0.09 bulky solid discs
+    const markers =
+      markerBallStyle === "none"
+        ? []
+        : WAYPOINTS.map((wp) => {
+            const isFocused = wp.id === activeWaypointId;
+            const isBase = wp.id === "amritsar";
+
+            let size = 0.015;
+            let color: [number, number, number] = [0.88, 0.88, 0.92];
+
+            if (markerBallStyle === "needle") {
+              size = isFocused ? 0.024 : isBase ? 0.018 : 0.014;
+              color = isFocused || isBase ? [1.0, 0.78, 0.1] : [1.0, 1.0, 1.0];
+            } else if (markerBallStyle === "pad") {
+              size = isFocused ? 0.075 : isBase ? 0.065 : 0.05;
+              color = isFocused || isBase ? [0.28, 0.18, 0.03] : [0.08, 0.08, 0.1];
+            } else if (markerBallStyle === "original") {
+              size = isFocused ? 0.09 : isBase ? 0.075 : 0.055;
+              color = isFocused || isBase ? [0.85, 0.58, 0.05] : [0.88, 0.88, 0.92];
+            }
+
+            return {
+              id: wp.id,
+              location: [wp.lat, wp.lng] as [number, number],
+              size,
+              color,
+            };
+          });
 
     // Platinum hairline trajectory arcs from Base Node Amritsar
     const arcs = WAYPOINTS.filter((w) => w.id !== "amritsar").map((w) => ({
@@ -370,7 +394,7 @@ export function CobeGlobe({
       window.removeEventListener("resize", onResize);
       globe.destroy();
     };
-  }, [activeWaypointId]);
+  }, [activeWaypointId, markerBallStyle]);
 
   // Pointer Drag & Inertia Interaction
   const handlePointerDown = (e: React.PointerEvent) => {

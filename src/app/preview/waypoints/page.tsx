@@ -10,7 +10,7 @@ import { WaypointOptionC } from "@/components/waypoint-preview/WaypointOptionC";
 
 export default function WaypointsPreviewPage() {
   const [selectedOption, setSelectedOption] = useState<"A" | "B" | "C">("A");
-  const [hotspotStyle, setHotspotStyle] = useState<"A" | "B" | "C">("A");
+  const [hotspotStyle, setHotspotStyle] = useState<"A" | "B" | "C">("C");
   const [markerBallStyle, setMarkerBallStyle] = useState<MarkerBallStyle>("none");
   const [activeSeed, setActiveSeed] = useState<number>(2026);
   const [activeWaypointId, setActiveWaypointId] = useState<string | null>("voicenotes");

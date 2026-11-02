@@ -98,12 +98,14 @@ export function Hero({ bio, left, right }: HeroProps) {
           className="w-full h-full"
           activeWaypointId={activeWaypointId}
           onSelectWaypoint={(wp) => setActiveWaypoint(wp ? wp.id : null)}
+          hotspotStyle="C"
+          markerBallStyle="none"
         />
       </div>
 
       {/* Subtle Studio Mirage Radial Vignette */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[1]">
-        <div className="w-[85vw] h-[85vw] max-w-[850px] max-h-[850px] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
+        <div className="w-[85vw] h-[85vw] max-w-[min(74vh,1300px)] max-h-[min(74vh,1300px)] rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_70%)]" />
       </div>
 
       {/* Top Editorial Subhead / Bio */}

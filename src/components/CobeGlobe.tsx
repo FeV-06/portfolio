@@ -144,7 +144,7 @@ export function CobeGlobe({
   className = "",
   activeWaypointId,
   onSelectWaypoint,
-  hotspotStyle = "A",
+  hotspotStyle = "C",
   markerBallStyle = "none",
 }: CobeGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -261,8 +261,9 @@ export function CobeGlobe({
       glowColor: [0.12, 0.12, 0.14],
       markers,
       arcs,
-      arcWidth: 0.7,
-      arcHeight: 0.22,
+      arcWidth: 0.8,
+      arcHeight: 0.10,
+      markerElevation: 0,
     });
 
     // Ensure Cobe's injected wrapper container stays strictly centered in the viewport

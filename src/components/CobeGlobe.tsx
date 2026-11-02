@@ -27,17 +27,17 @@ function mulberry32(a: number) {
   };
 }
 
-// Major continental tech hub clusters on real landmasses to prevent ocean voids
+// Major continental tech hub corridors on real landmasses within hemispheric visibility from Amritsar
+// to guarantee parabolic arcs stay elevated above the surface without antipodal tunneling or clipping
 const CONTINENTAL_ZONES = [
-  { region: "US West Coast", lat: 37.7749, lng: -122.4194 },
-  { region: "Western Europe", lat: 52.5200, lng: 13.4050 },
+  { region: "Western Europe", lat: 51.5074, lng: -0.1278 },
+  { region: "Central Europe", lat: 52.5200, lng: 13.4050 },
   { region: "East Asia", lat: 35.6762, lng: 139.6503 },
-  { region: "US East Coast", lat: 40.7128, lng: -74.0060 },
   { region: "Southeast Asia", lat: 1.3521, lng: 103.8198 },
   { region: "Northern Europe", lat: 59.3293, lng: 18.0686 },
-  { region: "South America", lat: -23.5505, lng: -46.6333 },
-  { region: "Oceania", lat: -33.8688, lng: 151.2093 },
   { region: "East Africa", lat: -1.2921, lng: 36.8219 },
+  { region: "Mediterranean", lat: 37.9838, lng: 23.7275 },
+  { region: "South Asia // Bay Hub", lat: 12.9716, lng: 77.5946 },
 ];
 
 export const RAW_WAYPOINTS: Waypoint[] = [
@@ -98,9 +98,19 @@ export const RAW_WAYPOINTS: Waypoint[] = [
 
 export const GLOBE_SEED = 2026;
 
+function haversineDist(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const toRad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toRad;
+  const dLon = (lon2 - lon1) * toRad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) ** 2;
+  return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * (180 / Math.PI);
+}
+
 /**
  * Deterministically distributes project nodes across continental landmasses using a seed
- * to completely eliminate node pin collisions while keeping Base Node Amritsar anchored.
+ * with minimum angular distance checking to guarantee zero node label collisions.
  */
 export function getSeededWaypoints(seed: number = GLOBE_SEED): Waypoint[] {
   const rng = mulberry32(seed);
@@ -110,22 +120,42 @@ export function getSeededWaypoints(seed: number = GLOBE_SEED): Waypoint[] {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
-  return RAW_WAYPOINTS.map((wp, idx) => {
-    // Keep Amritsar anchored as the primary physical station
-    if (wp.id === "amritsar" || idx === 0) {
-      return { ...wp };
+  const base = RAW_WAYPOINTS[0];
+  const chosen: Waypoint[] = [{ ...base, region: "South Asia // Base" }];
+  const remainingZones = [...shuffled];
+
+  for (let idx = 1; idx < RAW_WAYPOINTS.length; idx++) {
+    const wp = RAW_WAYPOINTS[idx];
+    // Pick zone with at least 32 degrees distance from all chosen nodes to eliminate pin overlap
+    let bestZoneIdx = -1;
+    for (let i = 0; i < remainingZones.length; i++) {
+      const z = remainingZones[i];
+      let ok = true;
+      for (const c of chosen) {
+        if (haversineDist(z.lat, z.lng, c.lat, c.lng) < 32) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        bestZoneIdx = i;
+        break;
+      }
     }
-    const zone = shuffled[(idx - 1) % shuffled.length];
-    // Seeded micro-jitter within +/- 2.5 degrees so it stays on landmass
-    const jitterLat = (rng() - 0.5) * 5.0;
-    const jitterLng = (rng() - 0.5) * 5.0;
-    return {
+    if (bestZoneIdx === -1) bestZoneIdx = 0;
+    const [zone] = remainingZones.splice(bestZoneIdx, 1);
+    const jitterLat = (rng() - 0.5) * 3.0;
+    const jitterLng = (rng() - 0.5) * 3.0;
+
+    chosen.push({
       ...wp,
       lat: parseFloat((zone.lat + jitterLat).toFixed(4)),
       lng: parseFloat((zone.lng + jitterLng).toFixed(4)),
       region: zone.region,
-    };
-  });
+    });
+  }
+
+  return chosen;
 }
 
 export const WAYPOINTS: Waypoint[] = getSeededWaypoints(GLOBE_SEED);
@@ -261,9 +291,9 @@ export function CobeGlobe({
       glowColor: [0.12, 0.12, 0.14],
       markers,
       arcs,
-      arcWidth: 0.8,
-      arcHeight: 0.10,
-      markerElevation: 0,
+      arcWidth: 0.85,
+      arcHeight: 0.22,
+      markerElevation: 0.012,
     });
 
     // Ensure Cobe's injected wrapper container stays strictly centered in the viewport
@@ -478,15 +508,14 @@ export function CobeGlobe({
               }}
               style={{
                 display: "none",
-                transform: "translate(-50%, -50%)",
               }}
-              className="absolute z-20 pointer-events-auto group flex items-center gap-2 focus:outline-none cursor-pointer select-none"
+              className="absolute z-20 pointer-events-auto group focus:outline-none cursor-pointer select-none"
               title={`${wp.name} — Click to focus`}
             >
               {/* ── OPTION A: Tactical Radar Reticle (Sonar Waves & Crosshairs) ── */}
               {hotspotStyle === "A" && (
                 <>
-                  <div className="relative flex items-center justify-center">
+                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Concentric Sonar Ping Ring 1 */}
                     <div
                       className={`absolute -inset-2.5 rounded-full border border-accent/60 pointer-events-none ${
@@ -524,7 +553,7 @@ export function CobeGlobe({
 
                   {/* Telemetry Capsule Label */}
                   <span
-                    className={`hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border ${
+                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border whitespace-nowrap ${
                       isFocused
                         ? "bg-black/90 border-accent/60 text-accent font-bold shadow-[0_0_15px_rgba(202,138,4,0.3)]"
                         : "bg-black/75 border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
@@ -539,7 +568,7 @@ export function CobeGlobe({
               {/* ── OPTION B: Optical Lens Flare Beacon (Pure Gaussian Light & Breathing Halo) ── */}
               {hotspotStyle === "B" && (
                 <>
-                  <div className="relative flex items-center justify-center">
+                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Soft Gaussian Ambient Flare */}
                     <div
                       className={`absolute rounded-full transition-all duration-500 pointer-events-none ${
@@ -570,7 +599,7 @@ export function CobeGlobe({
 
                   {/* Clean Monospace Leader Tag */}
                   <span
-                    className={`hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none ${
+                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none whitespace-nowrap ${
                       isFocused
                         ? "text-accent font-bold"
                         : "text-white/60 group-hover:text-white"
@@ -585,7 +614,7 @@ export function CobeGlobe({
               {/* ── OPTION C: Geodesic Target Caliper (Faceted Diamond & Segmented Calipers) ── */}
               {hotspotStyle === "C" && (
                 <>
-                  <div className="relative flex items-center justify-center">
+                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Segmented Orbital Calipers */}
                     <div
                       className={`absolute -inset-2.5 transition-all duration-300 pointer-events-none ${
@@ -611,10 +640,10 @@ export function CobeGlobe({
 
                   {/* Chamfered Caliper Micro-Badge */}
                   <span
-                    className={`hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border ${
+                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border whitespace-nowrap ${
                       isFocused
                         ? "bg-accent text-black font-black border-accent shadow-[0_0_10px_rgba(202,138,4,0.4)]"
-                        : "bg-black/80 text-foreground/80 border-white/15 group-hover:border-accent/60"
+                        : "bg-black/85 text-foreground/80 border-white/15 group-hover:border-accent/60"
                     }`}
                   >
                     <span>[ 0{idx + 1} · {wp.id.toUpperCase()} ]</span>

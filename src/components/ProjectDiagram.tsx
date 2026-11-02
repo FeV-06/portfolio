@@ -159,40 +159,66 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
           <marker id="arrow-f" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-f-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {/* Source in */}
-        <rect x="40" y="30" width="150" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="54" y="50" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">source</text>
-        <text x="54" y="66" fontSize="8" fill={text} fontFamily={mono}>js/ts · python · rust</text>
+        {/* 1. Source In */}
+        <rect x="24" y="16" width="150" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">arbitrary source code</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>js/ts · python · rust</text>
 
-        {/* AST parse */}
-        <path d="M190 53 L250 53" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
-        <rect x="252" y="30" width="120" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="264" y="50" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ast</text>
-        <text x="264" y="66" fontSize="8" fill={text} fontFamily={mono}>parse → tree</text>
+        {/* Arrow: Source -> Interpreter */}
+        <path d="M174 38 L208 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f-bright)" />
 
-        {/* Interpreter */}
-        <path d="M372 53 L430 53" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
-        <rect x="432" y="20" width="170" height="66" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="446" y="42" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">step interpreter</text>
-        <text x="446" y="60" fontSize="8" fill={text} fontFamily={mono}>zero host toolchains</text>
-        <text x="446" y="74" fontSize="8" fill={text} fontFamily={mono}>no runtime installs</text>
+        {/* 2. Omniscient AST Interpreter */}
+        <rect x="210" y="16" width="200" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="222" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ast step interpreter</text>
+        <text x="222" y="50" fontSize="8" fill={accent} fontFamily={mono}>zero host toolchains · no compiler installs</text>
 
-        {/* Introspection outputs */}
-        <path d="M517 86 C 517 130, 460 150, 430 168" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f)" />
-        <rect x="80" y="170" width="350" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="94" y="190" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">live introspection</text>
-        <text x="94" y="208" fontSize="8" fill={text} fontFamily={mono}>scope watch · pointer badges (left, right, i) · read/write glow · recursion call-tree</text>
+        {/* Arrow: Interpreter -> Snapshots */}
+        <path d="M410 38 L444 38" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-f)" />
 
-        {/* VS Code surfaces */}
-        <path d="M255 216 L255 238" stroke={lineFaint} strokeWidth="1" />
-        <rect x="80" y="240" width="170" height="36" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="92" y="262" fontSize="9" fill={textBright} fontFamily={mono}>sidebar dock · codelens</text>
-        <rect x="260" y="240" width="170" height="36" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="272" y="262" fontSize="9" fill={textBright} fontFamily={mono}>event-loop swimlanes</text>
+        {/* 3. Snapshot Protocol */}
+        <rect x="446" y="16" width="170" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="458" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">immutable snapshots</text>
+        <text x="458" y="50" fontSize="8" fill={text} fontFamily={mono}>MemorySnapshot[] contract</text>
 
-        <text x="470" y="262" fontSize="9" fill={accent} fontFamily={mono}>microtasks vs macrotasks, live</text>
+        {/* Split arrows to middle layer */}
+        <path d="M280 60 C 260 76, 200 82, 162 96" fill="none" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f-bright)" />
+        <path d="M340 60 C 360 76, 420 82, 468 96" fill="none" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-f)" />
+
+        {/* 4. Scope & Pointer Introspection Box (Middle Left) */}
+        <rect x="24" y="98" width="276" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="118" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">heap &amp; pointer introspection</text>
+        <text x="36" y="132" fontSize="8" fill={accent} fontFamily={mono}>auto-inferred badges: [left] [right] [i] [ptr]</text>
+        <text x="36" y="144" fontSize="8" fill={text} fontFamily={mono}>cell read/write glow · recursion call-tree</text>
+
+        {/* 5. Tri-Lingual Concurrency Swimlanes (Middle Right) */}
+        <rect x="320" y="98" width="296" height="56" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="118" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">concurrency event-loop swimlanes</text>
+        <text x="332" y="132" fontSize="8" fill={textBright} fontFamily={mono}>js: stack → microtasks (strict priority) → timers</text>
+        <text x="332" y="144" fontSize="8" fill={accent} fontFamily={mono}>py: asyncio ready queue · rust: lazy future (0 cpu)</text>
+
+        {/* Arrows to Frontend Presentation Layer */}
+        <path d="M162 154 L162 186" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-f-bright)" />
+        <path d="M468 154 L468 186" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-f)" />
+
+        {/* 6. Native VS Code Host Box (Bottom Left) */}
+        <rect x="24" y="188" width="276" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="208" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">native vs code editor host</text>
+        <text x="36" y="222" fontSize="8" fill={text} fontFamily={mono}>codelens [⚡ run in visualizer] · gutter sync</text>
+        <text x="36" y="234" fontSize="8" fill={accent} fontFamily={mono}>inlay hints: /* [tick 3: nums[left]=0] */</text>
+
+        {/* 7. React 19 / Vite Webview Dock Box (Bottom Right) */}
+        <rect x="320" y="188" width="296" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="208" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">react 19 / vite webview dock</text>
+        <text x="332" y="222" fontSize="8" fill={text} fontFamily={mono}>secondary sidebar dock · time-travel scrubber</text>
+        <text x="332" y="234" fontSize="8" fill={text} fontFamily={mono}>predict-first interactive pedagogical checks</text>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>velocity hackathon 2026 1st place · 4-hr build · zero compiler dependencies · production vsix</text>
       </svg>
     );
   }

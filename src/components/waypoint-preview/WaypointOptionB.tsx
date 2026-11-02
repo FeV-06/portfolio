@@ -34,7 +34,7 @@ export function WaypointOptionB({ waypoint, onClose }: WaypointOptionBProps) {
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.92, y: 12 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed md:absolute z-30 bottom-24 md:bottom-auto md:top-24 md:right-12 w-[92vw] max-w-[370px] rounded-xl border border-accent/40 bg-black/95 backdrop-blur-2xl shadow-[0_0_35px_rgba(202,138,4,0.18)] p-4 sm:p-5 pointer-events-auto"
+      className="fixed md:absolute z-30 bottom-24 md:bottom-auto md:top-36 md:right-12 w-[92vw] max-w-[370px] rounded-xl border border-accent/40 bg-black/95 backdrop-blur-2xl shadow-[0_0_35px_rgba(202,138,4,0.18)] p-4 sm:p-5 pointer-events-auto"
     >
       {/* Tactical HUD Corner Reticle Accents */}
       <span className="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-accent pointer-events-none" />

@@ -31,7 +31,7 @@ export function WaypointOptionA({ waypoint, onClose }: WaypointOptionAProps) {
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -8 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed md:absolute z-30 top-20 right-4 sm:right-6 md:right-8 w-[92vw] max-w-[420px] rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto"
+      className="fixed md:absolute z-30 bottom-24 md:bottom-auto md:top-36 right-4 sm:right-6 md:right-8 w-[92vw] max-w-[420px] rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto"
       style={{
         boxShadow: `0 24px 60px rgba(0,0,0,0.85), 0 0 40px rgba(${accentRgb}, 0.08)`,
       }}

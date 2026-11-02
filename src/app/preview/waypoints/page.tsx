@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import { CobeGlobe, getSeededWaypoints } from "@/components/CobeGlobe";
@@ -16,57 +16,86 @@ export default function WaypointsPreviewPage() {
   const waypoints = getSeededWaypoints(activeSeed);
   const selectedWaypoint = waypoints.find((w) => w.id === activeWaypointId) || null;
 
+  // Keyboard shortcut listener: keys A, B, C switch preview options; 1..5 switch waypoints
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        document.activeElement instanceof HTMLInputElement ||
+        document.activeElement instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+      const key = e.key.toUpperCase();
+      if (key === "A") setSelectedOption("A");
+      if (key === "B") setSelectedOption("B");
+      if (key === "C") setSelectedOption("C");
+
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= waypoints.length) {
+        setActiveWaypointId(waypoints[num - 1].id);
+      } else if (e.key === "Escape") {
+        setActiveWaypointId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [waypoints]);
+
   return (
     <div className="relative w-full h-[100dvh] bg-[#050505] text-foreground overflow-hidden flex flex-col justify-between">
-      {/* ── TOP FLOATING CONTROL DOCK ── */}
-      <header className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl border border-white/15 bg-black/85 backdrop-blur-2xl shadow-2xl max-w-[95vw]">
+      {/* ── TOP FLOATING CONTROL DOCK (Cleanly positioned at top-20 below header at z-[80]) ── */}
+      <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[80] flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-2xl border border-white/20 bg-black/90 backdrop-blur-2xl shadow-2xl max-w-[96vw] pointer-events-auto">
         {/* Option Selector */}
-        <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10">
-          <span className="text-[10px] font-mono text-faint uppercase px-2 font-semibold">
-            UI DESIGN:
+        <div className="flex items-center gap-1 bg-white/[0.06] p-1 rounded-xl border border-white/10">
+          <span className="text-[10px] font-mono text-accent uppercase px-2 font-bold hidden sm:inline">
+            PREVIEW:
           </span>
           <button
+            type="button"
             onClick={() => setSelectedOption("A")}
-            className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
               selectedOption === "A"
-                ? "bg-accent text-black shadow"
-                : "text-muted hover:text-foreground"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
             }`}
           >
-            Option A (Cockpit HUD)
+            Option A [A]
           </button>
           <button
+            type="button"
             onClick={() => setSelectedOption("B")}
-            className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
               selectedOption === "B"
-                ? "bg-accent text-black shadow"
-                : "text-muted hover:text-foreground"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
             }`}
           >
-            Option B (Reticle Capsule)
+            Option B [B]
           </button>
           <button
+            type="button"
             onClick={() => setSelectedOption("C")}
-            className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer select-none ${
               selectedOption === "C"
-                ? "bg-accent text-black shadow"
-                : "text-muted hover:text-foreground"
+                ? "bg-accent text-black shadow-lg scale-[1.02]"
+                : "text-muted hover:text-foreground hover:bg-white/10"
             }`}
           >
-            Option C (Bottom Station)
+            Option C [C]
           </button>
         </div>
 
         {/* Seed Re-Roll Switcher */}
-        <div className="flex items-center gap-1.5 bg-white/[0.04] px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono">
-          <span className="text-faint text-[10px]">GLOBE SEED:</span>
+        <div className="flex items-center gap-1 bg-white/[0.06] px-2.5 py-1 rounded-xl border border-white/10 text-xs font-mono">
+          <span className="text-faint text-[10px] hidden md:inline">SEED:</span>
           {[2026, 42, 1337, 777].map((s) => (
             <button
               key={s}
+              type="button"
               onClick={() => setActiveSeed(s)}
-              className={`px-2 py-0.5 rounded text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`px-2 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer select-none ${
                 activeSeed === s
-                  ? "bg-white/20 text-accent border border-accent/40"
+                  ? "bg-white/25 text-accent border border-accent/40"
                   : "text-faint hover:text-foreground"
               }`}
             >
@@ -78,11 +107,11 @@ export default function WaypointsPreviewPage() {
         {/* Home Link */}
         <Link
           href="/"
-          className="text-xs font-mono text-faint hover:text-foreground px-2 py-1 transition-colors"
+          className="text-xs font-mono text-faint hover:text-foreground px-2 py-1 transition-colors select-none"
         >
-          ← Return Home
+          ← Home
         </Link>
-      </header>
+      </div>
 
       {/* ── 3D GLOBE STAGE ── */}
       <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">

@@ -414,11 +414,11 @@ export function CobeGlobe({
       onPointerUp={handlePointerUp}
     >
       {/* Outer Astrometry Framing Ring */}
-      <div className="absolute w-[86vw] h-[86vw] max-w-[880px] max-h-[880px] rounded-full border border-white/[0.04] pointer-events-none" />
-      <div className="absolute w-[94vw] h-[94vw] max-w-[960px] max-h-[960px] rounded-full border border-dashed border-white/[0.025] pointer-events-none" />
+      <div className="absolute w-[86vw] h-[86vw] max-w-[min(72vh,1200px)] max-h-[min(72vh,1200px)] rounded-full border border-white/[0.04] pointer-events-none" />
+      <div className="absolute w-[94vw] h-[94vw] max-w-[min(78vh,1300px)] max-h-[min(78vh,1300px)] rounded-full border border-dashed border-white/[0.025] pointer-events-none" />
 
       {/* The 3D Cobe Canvas */}
-      <div className="relative w-full h-full max-w-[950px] max-h-[950px] aspect-square mx-auto">
+      <div className="relative w-full h-full max-w-[min(68vh,1100px)] max-h-[min(68vh,1100px)] aspect-square mx-auto">
         <canvas
           ref={canvasRef}
           style={{ width: "100%", height: "100%" }}

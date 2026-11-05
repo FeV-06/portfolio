@@ -49,7 +49,8 @@ const CONTINENTAL_CORRIDORS = [
   { region: "South Asia // Bay Hub", lat: 12.9716, lng: 77.5946 },
 ];
 
-export const TOP_FOUR_PROJECT_IDS = ["blinky", "fermas", "theblackbox", "voicenotes"] as const;
+export const TOP_FIVE_PROJECT_IDS = ["blinky", "fermas", "theblackbox", "voicenotes", "simide"] as const;
+export const TOP_FOUR_PROJECT_IDS = TOP_FIVE_PROJECT_IDS; // backward compatibility
 
 export const RAW_WAYPOINTS: Waypoint[] = [
   {
@@ -105,6 +106,17 @@ export const RAW_WAYPOINTS: Waypoint[] = [
     lng: -122.4194,
     desc: "Offline-first sync queue, 4-field intent router RAG gate, multi-model Ollama ladder, and Tailscale Funnel streaming.",
     slug: "voicenotes",
+  },
+  {
+    id: "simide",
+    name: "SimIDE: C++ Interactive Debugger",
+    tagline: "DAP & Spring-Damper Physics Simulation",
+    badge: "REAL C++17 DEBUGGER",
+    lat: 1.3521,
+    lng: 103.8198,
+    desc: "Real C++17 execution over native GDB/LLDB via Debug Adapter Protocol (DAP), spring-damper physics canvas (d3-force), and dynamic pointer discovery.",
+    link: "https://github.com/KingSahil/Simide",
+    slug: "simide",
   },
   {
     id: "fermas-vscode",

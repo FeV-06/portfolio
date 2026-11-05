@@ -461,9 +461,9 @@ export function Hero({ bio, left, right }: HeroProps) {
         <div className="inline-flex items-center gap-1 sm:gap-1.5 p-1 rounded-full border border-white/10 bg-[#050505]/80 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto scrollbar-none">
           {WAYPOINTS.map((wp, idx) => {
             const isSelected = selectedWaypoint?.id === wp.id;
-            const isTopFour = (TOP_FOUR_PROJECT_IDS as readonly string[]).includes(wp.id);
+            const isTopFive = (TOP_FOUR_PROJECT_IDS as readonly string[]).includes(wp.id);
             const isBase = wp.id === "amritsar";
-            const showDividerBefore = idx === 5; // Separates Top 4 from Archive nodes
+            const showDividerBefore = idx === 6; // Separates Top 5 from Archive nodes
 
             return (
               <div key={wp.id} className="inline-flex items-center">
@@ -475,13 +475,13 @@ export function Hero({ bio, left, right }: HeroProps) {
                   className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-all duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
                     isSelected
                       ? "text-foreground font-semibold"
-                      : isTopFour
+                      : isTopFive
                       ? "text-foreground/90 font-medium bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-accent/40"
                       : isBase
                       ? "text-foreground/80 hover:text-foreground"
                       : "text-faint hover:text-foreground/80 opacity-70 hover:opacity-100"
                   }`}
-                  title={`${wp.name}${isTopFour ? " (Featured System)" : ""}`}
+                  title={`${wp.name}${isTopFive ? " (Featured System)" : ""}`}
                 >
                   {isSelected && (
                     <motion.div
@@ -490,10 +490,10 @@ export function Hero({ bio, left, right }: HeroProps) {
                       transition={{ type: "spring", stiffness: 450, damping: 32 }}
                     />
                   )}
-                  {isTopFour && !isSelected && (
+                  {isTopFive && !isSelected && (
                     <span className="w-1.5 h-1.5 rounded-full bg-accent/90 shrink-0" />
                   )}
-                  <span className={isSelected ? "text-accent font-bold" : isTopFour ? "text-accent/80 font-semibold" : "opacity-40"}>
+                  <span className={isSelected ? "text-accent font-bold" : isTopFive ? "text-accent/80 font-semibold" : "opacity-40"}>
                     0{idx + 1}
                   </span>
                   <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>

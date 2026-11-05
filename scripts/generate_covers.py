@@ -564,6 +564,125 @@ def create_fermas_svg():
   </g>
 </svg>"""
 
+def create_simide_svg():
+    accent = "#0ea5e9"
+    accent_rgb = "14, 165, 233"
+    return f"""<svg width="1200" height="750" viewBox="0 0 1200 750" xmlns="http://www.w3.org/2000/svg">
+  {get_grid_defs(accent)}
+  <!-- Background -->
+  <rect width="1200" height="750" fill="#070709"/>
+  <rect width="1200" height="750" fill="url(#grid)"/>
+
+  <!-- Radial ambient glow -->
+  <circle cx="950" cy="180" r="320" fill="{accent}" opacity="0.08" filter="url(#glow-blur)"/>
+  <circle cx="150" cy="580" r="300" fill="{accent}" opacity="0.05" filter="url(#glow-blur)"/>
+
+  <!-- Main Window Frame -->
+  <g transform="translate(60, 50)">
+    <rect width="1080" height="650" rx="16" fill="#0b0c10" stroke="rgba(255,255,255,0.09)" stroke-width="1.2"/>
+
+    <!-- Top Bar -->
+    <path d="M 0 16 Q 0 0 16 0 L 1064 0 Q 1080 0 1080 16 L 1080 48 L 0 48 Z" fill="#0f1117" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+    <circle cx="24" cy="24" r="5" fill="#ef4444"/>
+    <circle cx="42" cy="24" r="5" fill="#f59e0b"/>
+    <circle cx="60" cy="24" r="5" fill="#10b981"/>
+
+    <text x="90" y="28" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="12" font-weight="600">simide.ide // C++ INTERACTIVE DEBUGGER &amp; DSA PHYSICS CANVAS</text>
+
+    <!-- Top Badge -->
+    <g transform="translate(860, 12)">
+      <rect width="200" height="24" rx="12" fill="rgba({accent_rgb}, 0.12)" stroke="{accent}" stroke-width="1"/>
+      <circle cx="14" cy="12" r="3.5" fill="{accent}"/>
+      <text x="26" y="16" fill="{accent}" font-family="monospace" font-size="10" font-weight="700">DAP · GDB/LLDB NATIVE</text>
+    </g>
+
+    <!-- Column 1: Native Debugger & Execution Engine (Left) -->
+    <g transform="translate(30, 70)">
+      <rect width="320" height="550" rx="12" fill="#12141c" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <text x="20" y="32" fill="{accent}" font-family="monospace" font-size="11" font-weight="700">DEBUG ADAPTER PROTOCOL (DAP)</text>
+      <text x="20" y="48" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">REAL C++17 BINARY EXECUTION</text>
+
+      <g transform="translate(20, 68)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba({accent_rgb}, 0.3)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">Native GDB/LLDB Stepping</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">-g -O0 compile · live frame capture</text>
+      </g>
+
+      <g transform="translate(20, 138)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">Dynamic Pointer Discovery</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">arbitrary pointer names · zero hardcoding</text>
+      </g>
+
+      <g transform="translate(20, 208)">
+        <rect width="280" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="14" y="24" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">CRT Boundary Protection</text>
+        <text x="14" y="42" fill="rgba(240,240,240,0.45)" font-family="monospace" font-size="9">clean return 0; exit · zero UI flicker</text>
+      </g>
+
+      <g transform="translate(20, 278)">
+        <rect width="280" height="150" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <text x="16" y="26" fill="{accent}" font-family="monospace" font-size="10" font-weight="700">EMULATED TERMINAL OUTPUT</text>
+        <text x="16" y="52" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">&gt; <tspan fill="#10b981">std::cout</tspan> &amp; <tspan fill="#10b981">printf</tspan> intercept</text>
+        <text x="16" y="74" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">Heap Node Allocation: <tspan fill="{accent}">0x74a3b0</tspan></text>
+        <text x="16" y="96" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">Pointer Aliasing: <tspan fill="#10b981">head == first</tspan></text>
+        <text x="16" y="118" fill="rgba(240,240,240,0.7)" font-family="monospace" font-size="10">LeetCode 206 Reverse: <tspan fill="#ffffff">Verified</tspan></text>
+        <text x="16" y="138" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">non-destructive time-travel stepping</text>
+      </g>
+    </g>
+
+    <!-- Column 2: Spring-Damper Physics Canvas (Right) -->
+    <g transform="translate(370, 70)">
+      <rect width="680" height="550" rx="12" fill="#12141c" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+      <text x="24" y="32" fill="{accent}" font-family="monospace" font-size="11" font-weight="700">SPRING-DAMPER PHYSICS CANVAS (d3-force)</text>
+      <text x="24" y="48" fill="rgba(240,240,240,0.4)" font-family="monospace" font-size="9">ELASTIC BODY SIMULATION &amp; PEDAGOGICAL EXPLANATIONS</text>
+
+      <g transform="translate(24, 68)">
+        <rect width="632" height="450" rx="8" fill="#08090d" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <text x="20" y="30" fill="{accent}" font-family="monospace" font-size="11">&gt; Step 4: reverseList(ListNode* head)</text>
+        <text x="20" y="56" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[Heap 0x74a3b0] Node {{ val: 10, next: 0x74a3f0 }} &lt;-- prev (nullptr)</text>
+        <text x="20" y="78" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[Heap 0x74a3f0] Node {{ val: 20, next: 0x74a430 }} &lt;-- curr</text>
+        <text x="20" y="100" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">[Heap 0x74a430] Node {{ val: 30, next: nullptr }}  &lt;-- forward</text>
+        <text x="20" y="122" fill="#10b981" font-family="monospace" font-size="10">[Explanation] curr-&gt;next re-routed to prev; forward preserves remaining list</text>
+
+        <rect x="20" y="150" width="592" height="1" fill="rgba(255,255,255,0.08)"/>
+
+        <!-- Interactive Linked List Physics Simulation Nodes -->
+        <g transform="translate(40, 180)">
+          <!-- Node 1 -->
+          <rect x="0" y="20" width="100" height="50" rx="8" fill="rgba(255,255,255,0.04)" stroke="{accent}" stroke-width="1.4"/>
+          <text x="18" y="50" fill="#ffffff" font-family="monospace" font-size="12" font-weight="700">10 | •</text>
+          <text x="12" y="10" fill="{accent}" font-family="monospace" font-size="9">[prev]</text>
+
+          <!-- Elastic Arrow -->
+          <path d="M100 45 L150 45" stroke="{accent}" stroke-width="2" stroke-dasharray="4 2"/>
+
+          <!-- Node 2 -->
+          <rect x="160" y="20" width="100" height="50" rx="8" fill="rgba(255,255,255,0.04)" stroke="#10b981" stroke-width="1.4"/>
+          <text x="178" y="50" fill="#ffffff" font-family="monospace" font-size="12" font-weight="700">20 | •</text>
+          <text x="172" y="10" fill="#10b981" font-family="monospace" font-size="9">[curr]</text>
+
+          <!-- Elastic Arrow -->
+          <path d="M260 45 L310 45" stroke="{accent}" stroke-width="2"/>
+
+          <!-- Node 3 -->
+          <rect x="320" y="20" width="100" height="50" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+          <text x="338" y="50" fill="#ffffff" font-family="monospace" font-size="12" font-weight="700">30 | ∅</text>
+          <text x="332" y="10" fill="rgba(240,240,240,0.5)" font-family="monospace" font-size="9">[forward]</text>
+        </g>
+
+        <text x="20" y="300" fill="rgba(240,240,240,0.5)" font-family="monospace" font-size="10">--- SUPPORTED DATA STRUCTURES ---</text>
+        <text x="20" y="325" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">✓ Singly / Doubly Linked Lists (reversal, deletion, insertion, fast/slow pointers)</text>
+        <text x="20" y="347" fill="rgba(240,240,240,0.85)" font-family="monospace" font-size="10">✓ Binary Search Trees (in-order, pre-order, post-order, visiting node highlight)</text>
+        <text x="20" y="369" fill="{accent}" font-family="monospace" font-size="10">✓ Infinite pan &amp; zoom canvas (0.35x - 2.5x) · production vsix package</text>
+      </g>
+    </g>
+  </g>
+</svg>"""
+
 # 4. RAINTRACE
 def create_raintrace_svg():
     accent = "#22d3ee"
@@ -703,6 +822,7 @@ if __name__ == "__main__":
     render_svg_to_png(create_blinky_svg(), os.path.join(OUT_DIR, "blinky.png"))
     render_svg_to_png(create_voicenotes_svg(), os.path.join(OUT_DIR, "voicenotes.png"))
     render_svg_to_png(create_fermas_agent_svg(), os.path.join(OUT_DIR, "fermas.png"))
+    render_svg_to_png(create_simide_svg(), os.path.join(OUT_DIR, "simide.png"))
     render_svg_to_png(create_fermas_svg(), os.path.join(OUT_DIR, "fermas-vscode.png"))
     render_svg_to_png(create_raintrace_svg(), os.path.join(OUT_DIR, "raintrace.png"))
     print("All covers generated successfully.")

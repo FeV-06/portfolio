@@ -242,6 +242,78 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
     );
   }
 
+  if (project.slug === "simide") {
+    return (
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="SimIDE C++ debugging & interactive physics simulation architecture">
+        <defs>
+          <marker id="arrow-sm" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
+          </marker>
+          <marker id="arrow-sm-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
+        </defs>
+
+        {/* 1. Source & Compile Ingress */}
+        <rect x="24" y="16" width="168" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">user c++17 source</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>g++ / clang++ -g -O0 compile</text>
+
+        <path d="M192 38 L220 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-sm-bright)" />
+
+        {/* 2. DAP Execution Engine */}
+        <rect x="222" y="16" width="220" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="234" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">dap debug adapter tracker</text>
+        <text x="234" y="50" fontSize="8" fill={accent} fontFamily={mono}>native gdb / lldb execution process</text>
+
+        <path d="M442 38 L470 38" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-sm)" />
+
+        {/* 3. Live State Extractor */}
+        <rect x="472" y="16" width="144" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="484" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">state extractor</text>
+        <text x="484" y="50" fontSize="8" fill={text} fontFamily={mono}>heap nodes · call frames</text>
+
+        {/* Downward links to Physics & Introspection */}
+        <path d="M332 60 L332 84" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-sm-bright)" />
+
+        {/* 4. Spring-Damper Physics Canvas (Middle) */}
+        <rect x="24" y="86" width="592" height="74" rx="10" fill="rgba(255,255,255,0.02)" stroke={line} />
+        <g transform="translate(36, 104)">
+          <text x="0" y="0" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">spring-damper physics canvas (d3-force integration)</text>
+          <text x="0" y="16" fontSize="8.5" fill={text} fontFamily={mono}>dynamic pointer discovery [head, prev, curr, forward] · aliasing detection</text>
+          <text x="0" y="32" fontSize="8.5" fill={accent} fontFamily={mono}>elastic springs with natural recoil · excalidraw-style pan &amp; zoom (0.35x - 2.5x)</text>
+        </g>
+        {/* Visual linked list node pair */}
+        <g transform="translate(480, 94)">
+          <rect x="0" y="6" width="50" height="26" rx="4" fill="rgba(255,255,255,0.04)" stroke={accent} strokeWidth="1.2" />
+          <text x="12" y="23" fill="#ffffff" fontSize="9" fontFamily={mono}>10 | •</text>
+          <path d="M50 19 L70 19" stroke={accent} strokeWidth="1.4" markerEnd="url(#arrow-sm-bright)" />
+          <rect x="74" y="6" width="46" height="26" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+          <text x="82" y="23" fill="#ffffff" fontSize="9" fontFamily={mono}>20 | ∅</text>
+        </g>
+
+        {/* Downward links to Presentation Tier */}
+        <path d="M168 160 L168 184" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-sm-bright)" />
+        <path d="M472 160 L472 184" stroke={lineFaint} strokeWidth="1.4" markerEnd="url(#arrow-sm)" />
+
+        {/* 5. Pedagogical Explanations & CRT Protection (Bottom Left) */}
+        <rect x="24" y="186" width="288" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="206" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">pedagogical teaching engine</text>
+        <text x="36" y="220" fontSize="8" fill={text} fontFamily={mono}>plain-english assignment explanations</text>
+        <text x="36" y="232" fontSize="8" fill={accent} fontFamily={mono}>crt boundary protection · return 0; exit lock</text>
+
+        {/* 6. Live Output Terminal & Time Travel (Bottom Right) */}
+        <rect x="328" y="186" width="288" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="340" y="206" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">terminal &amp; time travel</text>
+        <text x="340" y="220" fontSize="8" fill={text} fontFamily={mono}>std::cout &amp; printf emulated terminal stream</text>
+        <text x="340" y="232" fontSize="8" fill={accent} fontFamily={mono}>non-destructive step backward / forward</text>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>vs code extension · gdb/lldb dap bridge · d3-force physics · leetcode &amp; bst traversals · production vsix</text>
+      </svg>
+    );
+  }
+
   if (project.slug === "fermas-vscode") {
     return (
       <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Fermas-VSCode execution engine architecture">

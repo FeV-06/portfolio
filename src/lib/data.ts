@@ -207,6 +207,34 @@ export const projects: Project[] = [
       "Complete configuration portability: full dashboards and custom widget manifests export to portable JSON bundles with zero cloud lock-in.",
     ],
   },
+  {
+    slug: "simide",
+    name: "SimIDE",
+    short:
+      "Real-time C++ debugging & interactive DSA algorithm simulation directly in VS Code. Real C++17 execution over native GDB/LLDB via Debug Adapter Protocol (DAP), spring-damper physics canvas (d3-force), dynamic pointer discovery, and CRT boundary protection.",
+    category: "Dev Tools / Simulation",
+    tags: ["C++17 Debugger", "DAP Protocol", "Physics Canvas", "VS Code Extension"],
+    stack: ["TypeScript", "C++17", "GDB / LLDB", "VS Code API", "DAP", "d3-force", "Vite"],
+    link: "https://github.com/KingSahil/Simide",
+    repo: "https://github.com/KingSahil/Simide",
+    year: "2026",
+    role: "Co-Architect & Core Engine Developer",
+    accent: { r: "14", g: "165", b: "233" },
+    image: "/assets/projects/simide.png",
+    challenge:
+      "Mastering memory management and pointer-based data structures in C++ is notoriously difficult: raw hexadecimal addresses in debugger variable panes (e.g. 0x74a3b0) are impossible to visualize as connected graphs, while disconnected browser visualizers disconnect learners from real language servers, build tasks, and compiler diagnostics.",
+    approach: [
+      "Built genuine debugger orchestration on the Debug Adapter Protocol (DAP): compiles native C++17 with debug flags (-g -O0), coordinates with GDB/LLDB across process boundaries, and captures live heap and stack state upon every step.",
+      "Engineered dynamic pointer discovery via source regex and line thresholds: automatically identifies and tracks pointer movements across function calls (printList, reverseList) without hardcoding variable names.",
+      "Developed a spring-damper physics canvas (integrated with d3-force): renders interactive bodies connected by elastic springs with Excalidraw-style pan/zoom (0.35x–2.5x), live pointer aliasing alerts, and pedagogical plain-English explanations.",
+      "Implemented detached allocation tracking & CRT boundary protection: tracks newly allocated heap nodes before pointer linkage and cleanly detects return 0 / C-runtime exit routines without visual diagram flickering.",
+    ],
+    outcome: [
+      "Live interactive simulation backed by real native C++17 binaries and GDB/LLDB execution rather than pre-rendered animations.",
+      "Packaged as a production VSIX extension (simide-ide-0.1.1.vsix) with comprehensive examples (LeetCode 206 reversals, OOP lists, BST traversals).",
+      "Seamless multi-file switching and zero-distraction debugging suppressing noisy background terminals.",
+    ],
+  },
 ];
 
 /** Archive — earlier work, demoted to the secondary strip but still fully documented. */
@@ -327,12 +355,34 @@ export const allProjects: Project[] = [...projects, ...archive];
 
 /** Compact strip — the resume's "other projects", one line each. */
 export const sideProjects = [
-  { name: "GridWatch", note: "Power outage sentinel: UDP telemetry, Wake-on-LAN, 15 s auto-hibernate countdown." },
-  { name: "Social Detective", note: "OSINT face matching. Merged upstream PR: CUDA embeddings at 19 ms/face, 114 tests passing." },
-  { name: "Voice Indic RAG", note: "Hacker House Goa 2026 build." },
-  { name: "Punjab Rain Mesh", note: "Privacy-first GIS rainfall simulation." },
-  { name: "VoiceOverlay", note: "Offline dictation overlay — on-device whisper + llama." },
-  { name: "AI Video Pipeline", note: "Voice-cloned TTS narration with animated data-viz scenes." },
+  {
+    name: "GridWatch",
+    note: "Android power outage sentinel (Kotlin): detects mains disconnection → UDP 9898 triple broadcast → desktop listener with 15 s auto-hibernate countdown & critical desktop OSD.",
+  },
+  {
+    name: "Social Detective",
+    note: "OSINT facial recognition pipeline. Merged upstream PR #1: GPU CUDA embeddings at 19 ms/face vs 175 ms on CPU (9x faster), 98.9% match confidence, 114 tests passing.",
+  },
+  {
+    name: "Voice Indic RAG",
+    note: "Low-latency non-LLM multilingual retrieval pipeline for Indic languages with semantic chunking and zero-hallucination guardrails (Hacker House Goa 2026 build).",
+  },
+  {
+    name: "Punjab Rain Mesh",
+    note: "Privacy-first GIS rainfall simulation over Amritsar (FastAPI + React/Leaflet) with canvas per-segment street coloring computed purely from sparse tower reports.",
+  },
+  {
+    name: "VoiceOverlay",
+    note: "On-device whisper.cpp + llama.cpp NEON (Whisper Tiny, Gemma 4 E2B, Qwen) offline dictation overlay for Android with full-width morphing pill, keyboard clearance hover, and VoiceNotes AIDL.",
+  },
+  {
+    name: "Punjab Crop Doctor",
+    note: "Offline-first Android crop-diagnosis app (Expo SDK 52) running quantized on-device TFLite models against PAU Package of Practices agronomy knowledge base with zero cloud dependency.",
+  },
+  {
+    name: "HackScout",
+    note: "Deterministic Devpost, Devfolio & Unstop hackathon scout Telegram bot (Python + uv) with SQLite WAL storage, priority push alerts, and automated 24h/48h deadline monitors.",
+  },
 ];
 
 export const nav = [

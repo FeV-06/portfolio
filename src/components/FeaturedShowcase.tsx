@@ -197,7 +197,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
   const current = projects[activeIndex];
 
   return (
-    <section className="relative w-full border-t border-hairline bg-[#050505]">
+    <section id="featured-systems" data-label="FEATURED SYSTEMS" className="relative w-full border-t border-hairline bg-[#050505]">
       {/* Scroll track spanning multiple viewports (400vh) for full-screen entry, scrub, and exit */}
       <div ref={containerRef} className="relative h-[400vh] w-full">
         {/* Sticky 100vh Full-Screen Stage with 3D Perspective */}

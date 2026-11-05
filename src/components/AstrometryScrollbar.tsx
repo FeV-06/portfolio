@@ -22,6 +22,8 @@ export function AstrometryScrollbar() {
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isScrolling, setIsScrolling] = useState<boolean>(false);
 
+  const waypointsRef = useRef<WaypointNode[]>([]);
+  const activeIdxRef = useRef<number>(0);
   const isDraggingRef = useRef<boolean>(false);
   const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,10 +34,11 @@ export function AstrometryScrollbar() {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     if (docHeight <= 0) {
       setWaypoints([]);
+      waypointsRef.current = [];
       return;
     }
 
-    // Look for explicit anchored sections first
+    // Look for explicit anchored sections with IDs first
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("section[id], footer[id], main > section")
     );
@@ -53,29 +56,45 @@ export function AstrometryScrollbar() {
         const absoluteTop = rect.top + window.scrollY;
         const topPct = Math.min(100, Math.max(0, (absoluteTop / docHeight) * 100));
 
-        let label = id.toUpperCase().replace(/^SEC-/, "").replace(/-/g, " ");
-        const heading = sec.querySelector("h1, h2, h3, .label, .sec-tag, [class*='uppercase']");
-        if (heading && heading.textContent) {
-          const raw = heading.textContent.trim().replace(/^(\/\/|\*|_)\s*/, "");
-          if (raw.length > 0 && raw.length < 24) {
-            label = raw;
+        // Prioritize explicit data-label attribute
+        let label = sec.getAttribute("data-label");
+        if (!label) {
+          const heading = sec.querySelector("h1, h2, h3, .label, .sec-tag");
+          if (heading && heading.textContent) {
+            const raw = heading.textContent.trim().replace(/^(\/\/|\*|_)\s*/, "");
+            if (raw.length > 0 && raw.length < 28) {
+              label = raw;
+            }
           }
         }
+
+        if (!label) {
+          label = id.toUpperCase().replace(/^SEC-/, "").replace(/-/g, " ");
+        }
+
+        // Sanitize bracketed text and leading numbers
+        label = label
+          .replace(/[\[\]]/g, "")
+          .replace(/^\d+\s*[·•\/\-]\s*/, "")
+          .trim();
 
         discovered.push({ id, label, topPct });
       });
 
       // Sort by vertical position
       discovered.sort((a, b) => a.topPct - b.topPct);
+      waypointsRef.current = discovered;
       setWaypoints(discovered);
     } else {
       // Fallback: Default 4 procedural astrometry coordinates across document height
-      setWaypoints([
+      const fallbackWaypoints: WaypointNode[] = [
         { id: "top", label: "01 // APEX", topPct: 0 },
         { id: "mid-1", label: "02 // ORBIT", topPct: 33 },
         { id: "mid-2", label: "03 // VECTOR", topPct: 66 },
         { id: "bottom", label: "04 // NADIR", topPct: 100 },
-      ]);
+      ];
+      waypointsRef.current = fallbackWaypoints;
+      setWaypoints(fallbackWaypoints);
     }
   }, []);
 
@@ -99,11 +118,12 @@ export function AstrometryScrollbar() {
     }
 
     // Determine active waypoint
-    const scrollMid = scrollTop + window.innerHeight * 0.35;
-    if (waypoints.length > 0) {
+    const currentWaypoints = waypointsRef.current;
+    if (currentWaypoints.length > 0) {
+      const scrollMid = scrollTop + window.innerHeight * 0.35;
       let currentIdx = 0;
-      for (let i = 0; i < waypoints.length; i++) {
-        const wp = waypoints[i];
+      for (let i = 0; i < currentWaypoints.length; i++) {
+        const wp = currentWaypoints[i];
         const el = document.getElementById(wp.id);
         if (el) {
           const top = el.getBoundingClientRect().top + window.scrollY;
@@ -113,12 +133,16 @@ export function AstrometryScrollbar() {
         }
       }
 
-      setActiveWaypointIdx(currentIdx);
-      if (sectionRef.current && waypoints[currentIdx]) {
-        sectionRef.current.textContent = waypoints[currentIdx].label;
+      if (currentIdx !== activeIdxRef.current) {
+        activeIdxRef.current = currentIdx;
+        setActiveWaypointIdx(currentIdx);
+      }
+
+      if (sectionRef.current && currentWaypoints[currentIdx]) {
+        sectionRef.current.textContent = currentWaypoints[currentIdx].label;
       }
     }
-  }, [waypoints]);
+  }, []);
 
   // Bind scroll listeners & idle detection
   useEffect(() => {
@@ -135,19 +159,21 @@ export function AstrometryScrollbar() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", () => {
+    const onResize = () => {
       discoverWaypoints();
       updateScrollPosition();
-    });
+    };
+    window.addEventListener("resize", onResize);
 
-    // Observer for dynamic content hydration
+    // Initial update after DOM hydration
     const timeout = setTimeout(() => {
       discoverWaypoints();
       updateScrollPosition();
-    }, 400);
+    }, 250);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       clearTimeout(timeout);
     };

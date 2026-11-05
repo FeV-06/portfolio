@@ -64,7 +64,7 @@ export function Hero({ bio, left, right }: HeroProps) {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
+    <section id="hero" data-label="BASE NODE // AMRITSAR" className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
       {/* 3D WebGL Cobe Globe Canvas Stage — Centered */}
       <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
         <CobeGlobe

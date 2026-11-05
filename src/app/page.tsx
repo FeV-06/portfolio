@@ -20,7 +20,7 @@ export default function Home() {
       <FeaturedShowcase projects={projects} />
 
       {/* Selected Projects Directory */}
-      <section className="px-6 md:px-10 py-16">
+      <section id="archive-systems" data-label="SYSTEMS ARCHIVE" className="px-6 md:px-10 py-16">
         <div className="flex items-baseline justify-between pb-8">
           <div>
             <span className="label-caps font-mono">ARCHIVE</span>

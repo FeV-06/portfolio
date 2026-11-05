@@ -3,7 +3,7 @@ import { profile } from "@/lib/data";
 
 export function Footer({ next }: { next?: { label: string; href: string } }) {
   return (
-    <footer className="border-t border-hairline mt-24">
+    <footer id="footer" data-label="STATION OFFLINE" className="border-t border-hairline mt-24">
       {/* page-to-page transition — "You are one click away" */}
       {next && (
         <Link

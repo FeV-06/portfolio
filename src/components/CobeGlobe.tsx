@@ -742,7 +742,7 @@ export function CobeGlobe({
                         : "bg-black/85 text-foreground/80 border-white/15 group-hover:border-accent/60"
                     }`}
                   >
-                    <span>[ 0{idx + 1} · {wp.id.toUpperCase()} ]</span>
+                    <span>[ {String(idx + 1).padStart(2, "0")} · {wp.id.toUpperCase()} ]</span>
                   </span>
                 </>
               )}

@@ -494,7 +494,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                     <span className="w-1.5 h-1.5 rounded-full bg-accent/90 shrink-0" />
                   )}
                   <span className={isSelected ? "text-accent font-bold" : isTopFive ? "text-accent/80 font-semibold" : "opacity-40"}>
-                    0{idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>
                   <span className="relative z-10 sm:hidden">{wp.name.split(":")[0].split(" ")[0]}</span>

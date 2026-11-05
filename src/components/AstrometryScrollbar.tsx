@@ -94,7 +94,7 @@ export function AstrometryScrollbar() {
     }
   }, []);
 
-  // Update track dimensions, thumb position, and live readout with ZERO React re-renders
+  // Update track dimensions, thumb position, and live readout with ZERO layout thrashing
   const updateScrollPosition = useCallback(() => {
     if (!trackRef.current || !thumbRef.current) return;
 
@@ -113,18 +113,14 @@ export function AstrometryScrollbar() {
       pctRef.current.textContent = `${pct}%`;
     }
 
+    // Determine active waypoint purely from in-memory topPct (zero DOM queries / zero forced reflows)
     const currentWaypoints = waypointsRef.current;
     if (currentWaypoints.length > 0) {
-      const scrollMid = scrollTop + window.innerHeight * 0.35;
       let currentIdx = 0;
-      for (let i = 0; i < currentWaypoints.length; i++) {
-        const wp = currentWaypoints[i];
-        const el = document.getElementById(wp.id);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY;
-          if (top <= scrollMid) {
-            currentIdx = i;
-          }
+      for (let i = currentWaypoints.length - 1; i >= 0; i--) {
+        if (pct >= currentWaypoints[i].topPct - 3) {
+          currentIdx = i;
+          break;
         }
       }
 
@@ -139,12 +135,18 @@ export function AstrometryScrollbar() {
     }
   }, []);
 
-  // Bind scroll listeners & idle detection
+  // Bind scroll listeners & idle detection with RAF coalescing (eliminates scroll stutter)
   useEffect(() => {
     discoverWaypoints();
 
+    let scrollRafId = 0;
     const onScroll = () => {
-      updateScrollPosition();
+      if (!scrollRafId) {
+        scrollRafId = requestAnimationFrame(() => {
+          scrollRafId = 0;
+          updateScrollPosition();
+        });
+      }
       setIsScrolling(true);
 
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -166,6 +168,7 @@ export function AstrometryScrollbar() {
     }, 250);
 
     return () => {
+      if (scrollRafId) cancelAnimationFrame(scrollRafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);

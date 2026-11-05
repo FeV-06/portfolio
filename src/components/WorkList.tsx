@@ -59,7 +59,7 @@ export function WorkList({ items }: { items: Project[] }) {
   return (
     <div
       onMouseMove={(e) => {
-        setHasMoved(true);
+        if (!hasMoved) setHasMoved(true);
         mx.set(e.clientX);
         my.set(e.clientY);
       }}

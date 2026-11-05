@@ -315,86 +315,145 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
 
   if (project.slug === "raintrace") {
     return (
-      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="RainTrace rainfall mesh architecture">
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="RainTrace spatiotemporal flood mesh architecture">
         <defs>
           <marker id="arrow-r" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-r-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {/* Cameras */}
-        {[0, 1, 2].map((i) => (
-          <g key={i}>
-            <rect x={40 + i * 90} y="24" width="70" height="40" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-            <text x={52 + i * 90} y="48" fontSize="8" fill={textBright} fontFamily={mono}>cam {i + 1}</text>
-          </g>
-        ))}
-        <text x="40" y="86" fontSize="9" fill={text} fontFamily={mono}>municipal traffic cameras</text>
+        {/* 1. CCTV Video Ingress */}
+        <rect x="24" y="16" width="160" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">cctv camera feeds</text>
+        <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>25-30 fps · 8-frame sliding window</text>
 
-        {/* Model */}
-        <path d="M300 44 L370 44" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r)" />
-        <rect x="372" y="18" width="230" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="386" y="40" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">mobilenetv2 + gru</text>
-        <text x="386" y="58" fontSize="8" fill={text} fontFamily={mono}>spatiotemporal — video → rain signal</text>
+        <path d="M184 38 L212 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r-bright)" />
 
-        {/* Lattice */}
-        <path d="M487 70 L487 108" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r)" />
-        <rect x="40" y="110" width="560" height="88" rx="12" fill="rgba(255,255,255,0.02)" stroke={lineFaint} />
-        {Array.from({ length: 7 }).map((_, row) =>
-          Array.from({ length: 14 }).map((_, col) => (
-            <rect
-              key={`${row}-${col}`}
-              x={56 + col * 38}
-              y={122 + row * 11}
-              width="30"
-              height="7"
-              rx="1.5"
-              fill={(row + col) % 5 === 0 ? accentFaint : "rgba(255,255,255,0.045)"}
-            />
-          ))
-        )}
-        <text x="56" y="212" fontSize="9" fill={text} fontFamily={mono}>100 m micro-lattice road-weather mesh — street-by-street flood awareness</text>
+        {/* 2. Spatiotemporal Model */}
+        <rect x="214" y="16" width="220" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="226" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">mobilenetv2 + gru model</text>
+        <text x="226" y="50" fontSize="8" fill={accent} fontFamily={mono}>100% accuracy · 0% FAR @ thr=0.02</text>
 
-        {/* Privacy flow */}
-        <rect x="16" y="228" width="608" height="44" rx="12" fill="none" stroke={lineFaint} strokeDasharray="3 6" />
-        <text x="30" y="248" fontSize="9" fill={text} fontFamily={mono}>privacy-first data flow: the server never knows where rain actually is</text>
-        <text x="30" y="264" fontSize="9" fill={accent} fontFamily={mono}>renders streets purely from sparse tower reports — never ground truth</text>
+        <path d="M434 38 L462 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r-bright)" />
+
+        {/* 3. Disdrometer Benchmark */}
+        <rect x="464" y="16" width="152" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="476" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">ground truth scoring</text>
+        <text x="476" y="50" fontSize="8" fill={text} fontFamily={mono}>laser disdrometer verified</text>
+
+        {/* Downward link to 100m Lattice */}
+        <path d="M324 60 L324 84" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r-bright)" />
+
+        {/* 4. 100m Micro-Lattice Mesh & Delta WebSockets */}
+        <rect x="24" y="86" width="592" height="74" rx="10" fill="rgba(255,255,255,0.02)" stroke={line} />
+        <g transform="translate(36, 104)">
+          <text x="0" y="0" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">100m micro-lattice road-weather mesh (amritsar 5km radius)</text>
+          <text x="0" y="16" fontSize="8.5" fill={text} fontFamily={mono}>9,119 virtual surveillance towers · 2 cameras per tower @ 180° diagonal tiling</text>
+          <text x="0" y="32" fontSize="8.5" fill={accent} fontFamily={mono}>pure delta-encoded websocket broadcasts (1 hz tick) → 99.7% bandwidth reduction</text>
+        </g>
+        {/* Micro-lattice dot grid */}
+        <g transform="translate(485, 96)">
+          {Array.from({ length: 4 }).map((_, r) =>
+            Array.from({ length: 7 }).map((_, c) => (
+              <circle
+                key={`${r}-${c}`}
+                cx={c * 16}
+                cy={r * 12}
+                r={1.8}
+                fill={(r + c) % 3 === 0 ? accent : "rgba(255,255,255,0.15)"}
+              />
+            ))
+          )}
+        </g>
+
+        {/* Downward link to GIS Presentation & Privacy Layer */}
+        <path d="M324 160 L324 184" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-r-bright)" />
+
+        {/* 5. GIS Map Presentation (Bottom Left) */}
+        <rect x="24" y="186" width="280" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="206" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">osm dynamic road shader</text>
+        <text x="36" y="220" fontSize="8" fill={text} fontFamily={mono}>81,557 openstreetmap road segments</text>
+        <text x="36" y="232" fontSize="8" fill={accent} fontFamily={mono}>multi-class level-of-detail flood shading</text>
+
+        {/* 6. Privacy by Construction (Bottom Right) */}
+        <rect x="320" y="186" width="296" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="206" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">privacy-by-construction flow</text>
+        <text x="332" y="220" fontSize="8" fill={text} fontFamily={mono}>video processed at edge &amp; discarded instantly</text>
+        <text x="332" y="232" fontSize="8" fill={accent} fontFamily={mono}>server receives only sparse float precipitation reports</text>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>optical rainfall telemetry · 9,119 towers · 99.7% bandwidth savings · zero surveillance video centralized</text>
       </svg>
     );
   }
 
   if (project.slug === "blechat") {
     return (
-      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="BLEchat mesh relay architecture">
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="BLEchat constraint-driven peer-to-peer protocol architecture">
         <defs>
           <marker id="arrow-b" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
           </marker>
+          <marker id="arrow-b-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
         </defs>
 
-        {[
-          { x: 40, id: "A" },
-          { x: 260, id: "B" },
-          { x: 480, id: "C" },
-        ].map((n) => (
-          <g key={n.id}>
-            <rect x={n.x} y="60" width="120" height="64" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-            <text x={n.x + 14} y={86} fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">{n.id}</text>
-            <text x={n.x + 14} y={104} fontSize="9" fill={text} fontFamily={mono}>device</text>
-          </g>
-        ))}
+        {/* 1. 4-Step Mutual Handshake FSM (Top Row) */}
+        <rect x="24" y="16" width="592" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="34" fontSize="9.5" fill={textBright} fontFamily={mono} fontWeight="600">mutual 4-step handshake protocol (state machine)</text>
+        <text x="36" y="48" fontSize="8" fill={accent} fontFamily={mono}>client → init · server → ack · client → confirm · server → confirm_ack (mutual success lock)</text>
 
-        <path d="M160 92 C 210 130, 230 130, 268 104" fill="none" stroke={accentFaint} strokeWidth="1.5" strokeDasharray="5 5" markerEnd="url(#arrow-b)" />
-        <path d="M382 102 C 430 130, 450 130, 490 92" fill="none" stroke={accentFaint} strokeWidth="1.5" strokeDasharray="5 5" markerEnd="url(#arrow-b)" />
+        <path d="M320 60 L320 82" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-b-bright)" />
 
-        <text x="196" y="150" fontSize="9" fill={text} fontFamily={mono}>AES-256 link</text>
-        <text x="424" y="150" fontSize="9" fill={text} fontFamily={mono}>relay hop</text>
+        {/* 2. Frozen Wire-Frame Specification (Middle Top) */}
+        <rect x="24" y="84" width="592" height="46" rx="8" fill="rgba(255,255,255,0.02)" stroke={line} />
+        <text x="36" y="100" fontSize="9" fill={textBright} fontFamily={mono} fontWeight="600">frozen wire-frame protocol</text>
+        <g transform="translate(36, 108)">
+          {[
+            { label: "TYPE", w: 55 },
+            { label: "FLAGS", w: 60 },
+            { label: "MSG_ID", w: 75 },
+            { label: "CHUNK_IDX", w: 90 },
+            { label: "TOTAL", w: 65 },
+            { label: "TTL", w: 50 },
+            { label: "PAYLOAD (MTU-ADAPTIVE)", w: 175 },
+          ].reduce((acc, f, i) => {
+            const x = acc.offset;
+            acc.nodes.push(
+              <g key={f.label}>
+                <rect x={x} y="0" width={f.w} height="16" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" />
+                <text x={x + f.w / 2} y="11" textAnchor="middle" fontSize="7.5" fill={i === 6 ? accent : textBright} fontFamily={mono}>{f.label}</text>
+              </g>
+            );
+            acc.offset += f.w + 4;
+            return acc;
+          }, { offset: 0, nodes: [] as React.ReactNode[] }).nodes}
+        </g>
 
-        <rect x="16" y="10" width="608" height="180" rx="12" fill="none" stroke={lineFaint} strokeDasharray="3 6" />
-        <text x="30" y="200" fontSize="9" fill={text} fontFamily={mono}>no servers · no wi-fi · no cell — radio links only</text>
+        {/* Downward links to transport & reliability layer */}
+        <path d="M162 130 L162 152" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-b-bright)" />
+        <path d="M470 130 L470 152" stroke={lineFaint} strokeWidth="1.2" />
 
-        <path d="M100 220 C 200 262, 440 262, 540 220" fill="none" stroke={accentFaint} strokeWidth="1" strokeDasharray="2 4" />
-        <text x="215" y="268" fontSize="9" fill={text} fontFamily={mono}>multi-hop relay extends range beyond one radio link</text>
+        {/* 3. Reliable Chunking & GATT Transfer (Bottom Left) */}
+        <rect x="24" y="154" width="280" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="174" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">reliable gatt chunking engine</text>
+        <text x="36" y="190" fontSize="8" fill={text} fontFamily={mono}>dynamic mtu negotiation · 1 chunk per write callback</text>
+        <text x="36" y="202" fontSize="8" fill={accent} fontFamily={mono}>atomic reassembly · ack emitted only on full verify</text>
+        <text x="36" y="214" fontSize="7.5" fill={text} fontFamily={mono}>zero packet drops across android 13–16</text>
+
+        {/* 4. Session Layer Hardening (Bottom Right) */}
+        <rect x="320" y="154" width="296" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="332" y="174" fontSize="10.5" fill={textBright} fontFamily={mono} fontWeight="600">session hardening &amp; audit logging</text>
+        <text x="332" y="190" fontSize="8" fill={text} fontFamily={mono}>rolling msg_id replay defense · ttl packet expiration</text>
+        <text x="332" y="202" fontSize="8" fill={accent} fontFamily={mono}>link-drop recovery · deterministic peer selection</text>
+        <text x="332" y="214" fontSize="7.5" fill={text} fontFamily={mono}>strict state transition logs as protocol contracts</text>
+
+        {/* Footer info line */}
+        <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>blechat protocol v1.0 · zero cloud/wifi/cellular · 4-step mutual handshake · frozen wire format</text>
       </svg>
     );
   }
@@ -477,39 +536,70 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
   }
 
   return (
-    <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Smart Attendance layered verification architecture">
+    <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Smart Attendance 4-layer anti-proxy physical presence verification architecture">
       <defs>
         <marker id="arrow-s" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
         </marker>
+        <marker id="arrow-s-bright" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+        </marker>
       </defs>
 
-      <rect x="48" y="30" width="120" height="64" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-      <text x="62" y="56" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">student</text>
-      <text x="62" y="74" fontSize="9" fill={text} fontFamily={mono}>claims presence</text>
+      {/* 1. Student Intent & Role Ingress */}
+      <rect x="24" y="16" width="168" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <text x="36" y="36" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">student presence claim</text>
+      <text x="36" y="50" fontSize="8" fill={text} fontFamily={mono}>session initiation / scan</text>
 
-      <path d="M110 170 C 60 220, 60 250, 110 258 C 160 250, 160 220, 110 170 z" fill="none" stroke={accentFaint} strokeWidth="1.2" strokeDasharray="4 4" />
-      <circle cx="110" cy="214" r="4" fill={accent} />
-      <text x="140" y="218" fontSize="9" fill={text} fontFamily={mono}>geo-fence — must be inside</text>
+      <path d="M192 38 L220 38" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-s-bright)" />
 
-      <rect x="260" y="150" width="70" height="70" rx="6" fill="none" stroke={line} />
-      {[0, 1, 2].map((i) => (
-        <rect key={i} x={270 + i * 17} y={160 + (i % 2) * 17} width="12" height="12" fill={accentFaint} rx="1" />
-      ))}
-      <text x="248" y="242" fontSize="9" fill={text} fontFamily={mono}>rotates / 10s</text>
+      {/* 2. Institutional Role Gates */}
+      <rect x="222" y="16" width="394" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <text x="234" y="34" fontSize="9.5" fill={textBright} fontFamily={mono} fontWeight="600">role-based institutional governance</text>
+      <text x="234" y="48" fontSize="8" fill={accent} fontFamily={mono}>student (scan) · professor (session qrSecret generator) · admin (audit overrides)</text>
 
-      <rect x="380" y="150" width="120" height="70" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-      <text x="394" y="176" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">OTP</text>
-      <text x="394" y="194" fontSize="9" fill={text} fontFamily={mono}>time-limited,</text>
-      <text x="394" y="208" fontSize="9" fill={text} fontFamily={mono}>email-verified</text>
+      {/* Downward links to 3 verification pillars */}
+      <path d="M120 60 L120 84" stroke={lineFaint} strokeWidth="1.2" />
+      <path d="M320 60 L320 84" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-s-bright)" />
+      <path d="M520 60 L520 84" stroke={lineFaint} strokeWidth="1.2" />
 
-      <path d="M168 62 C 300 62, 320 100, 480 132" fill="none" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-s)" />
-      <path d="M295 124 C 380 124, 420 132, 480 142" fill="none" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-s)" />
-      <path d="M440 120 C 460 128, 470 134, 480 140" fill="none" stroke={accentFaint} strokeWidth="1.2" markerEnd="url(#arrow-s)" />
+      {/* 3. Three Independent Verification Pillars */}
+      {/* Pillar 1: Haversine GPS Geofence */}
+      <rect x="24" y="86" width="186" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <text x="36" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">layer 1: gps geofence</text>
+      <text x="36" y="120" fontSize="8" fill={text} fontFamily={mono}>haversine distance formula</text>
+      <text x="36" y="132" fontSize="8" fill={accent} fontFamily={mono}>meter-level boundary check</text>
+      <text x="36" y="144" fontSize="7.5" fill={text} fontFamily={mono}>must be inside classroom</text>
 
-      <rect x="480" y="130" width="130" height="60" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-      <text x="494" y="154" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">verdict</text>
-      <text x="494" y="172" fontSize="9" fill={text} fontFamily={mono}>all layers independent</text>
+      {/* Pillar 2: 10s Dynamic QR Code */}
+      <rect x="224" y="86" width="192" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <text x="236" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">layer 2: rotating qr (10s)</text>
+      <text x="236" y="120" fontSize="8" fill={text} fontFamily={mono}>totp HMAC-derived token</text>
+      <text x="236" y="132" fontSize="8" fill={accent} fontFamily={mono}>screenshots expire in 10s</text>
+      <text x="236" y="144" fontSize="7.5" fill={text} fontFamily={mono}>defeats forwarded code fraud</text>
+
+      {/* Pillar 3: Two-Factor Email OTP */}
+      <rect x="430" y="86" width="186" height="66" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <text x="442" y="106" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">layer 3: email otp (2fa)</text>
+      <text x="442" y="120" fontSize="8" fill={text} fontFamily={mono}>time-limited smtp verification</text>
+      <text x="442" y="132" fontSize="8" fill={accent} fontFamily={mono}>institutional inbox binding</text>
+      <text x="442" y="144" fontSize="7.5" fill={text} fontFamily={mono}>prevents shared credentials</text>
+
+      {/* Convergence to Immutable Prisma Truth */}
+      <path d="M117 152 L117 174 L320 174" stroke={lineFaint} strokeWidth="1.2" />
+      <path d="M320 152 L320 186" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#arrow-s-bright)" />
+      <path d="M523 152 L523 174 L320 174" stroke={lineFaint} strokeWidth="1.2" />
+
+      {/* 4. Layer 4: Immutable Prisma Audit Trail (Bottom) */}
+      <rect x="24" y="188" width="592" height="52" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+      <g transform="translate(36, 206)">
+        <text x="0" y="0" fontSize="10" fill={textBright} fontFamily={mono} fontWeight="600">layer 4: immutable prisma relational persistence</text>
+        <text x="0" y="14" fontSize="8" fill={text} fontFamily={mono}>AttendanceRecord [unique: sessionId_studentId] · AttendanceAttempt failure logs</text>
+        <text x="0" y="26" fontSize="8" fill={accent} fontFamily={mono}>AttendanceOverride audit logging · zero simultaneous claims permitted</text>
+      </g>
+
+      {/* Footer info line */}
+      <text x="24" y="268" fontSize="8.5" fill={text} fontFamily={mono}>4-factor anti-proxy physical defense · geofencing + rotating qr + email otp + immutable prisma audit</text>
     </svg>
   );
 });

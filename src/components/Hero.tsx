@@ -83,7 +83,7 @@ export function Hero({ bio, left, right }: HeroProps) {
 
       {/* Top Editorial Subhead / Bio */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl px-6 pt-2 pointer-events-none select-none">
-        <p className="text-muted text-[0.82rem] sm:text-[0.88rem] leading-relaxed font-normal">
+        <p className="text-foreground/75 text-[0.82rem] sm:text-[0.88rem] leading-relaxed font-normal">
           {bio}
         </p>
       </div>

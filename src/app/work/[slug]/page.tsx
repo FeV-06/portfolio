@@ -9,6 +9,20 @@ export function generateStaticParams() {
   return allProjects.map((p) => ({ slug: p.slug }));
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const project = allProjects.find((p) => p.slug === slug);
+  if (!project) return { title: "Project — Gourish Julka" };
+  return {
+    title: `${project.name} — Gourish Julka`,
+    description: project.short,
+  };
+}
+
 async function ProjectContent({
   params,
 }: {

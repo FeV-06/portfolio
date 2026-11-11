@@ -1,138 +1,47 @@
-import { profile, education, skills, achievements, activity } from "@/lib/data";
+import Link from "next/link";
+import Image from "next/image";
+import { profile, education, skills, achievements, activity, allProjects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
+import "./reel.module.css";
 
-export const metadata = {
-  title: "About — Gourish Julka",
-};
+export const metadata = { title: "About — Gourish Julka" };
 
-const skillContext: Record<string, string> = {
-  Languages: "the ones i ship in",
-  Backend: "where the state lives",
-  "AI / LLM": "agent loops & local inference",
-  "Systems & DevOps": "the layer underneath",
-  Frontend: "interfaces that stay quiet",
-  "Core areas": "architecture & protocols",
-};
+const decisions = [
+  { slug: "voicenotes", idea: "Keep the intelligence close.", thought: "Your notes should stay yours: local inference and offline sync, without a cloud dependency." },
+  { slug: "blinky", idea: "Give agents boundaries.", thought: "An agent that can touch your desktop needs guardrails, not just a good prompt." },
+  { slug: "fermas-vscode", idea: "Make execution visible.", thought: "See scopes, pointers, and recursion as they change, right beside the code." },
+];
+const label = "font-mono text-[0.68rem] uppercase tracking-[0.12em] text-white/55";
 
 export default function AboutPage() {
-  return (
-    <>
-      {/* HERO — centered two-line headline (Mirage about pattern) */}
-      <section className="px-6 md:px-10 pt-32 md:pt-44 pb-16 flex flex-col items-center text-center">
-        <h1 className="text-[2rem] md:text-[3.2rem] font-bold leading-[1.12] max-w-2xl">
-          Backend &amp; systems developer,
-          <br />
-          <span className="text-muted">distributed &amp; local-first.</span>
-        </h1>
-        <p className="text-muted text-[0.95rem] md:text-base max-w-xl mt-7 leading-relaxed">
-          {profile.bio}
-        </p>
-
-        {/* Contact links */}
-        <div className="flex flex-wrap justify-center gap-4 mt-8">
-          <a
-            href={`mailto:${profile.email}`}
-            className="pill !py-1.5 !px-4 !text-[0.8rem]"
-          >
-            {profile.email} ↗
-          </a>
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pill-ghost !py-1.5 !px-4 !text-[0.8rem] hover:border-white/30 transition-colors"
-          >
-            GitHub ↗
-          </a>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pill-ghost !py-1.5 !px-4 !text-[0.8rem] hover:border-white/30 transition-colors"
-          >
-            LinkedIn ↗
-          </a>
-        </div>
-      </section>
-
-      {/* EXPERTISE — narrative-led directory, not a CV dump */}
-      <section className="px-6 md:px-10 mt-12 max-w-3xl mx-auto">
-        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold mb-14">
-          Field of expertise
-        </h2>
-        <div className="divide-y divide-hairline border-t border-hairline">
-          {skills.map((group) => (
-            <div key={group.group} className="py-8 grid grid-cols-1 md:grid-cols-[180px_1fr] gap-4 md:gap-8">
-              <div>
-                <h3 className="text-[0.95rem] font-bold">{group.group}</h3>
-                <p className="label text-[0.78rem] mt-1">{skillContext[group.group] ?? ""}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className="text-[0.8rem] font-medium text-muted px-3 py-1 rounded-full border border-hairline hover:text-foreground hover:border-foreground/30 transition-colors"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* EDUCATION + CURRENTLY — two-column */}
-      <section className="px-6 md:px-10 mt-24 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
-        <div>
-          <h3 className="text-[0.95rem] font-bold uppercase mb-5">Education</h3>
-          <p className="font-semibold">{education.school}</p>
-          <p className="text-muted text-sm mt-1">{education.degree}</p>
-          <div className="flex gap-8 mt-5">
-            <div>
-              <p className="label mb-1">Class of</p>
-              <p className="text-sm">{education.graduation}</p>
-            </div>
-            <div>
-              <p className="label mb-1">CGPA</p>
-              <p className="text-sm">{education.cgpa}</p>
-            </div>
+  return <>
+    <section id="about" data-label="ABOUT" className={`band mx-auto max-w-[1720px] px-6 pt-28 pb-20 md:px-10 md:pt-36 lg:pb-32`}>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] lg:items-end lg:gap-20">
+        <div><p className="mb-7 text-sm text-white/60">{profile.name} <span className="mx-2 text-accent">/</span> {profile.role}</p><h1 className="max-w-4xl text-balance text-[clamp(2.8rem,6.7vw,6rem)] font-semibold leading-[0.98] tracking-[-0.04em]">Build the system.<br /><span className="text-white/45">Understand the why.</span></h1></div>
+        <div className="max-w-lg border-t border-white/20 pt-6 lg:mb-1"><p className="text-base leading-relaxed text-white/70 md:text-lg">{profile.bio}</p><div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm"><a href={`mailto:${profile.email}`} className="text-foreground underline decoration-accent underline-offset-8 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Get in touch ↗</a><a href={profile.github} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">GitHub ↗</a><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">LinkedIn ↗</a></div></div>
+      </div>
+      <div className="mt-20 flex flex-wrap justify-between gap-3 border-t border-hairline pt-5 md:mt-28"><span className={label}>Based in {profile.location}</span><a href="#decisions" className={`${label} hover:text-accent`}>Explore the decisions ↓</a></div>
+    </section>
+    <section id="decisions" data-label="DECISION TRAIL" className="mx-auto max-w-[1720px] px-6 md:px-10">
+      <div className={`band pb-12`}><h2 className="text-balance text-3xl font-semibold tracking-tight md:text-5xl">The thinking<br /><span className="text-white/60">behind the work.</span></h2></div>
+      <div className="border-t border-white/20">{decisions.map((decision, i) => {
+        const project = allProjects.find((item) => item.slug === decision.slug);
+        if (!project) return null;
+        return <article key={project.slug} className={`band grid items-center gap-7 border-b border-hairline py-10 md:grid-cols-2 md:gap-12 md:py-14 lg:gap-20`}>
+          <div className={i % 2 ? "md:order-2" : ""}>
+            <p className={`${label} text-accent`}>{project.name}</p>
+            <h3 className="mt-4 max-w-lg text-balance text-3xl font-medium tracking-tight md:text-4xl xl:text-5xl">{decision.idea}</h3>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-white/70">{decision.thought}</p>
+            <Link href={`/work/${project.slug}`} className="mt-7 inline-block text-sm text-white underline decoration-white/30 underline-offset-8 transition-colors hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Explore {project.name} ↗</Link>
           </div>
-        </div>
-
-        <div>
-          <h3 className="text-[0.95rem] font-bold uppercase mb-5">Currently</h3>
-          <ul className="space-y-3">
-            {activity.map((a, i) => (
-              <li key={i} className="flex gap-3 text-sm text-muted leading-relaxed">
-                <span className="text-faint">—</span>
-                {a}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ACHIEVEMENTS — numbered rows */}
-      <section className="px-6 md:px-10 mt-24 max-w-4xl mx-auto">
-        <h2 className="text-[1.4rem] md:text-[1.75rem] font-bold mb-10 text-center">
-          Achievements
-        </h2>
-        <ul className="divide-y divide-hairline border-t border-hairline">
-          {achievements.map((a, i) => (
-            <li key={i} className="py-6 flex items-start gap-6">
-              <span className="label-caps pt-0.5 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-              <div className="flex-1">
-                <p className="font-semibold text-[0.95rem]">{a.title}</p>
-                <p className="text-faint text-sm mt-1">{a.desc}</p>
-              </div>
-              <span className="label shrink-0">{a.year}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Footer next={{ label: "Selected work", href: "/work" }} />
-    </>
-  );
+          <Link href={`/work/${project.slug}`} aria-label={`Explore ${project.name}`} className="group block overflow-hidden border border-white/10 bg-white/[0.02] transition-colors hover:border-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <Image src={project.image} alt="" width={1200} height={750} className="h-auto w-full transition-transform duration-500 motion-safe:group-hover:scale-[1.02]" />
+          </Link>
+        </article>;
+      })}</div>
+    </section>
+    <section id="expertise" data-label="EXPERTISE" className={`band mx-auto mt-28 grid max-w-[1720px] gap-10 px-6 md:px-10 lg:mt-40 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}><div><h2 className="text-3xl font-semibold tracking-tight md:text-5xl">What I work with.</h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">From the interface down to the systems underneath it.</p></div><div className="border-t border-white/20">{skills.map(group => <details key={group.group} className="group border-b border-hairline"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">{group.group}<span aria-hidden="true" className="text-xl font-normal text-white/60 group-open:rotate-45">+</span></summary><p className="pb-5 text-sm leading-7 text-white/70">{group.items.join(" · ")}</p></details>)}</div></section>
+    <section id="background" data-label="BACKGROUND" className={`band mx-auto mt-28 max-w-[1720px] px-6 md:px-10 lg:mt-40`}><div className="grid gap-12 border-t border-white/20 pt-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16"><div><h2 className="text-3xl font-semibold tracking-tight md:text-5xl">Beyond the code.</h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">The places, practice, and people behind the work.</p></div><div className="grid gap-12 md:grid-cols-2"><div><h3 className={label}>Education</h3><p className="mt-4 font-medium">{education.school}</p><p className="mt-2 text-sm leading-relaxed text-white/65">{education.degree}</p><p className="mt-4 text-sm text-white/65">{education.graduation} · CGPA {education.cgpa}</p></div><div><h3 className={label}>Currently</h3><ul className="mt-4 space-y-4">{activity.map(item => <li key={item} className="text-sm leading-relaxed text-white/65">{item}</li>)}</ul></div></div></div><div className="mt-20 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16"><h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Selected achievements.</h2><ul className="border-t border-white/20">{achievements.map(achievement => <li key={achievement.title} className="flex justify-between gap-4 border-b border-hairline py-6"><div><h3 className="text-sm font-semibold md:text-base">{achievement.title}</h3><p className="mt-2 max-w-xl text-sm leading-relaxed text-white/65">{achievement.desc}</p></div><span className={`${label} shrink-0`}>{achievement.year}</span></li>)}</ul></div></section>
+    <Footer next={{ label: "Selected work", href: "/work" }} />
+  </>;
 }

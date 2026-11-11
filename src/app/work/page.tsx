@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { projects, archive, sideProjects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { WorkList } from "@/components/WorkList";
+import { WorksWheel } from "@/components/ui/works-wheel";
 
 export const metadata = {
   title: "Work — Gourish Julka",
@@ -10,27 +10,18 @@ export const metadata = {
 export default function WorkPage() {
   return (
     <>
-      <section className="px-6 md:px-10 pt-24 md:pt-28">
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-[1.4rem] md:text-[1.75rem] font-bold">Selected projects</h1>
-          <span className="pill-ghost !py-1.5 !px-3.5">2024 — 2026</span>
-        </div>
-        <p className="text-muted text-[0.9rem] mt-4 max-w-xl leading-relaxed">
-          Systems I&apos;ve architected and shipped — agentic tool loops, local-first platforms,
-          AST interpreters, and computer-vision environmental telemetry.
-        </p>
-      </section>
-
-      {/* Featured Systems */}
-      <section className="px-6 md:px-10 mt-12">
-        <div className="pb-4">
-          <span className="label-caps font-mono">FEATURED WORK</span>
-        </div>
-        <WorkList items={projects} />
+      <section id="featured-work" data-label="FEATURED WORK">
+        <h1 className="sr-only">Selected projects</h1>
+        <WorksWheel
+          items={projects.map((project) => ({ title: project.name, image: project.image, href: `/work/${project.slug}` }))}
+          label="Selected work"
+          action="View project"
+        />
+        <p className="px-6 pb-4 text-center text-xs text-white/60 md:px-10">Scroll over the wheel to explore · Use the index to select a project</p>
       </section>
 
       {/* Earlier Systems Archive */}
-      <section className="px-6 md:px-10 mt-20">
+      <section id="archive" data-label="ARCHIVE" className="px-6 md:px-10 mt-20">
         <div className="pb-4">
           <span className="label-caps font-mono">EARLIER SYSTEMS ARCHIVE</span>
         </div>
@@ -38,7 +29,7 @@ export default function WorkPage() {
       </section>
 
       {/* Side Projects & Utilities */}
-      <section className="px-6 md:px-10 mt-20 max-w-4xl">
+      <section id="experiments" data-label="EXPERIMENTS" className="px-6 md:px-10 mt-20 max-w-4xl">
         <div className="pb-4 border-b border-hairline flex items-baseline justify-between">
           <span className="label-caps font-mono">OTHER BUILDS &amp; EXPERIMENTS</span>
           <span className="text-faint text-xs font-mono">{sideProjects.length} REPOSITORIES</span>

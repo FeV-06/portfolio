@@ -117,7 +117,7 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
 
         {/* TAB 2: SYSTEM SCHEMATIC BLUEPRINT */}
         {activeTab === "blueprint" && (
-          <div className="w-full h-full flex items-center justify-center p-6 sm:p-10 bg-radial from-[#0e101a] to-[#040407] overflow-y-auto">
+          <div className="w-full h-full flex items-center justify-center p-6 sm:p-10 bg-radial from-[#0e101a] to-[#040407] overflow-y-auto [contain:paint] transform-gpu">
             <div className="w-full max-w-4xl">
               <ProjectDiagram project={project} />
             </div>

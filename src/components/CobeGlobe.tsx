@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import createGlobe, { type Globe } from "cobe";
 import { allProjects } from "@/lib/data";
 
@@ -288,6 +288,8 @@ export function CobeGlobe({
   const thetaRef = useRef<number>(0.3);
   const targetPhiRef = useRef<number | null>(null);
   const targetThetaRef = useRef<number | null>(null);
+  const lastRenderedPhiRef = useRef<number>(-999);
+  const lastRenderedThetaRef = useRef<number>(-999);
 
   // Inertial Throw Physics
   const velPhiRef = useRef<number>(0);
@@ -300,6 +302,56 @@ export function CobeGlobe({
   // Direct DOM pin references to avoid re-rendering entire React component tree at 30fps
   const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const isVisibleRef = useRef<boolean>(true);
+  const activeWaypointIdRef = useRef<string | null>(activeWaypointId);
+
+  // Keep activeWaypointIdRef in sync
+  useEffect(() => {
+    activeWaypointIdRef.current = activeWaypointId;
+  }, [activeWaypointId]);
+
+  // Dynamically update arcs & markers in existing WebGL globe without destroying/recreating context
+  useEffect(() => {
+    if (!globeRef.current) return;
+
+    const arcs = WAYPOINTS.filter((w) => w.id !== "amritsar").map((w) => ({
+      from: [31.634, 74.8723] as [number, number],
+      to: [w.lat, w.lng] as [number, number],
+      color: (w.id === activeWaypointId
+        ? [0.85, 0.58, 0.05]
+        : [0.38, 0.38, 0.42]) as [number, number, number],
+    }));
+
+    const markers =
+      markerBallStyle === "none"
+        ? []
+        : WAYPOINTS.map((wp) => {
+            const isFocused = wp.id === activeWaypointId;
+            const isBase = wp.id === "amritsar";
+
+            let size = 0.015;
+            let color: [number, number, number] = [0.88, 0.88, 0.92];
+
+            if (markerBallStyle === "needle") {
+              size = isFocused ? 0.024 : isBase ? 0.018 : 0.014;
+              color = isFocused || isBase ? [1.0, 0.78, 0.1] : [1.0, 1.0, 1.0];
+            } else if (markerBallStyle === "pad") {
+              size = isFocused ? 0.075 : isBase ? 0.065 : 0.05;
+              color = isFocused || isBase ? [0.28, 0.18, 0.03] : [0.08, 0.08, 0.1];
+            } else if (markerBallStyle === "original") {
+              size = isFocused ? 0.09 : isBase ? 0.075 : 0.055;
+              color = isFocused || isBase ? [0.85, 0.58, 0.05] : [0.88, 0.88, 0.92];
+            }
+
+            return {
+              id: wp.id,
+              location: [wp.lat, wp.lng] as [number, number],
+              size,
+              color,
+            };
+          });
+
+    globeRef.current.update({ arcs, markers });
+  }, [activeWaypointId, markerBallStyle]);
 
   // Target angles when activeWaypointId changes
   useEffect(() => {
@@ -410,23 +462,21 @@ export function CobeGlobe({
 
     let animId = 0;
     let lastTime = performance.now();
-    let tickCount = 0;
 
     const renderLoop = (now: number) => {
       animId = requestAnimationFrame(renderLoop);
       const delta = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
-      tickCount++;
 
       // Handle Smooth Rotation Tweening to Waypoint
       if (targetPhiRef.current !== null && targetThetaRef.current !== null) {
-        const speed = 4.2 * delta;
+        const speed = 7.2 * delta;
         phiRef.current += (targetPhiRef.current - phiRef.current) * speed;
         thetaRef.current += (targetThetaRef.current - thetaRef.current) * speed;
 
         if (
-          Math.abs(targetPhiRef.current - phiRef.current) < 0.002 &&
-          Math.abs(targetThetaRef.current - thetaRef.current) < 0.002
+          Math.abs(targetPhiRef.current - phiRef.current) < 0.003 &&
+          Math.abs(targetThetaRef.current - thetaRef.current) < 0.003
         ) {
           phiRef.current = targetPhiRef.current;
           thetaRef.current = targetThetaRef.current;
@@ -434,46 +484,72 @@ export function CobeGlobe({
           targetThetaRef.current = null;
         }
       } else if (!pointerDownRef.current) {
-        // Inertial Throw Decay + Slow Ambient Drift
-        phiRef.current += velPhiRef.current + 0.035 * delta;
-        thetaRef.current = Math.max(
-          -Math.PI * 0.38,
-          Math.min(Math.PI * 0.38, thetaRef.current + velThetaRef.current)
-        );
+        // Only do slow ambient drift if NO waypoint is actively selected
+        if (!activeWaypointIdRef.current) {
+          phiRef.current += velPhiRef.current + 0.035 * delta;
+          thetaRef.current = Math.max(
+            -Math.PI * 0.38,
+            Math.min(Math.PI * 0.38, thetaRef.current + velThetaRef.current)
+          );
 
-        velPhiRef.current *= 0.94;
-        velThetaRef.current *= 0.94;
+          velPhiRef.current *= 0.94;
+          velThetaRef.current *= 0.94;
+        } else if (
+          Math.abs(velPhiRef.current) > 0.0001 ||
+          Math.abs(velThetaRef.current) > 0.0001
+        ) {
+          // If a waypoint is selected and user drags, allow inertia to decay smoothly
+          phiRef.current += velPhiRef.current;
+          thetaRef.current = Math.max(
+            -Math.PI * 0.38,
+            Math.min(Math.PI * 0.38, thetaRef.current + velThetaRef.current)
+          );
+          velPhiRef.current *= 0.94;
+          velThetaRef.current *= 0.94;
+        }
       }
 
-      globe.update({
-        phi: phiRef.current,
-        theta: thetaRef.current,
-      });
-
-      // Update Waypoint Screen Projections via direct DOM style updates on every frame (zero React re-renders)
       const curPhi = phiRef.current;
       const curTheta = thetaRef.current;
-      const cosTheta = Math.cos(curTheta);
-      const sinTheta = Math.sin(curTheta);
-      const cosPhi = Math.cos(curPhi);
-      const sinPhi = Math.sin(curPhi);
 
-      for (let i = 0; i < WAYPOINTS.length; i++) {
-        const wp = WAYPOINTS[i];
-        const btn = pinRefs.current[wp.id];
-        if (!btn) continue;
+      const phiDelta = Math.abs(curPhi - lastRenderedPhiRef.current);
+      const thetaDelta = Math.abs(curTheta - lastRenderedThetaRef.current);
+      const isDragging = pointerDownRef.current;
+      const isTweening = targetPhiRef.current !== null;
 
-        const t = wp.unitVec || [-1, 0, 0];
-        const c = cosPhi * t[0] + sinPhi * t[2];
-        const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
-        const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
+      // Only update WebGL and pin DOM projections when the globe has actually moved
+      if (phiDelta > 0.0001 || thetaDelta > 0.0001 || isDragging || isTweening) {
+        lastRenderedPhiRef.current = curPhi;
+        lastRenderedThetaRef.current = curTheta;
 
-        if (vis > 0.15) {
-          btn.style.display = "flex";
-          btn.style.left = `${((c + 1) / 2) * 100}%`;
-          btn.style.top = `${((-s + 1) / 2) * 100}%`;
-        } else {
-          btn.style.display = "none";
+        globe.update({
+          phi: curPhi,
+          theta: curTheta,
+        });
+
+        // Update Waypoint Screen Projections via direct DOM style updates on every frame (zero React re-renders)
+        const cosTheta = Math.cos(curTheta);
+        const sinTheta = Math.sin(curTheta);
+        const cosPhi = Math.cos(curPhi);
+        const sinPhi = Math.sin(curPhi);
+
+        for (let i = 0; i < WAYPOINTS.length; i++) {
+          const wp = WAYPOINTS[i];
+          const btn = pinRefs.current[wp.id];
+          if (!btn) continue;
+
+          const t = wp.unitVec || [-1, 0, 0];
+          const c = cosPhi * t[0] + sinPhi * t[2];
+          const s = sinPhi * sinTheta * t[0] + cosTheta * t[1] - cosPhi * sinTheta * t[2];
+          const vis = -sinPhi * cosTheta * t[0] + sinTheta * t[1] + cosPhi * cosTheta * t[2];
+
+          if (vis > 0.15) {
+            btn.style.display = "flex";
+            btn.style.left = `${((c + 1) / 2) * 100}%`;
+            btn.style.top = `${((-s + 1) / 2) * 100}%`;
+          } else {
+            btn.style.display = "none";
+          }
         }
       }
     };
@@ -521,7 +597,8 @@ export function CobeGlobe({
       window.removeEventListener("resize", onResize);
       globe.destroy();
     };
-  }, [activeWaypointId, markerBallStyle]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Pointer Drag & Inertia Interaction
   const handlePointerDown = (e: React.PointerEvent) => {

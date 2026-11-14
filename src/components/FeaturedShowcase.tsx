@@ -574,7 +574,7 @@ export function FeaturedShowcase({ projects }: { projects: Project[] }) {
                         )}
 
                         {activeMediaTab === "blueprint" && (
-                          <div className="w-full h-full flex items-center justify-center p-4 sm:p-8 bg-black/50 rounded-xl overflow-hidden border border-white/5">
+                          <div className="w-full h-full flex items-center justify-center p-4 sm:p-8 bg-black/50 rounded-xl overflow-hidden border border-white/5 [contain:paint] transform-gpu">
                             <div className="w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl">
                               <ProjectDiagram project={project} />
                             </div>

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { CobeGlobe, WAYPOINTS, TOP_FOUR_PROJECT_IDS, type Waypoint } from "@/components/CobeGlobe";
+import { CobeGlobe, WAYPOINTS, TOP_FOUR_PROJECT_IDS } from "@/components/CobeGlobe";
 import { allProjects } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { usePortfolioStore } from "@/lib/store";
@@ -89,7 +89,7 @@ export function Hero({ bio, left, right }: HeroProps) {
       </div>
 
       {/* ── BILATERAL DESKTOP WORKSPACE (≥ 1280px) ── */}
-      <div className="hidden xl:flex absolute inset-0 z-20 items-center justify-between px-6 xl:px-10 2xl:px-14 3xl:px-20 pointer-events-none overflow-hidden">
+      <div className="hidden xl:flex absolute inset-0 z-20 items-center justify-between px-6 xl:px-10 2xl:px-14 3xl:px-20 pointer-events-none overflow-hidden [contain:paint]">
         {/* ── LEFT COLUMN: Ambient Astrometry OR Left Wing ── */}
         <div className="w-[clamp(340px,24vw,660px)] flex justify-start pointer-events-none">
           <AnimatePresence mode="wait">
@@ -112,13 +112,13 @@ export function Hero({ bio, left, right }: HeroProps) {
             ) : (
               <motion.div
                 key={`hud-left-${selectedWaypoint.id}`}
-                initial={{ opacity: 0, x: -320 }}
+                initial={{ opacity: 0, x: -160 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -320 }}
-                transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto flex flex-col justify-between p-[clamp(1.2rem,1.35vw,2.4rem)] space-y-[clamp(0.75rem,0.9vw,1.6rem)]"
+                exit={{ opacity: 0, x: -160 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full rounded-2xl border border-white/10 bg-[#07070b]/96 backdrop-blur-md shadow-2xl overflow-hidden pointer-events-auto flex flex-col justify-between p-[clamp(1.2rem,1.35vw,2.4rem)] space-y-[clamp(0.75rem,0.9vw,1.6rem)] will-change-transform transform-gpu"
                 style={{
-                  boxShadow: `0 24px 60px rgba(0,0,0,0.85), 0 0 50px rgba(${accentRgb}, 0.12)`,
+                  boxShadow: `0 20px 48px -10px rgba(0,0,0,0.85), 0 0 32px -4px rgba(${accentRgb}, 0.14)`,
                 }}
               >
                 {/* Header Telemetry */}
@@ -229,13 +229,13 @@ export function Hero({ bio, left, right }: HeroProps) {
             ) : (
               <motion.div
                 key={`hud-right-${selectedWaypoint.id}`}
-                initial={{ opacity: 0, x: 320 }}
+                initial={{ opacity: 0, x: 160 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 320 }}
-                transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full rounded-2xl border border-white/10 bg-[#07070b]/92 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto flex flex-col justify-between p-[clamp(1.2rem,1.35vw,2.4rem)] space-y-[clamp(0.75rem,0.9vw,1.6rem)]"
+                exit={{ opacity: 0, x: 160 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full rounded-2xl border border-white/10 bg-[#07070b]/96 backdrop-blur-md shadow-2xl overflow-hidden pointer-events-auto flex flex-col justify-between p-[clamp(1.2rem,1.35vw,2.4rem)] space-y-[clamp(0.75rem,0.9vw,1.6rem)] will-change-transform transform-gpu"
                 style={{
-                  boxShadow: `0 24px 60px rgba(0,0,0,0.85), 0 0 50px rgba(${accentRgb}, 0.12)`,
+                  boxShadow: `0 20px 48px -10px rgba(0,0,0,0.85), 0 0 32px -4px rgba(${accentRgb}, 0.14)`,
                 }}
               >
                 {/* Header Telemetry & Close Control */}
@@ -265,7 +265,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                   </div>
 
                   {activeProject ? (
-                    <div className="rounded-xl border border-white/10 bg-[#040407] p-[clamp(0.6rem,0.9vw,1.4rem)] overflow-hidden flex items-center justify-center">
+                    <div className="rounded-xl border border-white/10 bg-[#040407] p-[clamp(0.6rem,0.9vw,1.4rem)] overflow-hidden flex items-center justify-center [contain:paint] transform-gpu">
                       <div className="w-full mx-auto py-1">
                         <ProjectDiagram project={activeProject} />
                       </div>
@@ -319,9 +319,9 @@ export function Hero({ bio, left, right }: HeroProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="xl:hidden fixed z-30 bottom-24 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg rounded-2xl border border-white/15 bg-[#08080c]/95 backdrop-blur-2xl shadow-2xl overflow-hidden pointer-events-auto"
+            className="xl:hidden fixed z-30 bottom-24 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg rounded-2xl border border-white/15 bg-[#08080c]/96 backdrop-blur-md shadow-2xl overflow-hidden pointer-events-auto transform-gpu will-change-transform"
             style={{
-              boxShadow: `0 -10px 40px rgba(0,0,0,0.85), 0 0 35px rgba(${accentRgb}, 0.1)`,
+              boxShadow: `0 -10px 40px rgba(0,0,0,0.85), 0 0 28px rgba(${accentRgb}, 0.1)`,
             }}
           >
             {/* Drawer Header Tabs */}
@@ -421,7 +421,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                     <span className="text-accent">{selectedWaypoint.name}</span>
                   </div>
                   {activeProject ? (
-                    <div className="w-full max-w-sm mx-auto p-2 rounded-xl bg-black/50 border border-white/5">
+                    <div className="w-full max-w-sm mx-auto p-2 rounded-xl bg-black/50 border border-white/5 [contain:paint] transform-gpu">
                       <ProjectDiagram project={activeProject} />
                     </div>
                   ) : (

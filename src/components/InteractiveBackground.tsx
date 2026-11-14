@@ -117,8 +117,9 @@ export function InteractiveBackground() {
     const render = () => {
       animId = requestAnimationFrame(render);
 
-      // Skip heavy background re-drawing when full-screen projects stage covers viewport
-      if (usePortfolioStore.getState().isProjectsStageActive) {
+      // Skip heavy background re-drawing when full-screen projects stage covers viewport or project card is open
+      const storeState = usePortfolioStore.getState();
+      if (storeState.isProjectsStageActive || storeState.activeWaypointId) {
         return;
       }
 

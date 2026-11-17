@@ -356,6 +356,10 @@ export const allProjects: Project[] = [...projects, ...archive];
 /** Compact strip — the resume's "other projects", one line each. */
 export const sideProjects = [
   {
+    name: "ReV",
+    note: "Local-first developer handover engine (Rust + Next.js): turns selected Git, GitHub & Slack evidence into reviewable handovers with quote-checked citations, departure interviews, and VS Code/MCP integrations.",
+  },
+  {
     name: "GridWatch",
     note: "Android power outage sentinel (Kotlin): detects mains disconnection → UDP 9898 triple broadcast → desktop listener with 15 s auto-hibernate countdown & critical desktop OSD.",
   },

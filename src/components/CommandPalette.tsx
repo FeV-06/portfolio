@@ -112,7 +112,7 @@ export function CommandPalette() {
                   {/* Navigation Group */}
                   <Command.Group
                     heading="Navigation"
-                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-wider px-2 [&_[cmdk-group-heading]]:py-1.5"
+                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-normal px-2 [&_[cmdk-group-heading]]:py-1.5"
                   >
                     {[
                       { label: "Home / 3D Canvas", href: "/", desc: "Hero & Featured systems" },
@@ -139,7 +139,7 @@ export function CommandPalette() {
                   {/* Featured Projects Group */}
                   <Command.Group
                     heading="Featured Case Studies"
-                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-wider px-2 [&_[cmdk-group-heading]]:py-1.5"
+                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-normal px-2 [&_[cmdk-group-heading]]:py-1.5"
                   >
                     {projects.map((p) => (
                       <Command.Item
@@ -172,7 +172,7 @@ export function CommandPalette() {
                   {/* Earlier Work Group */}
                   <Command.Group
                     heading="Earlier Systems Archive"
-                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-wider px-2 [&_[cmdk-group-heading]]:py-1.5"
+                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-normal px-2 [&_[cmdk-group-heading]]:py-1.5"
                   >
                     {archive.map((p) => (
                       <Command.Item
@@ -197,7 +197,7 @@ export function CommandPalette() {
                   {/* Connect / External */}
                   <Command.Group
                     heading="Links & Direct Channels"
-                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-wider px-2 [&_[cmdk-group-heading]]:py-1.5"
+                    className="py-1 text-[10px] font-mono uppercase text-faint tracking-normal px-2 [&_[cmdk-group-heading]]:py-1.5"
                   >
                     {[
                       { label: "Download Resume (.pdf)", href: "/Gourish_Julka_Resume.pdf", tag: "Verified 2026 PDF" },

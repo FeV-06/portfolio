@@ -44,7 +44,7 @@ export function WaypointOptionB({ waypoint, onClose }: WaypointOptionBProps) {
 
       {/* Reticle Status Bar */}
       <div className="flex items-center justify-between pb-2 border-b border-white/10 text-[10px] font-mono text-faint">
-        <span className="flex items-center gap-1.5 text-accent font-semibold tracking-wider">
+        <span className="flex items-center gap-1.5 text-accent font-semibold tracking-normal">
           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
           TARGET ACQUIRED // 0x{waypoint.id.toUpperCase().slice(0, 4)}
         </span>
@@ -110,7 +110,7 @@ export function WaypointOptionB({ waypoint, onClose }: WaypointOptionBProps) {
         {waypoint.slug ? (
           <Link
             href={`/work/${waypoint.slug}`}
-            className="flex-1 text-center py-1.5 px-3 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-accent text-black hover:bg-accent/90 transition-colors shadow"
+            className="flex-1 text-center py-1.5 px-3 rounded text-[11px] font-mono font-bold uppercase tracking-normal bg-accent text-black hover:bg-accent/90 transition-colors shadow"
           >
             Engage Case Study →
           </Link>
@@ -119,7 +119,7 @@ export function WaypointOptionB({ waypoint, onClose }: WaypointOptionBProps) {
             href={waypoint.link}
             target={waypoint.link.startsWith("http") ? "_blank" : undefined}
             rel="noopener noreferrer"
-            className="flex-1 text-center py-1.5 px-3 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-accent text-black hover:bg-accent/90 transition-colors shadow"
+            className="flex-1 text-center py-1.5 px-3 rounded text-[11px] font-mono font-bold uppercase tracking-normal bg-accent text-black hover:bg-accent/90 transition-colors shadow"
           >
             Open Node Link ↗
           </a>

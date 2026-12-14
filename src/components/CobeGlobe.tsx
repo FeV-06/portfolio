@@ -731,7 +731,7 @@ export function CobeGlobe({
 
                   {/* Telemetry Capsule Label */}
                   <span
-                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.72rem] font-mono tracking-normal uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border whitespace-nowrap ${
                       isFocused
                         ? "bg-black/90 border-accent/60 text-accent font-bold shadow-[0_0_15px_rgba(202,138,4,0.3)]"
                         : "bg-black/75 border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
@@ -777,7 +777,7 @@ export function CobeGlobe({
 
                   {/* Clean Monospace Leader Tag */}
                   <span
-                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.72rem] font-mono tracking-normal uppercase transition-all select-none whitespace-nowrap ${
                       isFocused
                         ? "text-accent font-bold"
                         : "text-white/60 group-hover:text-white"
@@ -818,9 +818,9 @@ export function CobeGlobe({
 
                   {/* Chamfered Caliper Micro-Badge */}
                   <span
-                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1 text-[0.72rem] font-mono tracking-normal uppercase px-2 py-0.5 rounded transition-all select-none border whitespace-nowrap ${
                       isFocused
-                        ? "bg-accent text-black font-black border-accent shadow-[0_0_10px_rgba(202,138,4,0.4)]"
+                        ? "bg-accent text-black font-bold border-accent shadow-[0_0_10px_rgba(202,138,4,0.4)]"
                         : "bg-black/85 text-foreground/80 border-white/15 group-hover:border-accent/60"
                     }`}
                   >

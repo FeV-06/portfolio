@@ -92,7 +92,7 @@ export function WaypointOptionC({ waypoint, onClose }: WaypointOptionCProps) {
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <div>
-                <span className="text-[10px] font-mono text-accent uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-accent uppercase tracking-normal">
                   {waypoint.badge} • {waypoint.region || "BASE STATION"}
                 </span>
                 <h3 className="text-lg font-black text-foreground tracking-tight">

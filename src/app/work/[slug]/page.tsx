@@ -88,7 +88,7 @@ async function ProjectContent({
             {/* System Specification Dossier Card */}
             <div className="rounded-2xl border border-white/10 bg-[#07080c] p-5 sm:p-6 shadow-xl space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-accent font-semibold">
+                <span className="font-mono text-[11px] uppercase tracking-normal text-accent font-semibold">
                   {"//"} System Dossier
                 </span>
                 <span className="font-mono text-xs text-foreground-38">
@@ -161,7 +161,7 @@ async function ProjectContent({
               }}
             >
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-accent font-semibold flex items-center gap-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-normal text-accent font-semibold flex items-center gap-1.5">
                   <span>★</span>
                   <span>Verified Receipts</span>
                 </span>
@@ -182,7 +182,7 @@ async function ProjectContent({
 
             {/* Section Quick Jump Anchors */}
             <div className="rounded-xl border border-white/10 bg-[#07080c] p-4 text-xs font-mono space-y-2">
-              <span className="text-foreground-38 text-[10px] uppercase tracking-wider block mb-1">
+              <span className="text-foreground-38 text-[10px] uppercase tracking-normal block mb-1">
                 NAVIGATE DOSSIER
               </span>
               <a
@@ -232,7 +232,7 @@ async function ProjectContent({
               id="challenge"
               className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#07080c] p-6 sm:p-8 xl:p-10 shadow-xl space-y-4"
             >
-              <div className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
+              <div className="font-mono text-xs uppercase tracking-normal text-accent font-semibold">
                 {"//"} 01 · THE PROBLEM STATEMENT &amp; ARCHITECTURAL CONSTRAINTS
               </div>
               <h2 className="text-xl sm:text-2xl xl:text-3xl font-bold text-foreground leading-snug">
@@ -248,7 +248,7 @@ async function ProjectContent({
               id="approach"
               className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#07080c] p-6 sm:p-8 xl:p-10 shadow-xl space-y-6"
             >
-              <div className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
+              <div className="font-mono text-xs uppercase tracking-normal text-accent font-semibold">
                 {"//"} 02 · 4-STEP SYSTEM ENGINEERING PIPELINE
               </div>
               <div className="space-y-4">
@@ -274,7 +274,7 @@ async function ProjectContent({
               className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#07080c] p-6 sm:p-8 xl:p-10 shadow-xl space-y-6"
             >
               <div className="flex items-center justify-between">
-                <div className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
+                <div className="font-mono text-xs uppercase tracking-normal text-accent font-semibold">
                   {"//"} 03 · SYSTEM BLUEPRINT &amp; DATA FLOW SCHEMATIC
                 </div>
                 <span className="font-mono text-xs text-foreground-38 hidden sm:inline">
@@ -291,7 +291,7 @@ async function ProjectContent({
             {/* Adjacent Work Strip */}
             <section id="more-work" className="scroll-mt-24 pt-6">
               <div className="flex items-baseline justify-between pb-4 border-b border-hairline mb-6">
-                <span className="font-mono text-xs uppercase tracking-wider text-foreground-38">
+                <span className="font-mono text-xs uppercase tracking-normal text-foreground-38">
                   MORE SYSTEMS ARCHITECTURE
                 </span>
                 <Link href="/work" className="font-mono text-xs text-accent hover:underline">

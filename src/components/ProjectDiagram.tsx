@@ -6,7 +6,7 @@ import type { Project } from "@/lib/data";
  * Monochrome hairlines + accent strokes; small caps labels; no images.
  * Each reads as a technical blueprint of the system the case study claims.
  */
-export const ProjectDiagram = memo(function ProjectDiagram({ project }: { project: Project }) {
+const Diagram = memo(function Diagram({ project }: { project: Project }) {
   const { r, g, b } = project.accent;
   const accent = `rgb(${r}, ${g}, ${b})`;
   const accentFaint = `rgba(${r}, ${g}, ${b}, 0.35)`;
@@ -675,3 +675,19 @@ export const ProjectDiagram = memo(function ProjectDiagram({ project }: { projec
     </svg>
   );
 });
+
+/**
+ * The blueprints are hand-composed against a 640x280 grid, so shrinking them
+ * to a phone width crushes the 8-unit labels to ~3px and the diagram stops
+ * reading as a diagram. Hold a readable minimum width and let narrow screens
+ * pan across it instead of scaling the type into the ground.
+ */
+export function ProjectDiagram({ project }: { project: Project }) {
+  return (
+    <div className="w-full overflow-x-auto overscroll-x-contain">
+      <div className="min-w-[760px]">
+        <Diagram project={project} />
+      </div>
+    </div>
+  );
+}

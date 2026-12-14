@@ -276,7 +276,7 @@ export function AstrometryScrollbar() {
               title={`${wp.label} (Click to jump)`}
             >
               {/* Tooltip on hover */}
-              <span className="absolute right-7 top-1/2 -translate-y-1/2 opacity-0 hover:!opacity-100 transition-opacity font-mono text-[9px] bg-[#07080d]/95 border border-white/15 px-2 py-0.5 rounded text-foreground/90 whitespace-nowrap pointer-events-none shadow-xl backdrop-blur-md">
+              <span className="absolute right-7 top-1/2 -translate-y-1/2 opacity-0 hover:!opacity-100 transition-opacity font-mono text-[0.72rem] bg-[#07080d]/95 border border-white/15 px-2 py-0.5 rounded text-foreground/90 whitespace-nowrap pointer-events-none shadow-xl backdrop-blur-md">
                 {wp.label}
               </span>
             </button>
@@ -299,7 +299,7 @@ export function AstrometryScrollbar() {
               0%
             </span>
             <span className="text-white/20">//</span>
-            <span ref={sectionRef} className="text-foreground/80 max-w-[130px] truncate text-[9px]">
+            <span ref={sectionRef} className="text-foreground/80 max-w-[130px] truncate text-[0.72rem]">
               {waypoints[0]?.label || "NAV"}
             </span>
 

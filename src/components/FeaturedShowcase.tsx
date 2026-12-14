@@ -260,7 +260,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                 <button
                   onClick={() => scrollToProject(activeIndex - 1)}
                   disabled={activeIndex === 0}
-                  className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
+                  className="pill-ghost !py-1 !px-3 disabled:opacity-50 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
                   aria-label="Previous project deck"
                 >
                   ← PREV
@@ -268,7 +268,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                 <button
                   onClick={() => scrollToProject(activeIndex + 1)}
                   disabled={activeIndex === projects.length - 1}
-                  className="pill-ghost !py-1 !px-3 disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
+                  className="pill-ghost !py-1 !px-3 disabled:opacity-50 disabled:pointer-events-none cursor-pointer text-xs font-mono hover:border-white/40 transition-colors"
                   aria-label="Next project deck"
                 >
                   NEXT →
@@ -301,7 +301,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                             <span className="text-faint text-xs font-mono">{project.category}</span>
                           </div>
 
-                          <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
+                          <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
                             {project.name}
                           </h3>
 
@@ -318,7 +318,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                               onClick={() => toggleSection("challenge")}
                               className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                             >
-                              <span className="font-semibold tracking-wide">01 // THE CHALLENGE</span>
+                              <span className="font-semibold tracking-normal">01 // THE CHALLENGE</span>
                               <motion.span
                                 animate={{ rotate: openSections.challenge ? 45 : 0 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
@@ -364,7 +364,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                               onClick={() => toggleSection("approach")}
                               className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                             >
-                              <span className="font-semibold tracking-wide">02 // ARCHITECTURAL APPROACH</span>
+                              <span className="font-semibold tracking-normal">02 // ARCHITECTURAL APPROACH</span>
                               <motion.span
                                 animate={{ rotate: openSections.approach ? 45 : 0 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
@@ -415,7 +415,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                               onClick={() => toggleSection("outcome")}
                               className="w-full px-3.5 py-2.5 text-left font-mono text-xs flex justify-between items-center text-foreground hover:bg-white/[0.03] transition-colors cursor-pointer select-none"
                             >
-                              <span className="font-semibold tracking-wide">03 // CONCRETE OUTCOMES &amp; TESTS</span>
+                              <span className="font-semibold tracking-normal">03 // CONCRETE OUTCOMES &amp; TESTS</span>
                               <motion.span
                                 animate={{ rotate: openSections.outcome ? 45 : 0 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
@@ -642,7 +642,7 @@ function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
                         0{i + 1} {p.name}
                       </span>
                       <span
-                        className={`text-accent text-[9px] hidden sm:inline transition-opacity duration-200 shrink-0 ml-1 ${
+                        className={`text-accent text-[0.72rem] hidden sm:inline transition-opacity duration-200 shrink-0 ml-1 ${
                           isActive ? "opacity-100 font-semibold" : "opacity-0 pointer-events-none select-none"
                         }`}
                       >

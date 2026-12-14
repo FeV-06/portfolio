@@ -99,7 +99,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col gap-1.5 select-none pointer-events-none font-mono"
               >
-                <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-wide font-semibold">{left}</span>
+                <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-normal font-semibold">{left}</span>
                 <span className="text-[clamp(0.68rem,0.72vw,1.0rem)] text-faint">PRIMARY SYSTEMS CORE</span>
                 <span className="text-[clamp(0.66rem,0.7vw,0.95rem)] text-accent/90 mt-1 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
@@ -125,7 +125,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                       className="w-2.5 h-2.5 rounded-full animate-ping"
                       style={{ background: `rgb(${accentRgb})` }}
                     />
-                    <span className="text-foreground/90 font-bold tracking-wide">
+                    <span className="text-foreground/90 font-bold tracking-normal">
                       NODE // {selectedWaypoint.id.toUpperCase()}
                     </span>
                   </div>
@@ -136,10 +136,10 @@ export function Hero({ bio, left, right }: HeroProps) {
 
                 {/* Title & Narrative */}
                 <div className="space-y-1.5 pt-1">
-                  <div className="text-[clamp(10px,0.6vw,14px)] font-mono text-faint uppercase tracking-wider">
+                  <div className="text-[clamp(10px,0.6vw,14px)] font-mono text-faint uppercase tracking-normal">
                     {selectedWaypoint.region || "CONTINENTAL SECTOR"}
                   </div>
-                  <h3 className="text-[clamp(1.15rem,1.35vw,2.2rem)] font-black text-foreground tracking-tight leading-snug">
+                  <h3 className="text-[clamp(1.15rem,1.35vw,2.2rem)] font-bold text-foreground tracking-tight leading-snug">
                     {selectedWaypoint.name}
                   </h3>
                   <p className="text-[clamp(0.72rem,0.78vw,1.15rem)] font-mono text-faint">
@@ -153,7 +153,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 {/* Verified Outcome Receipts */}
                 {activeProject?.outcome && activeProject.outcome.length > 0 && (
                   <div className="pt-2.5 space-y-1.5 border-t border-white/5">
-                    <span className="text-[clamp(10px,0.6vw,13px)] font-mono text-faint tracking-wider block">
+                    <span className="text-[clamp(10px,0.6vw,13px)] font-mono text-faint tracking-normal block">
                       VERIFIED OUTCOMES
                     </span>
                     {activeProject.outcome.slice(0, 2).map((item, idx) => (
@@ -219,7 +219,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col gap-1.5 items-end select-none text-right pointer-events-none font-mono"
               >
-                <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-wide font-semibold">{right}</span>
+                <span className="text-[clamp(0.8rem,0.85vw,1.2rem)] text-foreground/90 tracking-normal font-semibold">{right}</span>
                 <span className="text-[clamp(0.68rem,0.72vw,1.0rem)] text-faint">DISTRIBUTED & LOCAL-FIRST</span>
                 <span className="text-[clamp(0.66rem,0.7vw,0.95rem)] text-faint mt-1">{`NODES [ 1 – ${WAYPOINTS.length} ]`}</span>
               </motion.div>
@@ -237,7 +237,7 @@ export function Hero({ bio, left, right }: HeroProps) {
               >
                 {/* Header Telemetry & Close Control */}
                 <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-[clamp(10px,0.68vw,15px)] font-mono">
-                  <span className="text-accent font-semibold tracking-wider">
+                  <span className="text-accent font-semibold tracking-normal">
                     TECHNICAL BLUEPRINT
                   </span>
                   <div className="flex items-center gap-2">
@@ -277,7 +277,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                 {/* Tech Stack Chips */}
                 {activeProject && (
                   <div className="pt-2 space-y-1.5 border-t border-white/5">
-                    <span className="text-[clamp(10px,0.6vw,13px)] font-mono text-faint tracking-wider block">
+                    <span className="text-[clamp(10px,0.6vw,13px)] font-mono text-faint tracking-normal block">
                       SYSTEM RUNTIME & STACK
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -377,7 +377,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                       <span className="text-[10px] font-mono text-faint uppercase">
                         {selectedWaypoint.region || "CONTINENTAL NODE"}
                       </span>
-                      <h3 className="text-base font-black text-foreground tracking-tight">
+                      <h3 className="text-base font-bold text-foreground tracking-tight">
                         {selectedWaypoint.name}
                       </h3>
                       <p className="text-[11px] font-mono text-accent mt-0.5">
@@ -481,7 +481,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                       ? "text-foreground/90 font-medium bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-accent/40"
                       : isBase
                       ? "text-foreground/80 hover:text-foreground"
-                      : "text-faint hover:text-foreground/80 opacity-70 hover:opacity-100"
+                      : "text-foreground-58 hover:text-foreground"
                   }`}
                   title={`${wp.name}${isTopFive ? " (Featured System)" : ""}`}
                 >
@@ -495,7 +495,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                   {isTopFive && !isSelected && (
                     <span className="w-1.5 h-1.5 rounded-full bg-accent/90 shrink-0" />
                   )}
-                  <span className={isSelected ? "text-accent font-bold" : isTopFive ? "text-accent/80 font-semibold" : "opacity-40"}>
+                  <span className={isSelected ? "text-accent font-bold" : isTopFive ? "text-accent/80 font-semibold" : "opacity-80"}>
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span className="relative z-10 hidden sm:inline">{wp.name.split(":")[0].replace(" // ", " ")}</span>

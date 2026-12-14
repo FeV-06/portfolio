@@ -90,6 +90,32 @@ export function AudioPlayer() {
     }
   };
 
+  // The header badge reads "(s »)", so make that promise true: bare "s" toggles
+  // the drone. Guarded against modifiers and text inputs so it never eats typing.
+  const toggleRef = useRef(toggleAudio);
+  useEffect(() => {
+    toggleRef.current = toggleAudio;
+  });
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = document.activeElement as HTMLElement | null;
+      const typing =
+        el instanceof HTMLInputElement ||
+        el instanceof HTMLTextAreaElement ||
+        el instanceof HTMLSelectElement ||
+        !!el?.isContentEditable;
+      if (typing) return;
+      if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        toggleRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <button
       onClick={toggleAudio}
@@ -117,7 +143,7 @@ export function AudioPlayer() {
           />
         ))}
       </div>
-      <span className="text-[0.68rem] tracking-wider uppercase font-semibold text-muted group-hover:text-foreground">
+      <span className="text-[0.72rem] tracking-normal uppercase font-semibold text-muted group-hover:text-foreground">
         <span className="sm:hidden">{isPlaying ? "Sound on" : "Sound off"}</span>
         <span className="hidden sm:inline">{isPlaying ? "ON" : "OFF"}</span>
       </span>

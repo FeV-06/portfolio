@@ -43,7 +43,7 @@ export function WaypointOptionA({ waypoint, onClose }: WaypointOptionAProps) {
             className="w-2 h-2 rounded-full animate-ping"
             style={{ background: `rgb(${accentRgb})` }}
           />
-          <span className="text-foreground/90 font-semibold tracking-wide">
+          <span className="text-foreground/90 font-semibold tracking-normal">
             NODE // {waypoint.id.toUpperCase()}
           </span>
           <span className="text-accent/90 text-[10px] font-semibold">
@@ -65,7 +65,7 @@ export function WaypointOptionA({ waypoint, onClose }: WaypointOptionAProps) {
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span
-              className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded font-semibold border"
+              className="text-[10px] font-mono uppercase tracking-normal px-2 py-0.5 rounded font-semibold border"
               style={{
                 borderColor: `rgba(${accentRgb}, 0.45)`,
                 background: `rgba(${accentRgb}, 0.12)`,

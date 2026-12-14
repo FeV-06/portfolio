@@ -16,12 +16,13 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
   return (
     <div className="media-deck w-full rounded-2xl border border-white/10 bg-[#07080c] shadow-2xl overflow-hidden flex flex-col">
       {/* ── Header Control Bar ── */}
-      <div className="px-4 py-3 bg-[#0d0f16] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 select-none">
+      <div className="min-w-0 px-3 py-3 sm:px-4 bg-[#0d0f16] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 select-none">
         {/* Media Tabs */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-2">
           <button
             onClick={() => setActiveTab("visual")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer flex items-center gap-2 ${
+            aria-pressed={activeTab === "visual"}
+            className={`min-h-11 px-2 sm:px-3 rounded-lg text-xs font-mono transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "visual"
                 ? "bg-white/12 text-foreground font-semibold shadow-inner border border-white/15"
                 : "text-foreground-38 hover:text-foreground/80 hover:bg-white/[0.04]"
@@ -32,12 +33,13 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
                 activeTab === "visual" ? "bg-accent" : "bg-white/20"
               }`}
             />
-            <span>01 · Visual HUD</span>
+            <span className="sm:hidden">Visual</span><span className="hidden sm:inline">01 · Visual HUD</span>
           </button>
 
           <button
             onClick={() => setActiveTab("blueprint")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer flex items-center gap-2 ${
+            aria-pressed={activeTab === "blueprint"}
+            className={`min-h-11 px-2 sm:px-3 rounded-lg text-xs font-mono transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "blueprint"
                 ? "bg-white/12 text-foreground font-semibold shadow-inner border border-white/15"
                 : "text-foreground-38 hover:text-foreground/80 hover:bg-white/[0.04]"
@@ -48,12 +50,13 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
                 activeTab === "blueprint" ? "bg-accent" : "bg-white/20"
               }`}
             />
-            <span>02 · System Schematic</span>
+            <span className="sm:hidden">Blueprint</span><span className="hidden sm:inline">02 · System Schematic</span>
           </button>
 
           <button
             onClick={() => setActiveTab("telemetry")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer flex items-center gap-2 ${
+            aria-pressed={activeTab === "telemetry"}
+            className={`min-h-11 px-2 sm:px-3 rounded-lg text-xs font-mono transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "telemetry"
                 ? "bg-white/12 text-foreground font-semibold shadow-inner border border-white/15"
                 : "text-foreground-38 hover:text-foreground/80 hover:bg-white/[0.04]"
@@ -64,7 +67,7 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
                 activeTab === "telemetry" ? "bg-accent" : "bg-white/20"
               }`}
             />
-            <span>03 · Live Telemetry</span>
+            <span className="sm:hidden">Telemetry</span><span className="hidden sm:inline">03 · Live Telemetry</span>
           </button>
         </div>
 
@@ -76,7 +79,8 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
           </span>
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="text-foreground-38 hover:text-foreground transition-colors cursor-pointer px-2 py-0.5 rounded border border-white/10 hover:border-white/25 bg-white/[0.02]"
+            aria-pressed={isFullscreen}
+            className="min-h-11 text-muted hover:text-foreground transition-colors cursor-pointer px-3 rounded border border-white/10 hover:border-white/25 bg-white/[0.02]"
             title={isFullscreen ? "Exit Expanded View" : "Expand Stage"}
           >
             {isFullscreen ? "Standard View ⤢" : "Expand ⤡"}
@@ -88,8 +92,8 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
       <div
         className={`relative w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] bg-black/80 flex items-center justify-center overflow-hidden ${
           isFullscreen
-            ? "min-h-[580px] lg:min-h-[720px] aspect-auto"
-            : "aspect-[16/9] min-h-[360px] sm:min-h-[420px] lg:min-h-[480px] xl:min-h-[540px]"
+            ? "min-h-[min(70vh,580px)] lg:min-h-[720px] aspect-auto"
+            : "aspect-[16/9] min-h-[220px] sm:min-h-[420px] lg:min-h-[480px] xl:min-h-[540px]"
         }`}
       >
         {/* TAB 1: VISUAL HUD ARTIFACT */}
@@ -162,7 +166,7 @@ export function ProjectMediaLibrary({ project }: { project: Project }) {
       </div>
 
       {/* ── Footer Telemetry Bar ── */}
-      <div className="px-5 py-2.5 bg-[#090b10] border-t border-white/10 flex items-center justify-between font-mono text-xs text-foreground-38 select-none">
+      <div className="px-4 sm:px-5 py-2.5 bg-[#090b10] border-t border-white/10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-xs text-foreground-38 select-none">
         <span className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           <span>OFFLINE-FIRST ARCHITECTURE // {project.slug.toUpperCase()}</span>

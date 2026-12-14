@@ -225,7 +225,7 @@ export function AstrometryScrollbar() {
     <aside
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      className={`fixed right-3 sm:right-4 top-28 bottom-16 w-10 z-40 select-none pointer-events-auto hidden md:flex flex-col items-center justify-center transition-opacity duration-300 ${
+      className={`astrometry-scrollbar fixed right-3 sm:right-4 top-28 bottom-16 w-10 z-40 select-none pointer-events-auto flex-col items-center justify-center transition-opacity duration-300 ${
         isVisible ? "opacity-100" : "opacity-35 hover:opacity-100"
       }`}
       aria-label="Astrometry HUD Navigation Scrubber"
@@ -235,6 +235,8 @@ export function AstrometryScrollbar() {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onLostPointerCapture={handlePointerUp}
         className="relative w-full h-full cursor-pointer group"
       >
         {/* Vernier Center Spine (Exact 50% dead-center) */}

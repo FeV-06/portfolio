@@ -11,9 +11,19 @@ import {
 } from "framer-motion";
 import type { Project } from "@/lib/data";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
+import { CompactFeaturedShowcase, FeaturedShowcaseFallback } from "@/components/CompactProjectViews";
 import { usePortfolioStore } from "@/lib/store";
+import { useCompactExperience } from "@/lib/useCompactExperience";
 
 export function FeaturedShowcase({ projects }: { projects: Project[] }) {
+  const compact = useCompactExperience();
+  if (compact === null) {
+    return <FeaturedShowcaseFallback projects={projects} />;
+  }
+  return compact ? <CompactFeaturedShowcase projects={projects} /> : <DesktopFeaturedShowcase projects={projects} />;
+}
+
+function DesktopFeaturedShowcase({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 

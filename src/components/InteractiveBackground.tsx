@@ -38,6 +38,7 @@ export function InteractiveBackground() {
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       if (!mouse.active) {
         mouse.prevX = e.clientX;
         mouse.prevY = e.clientY;

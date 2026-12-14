@@ -57,16 +57,13 @@ export function Hero({ bio, left, right }: HeroProps) {
   }, [setActiveWaypoint]);
 
   const scrollToExplore = () => {
-    window.scrollTo({
-      top: window.innerHeight * 0.95,
-      behavior: "smooth",
-    });
+    document.getElementById("featured-systems")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section id="hero" data-label="BASE NODE // AMRITSAR" className="relative min-h-[calc(100vh-4rem)] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
+    <section id="hero" data-label="BASE NODE // AMRITSAR" className="relative min-h-[max(32rem,calc(100svh-4rem))] w-full flex flex-col items-center justify-between overflow-hidden pt-3 pb-6">
       {/* 3D WebGL Cobe Globe Canvas Stage — Centered */}
-      <div className="absolute inset-0 w-full h-full pointer-events-auto z-0 flex items-center justify-center">
+      <div className="absolute inset-x-0 top-28 bottom-28 xl:inset-0 pointer-events-auto z-0 flex items-center justify-center">
         <CobeGlobe
           className="w-full h-full"
           activeWaypointId={activeWaypointId}
@@ -319,17 +316,18 @@ export function Hero({ bio, left, right }: HeroProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="xl:hidden fixed z-30 bottom-24 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg rounded-2xl border border-white/15 bg-[#08080c]/96 backdrop-blur-md shadow-2xl overflow-hidden pointer-events-auto transform-gpu will-change-transform"
+            className="xl:hidden absolute z-30 bottom-24 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg rounded-2xl border border-white/15 bg-[#08080c]/96 backdrop-blur-md shadow-2xl overflow-hidden pointer-events-auto transform-gpu will-change-transform"
             style={{
               boxShadow: `0 -10px 40px rgba(0,0,0,0.85), 0 0 28px rgba(${accentRgb}, 0.1)`,
             }}
           >
             {/* Drawer Header Tabs */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-hairline bg-black/60">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-1 px-2 py-1 border-b border-hairline bg-black/60">
+              <div className="flex min-w-0 items-center gap-0.5">
                 <button
                   onClick={() => setMobileTab("overview")}
-                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                  aria-pressed={mobileTab === "overview"}
+                  className={`min-h-11 px-2 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
                     mobileTab === "overview"
                       ? "bg-accent text-black font-bold"
                       : "text-muted hover:text-foreground"
@@ -339,7 +337,8 @@ export function Hero({ bio, left, right }: HeroProps) {
                 </button>
                 <button
                   onClick={() => setMobileTab("blueprint")}
-                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                  aria-pressed={mobileTab === "blueprint"}
+                  className={`min-h-11 px-2 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
                     mobileTab === "blueprint"
                       ? "bg-accent text-black font-bold"
                       : "text-muted hover:text-foreground"
@@ -349,7 +348,8 @@ export function Hero({ bio, left, right }: HeroProps) {
                 </button>
                 <button
                   onClick={() => setMobileTab("telemetry")}
-                  className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
+                  aria-pressed={mobileTab === "telemetry"}
+                  className={`min-h-11 px-2 rounded text-xs font-mono transition-colors cursor-pointer select-none ${
                     mobileTab === "telemetry"
                       ? "bg-accent text-black font-bold"
                       : "text-muted hover:text-foreground"
@@ -361,15 +361,15 @@ export function Hero({ bio, left, right }: HeroProps) {
 
               <button
                 onClick={() => setActiveWaypoint(null)}
-                className="text-faint hover:text-foreground text-xs px-2 py-0.5 rounded transition-colors cursor-pointer select-none"
+                className="min-h-11 min-w-11 shrink-0 text-muted hover:text-foreground text-xs px-2 rounded transition-colors cursor-pointer select-none"
                 aria-label="Close command console"
               >
-                ✕ Close
+                ✕
               </button>
             </div>
 
             {/* Drawer Body Viewport */}
-            <div className="p-4 max-h-[38vh] overflow-y-auto">
+            <div className="p-4 max-h-[min(38svh,20rem)] overflow-y-auto overscroll-contain">
               {mobileTab === "overview" && (
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -388,7 +388,7 @@ export function Hero({ bio, left, right }: HeroProps) {
                     {selectedWaypoint.slug && (
                       <Link
                         href={`/work/${selectedWaypoint.slug}`}
-                        className="pill !py-1 !px-3 !text-xs font-semibold shrink-0"
+                        className="pill min-h-11 !px-3 !text-xs font-semibold shrink-0"
                       >
                         Case study →
                       </Link>
@@ -458,7 +458,8 @@ export function Hero({ bio, left, right }: HeroProps) {
       {/* ── Deconstructed Floating Waypoint Rail ── */}
       <div className="relative z-20 flex flex-col items-center gap-3 pb-2 pointer-events-auto w-full px-4">
         {/* Ultra-slim single-line hairline glass rail with Top Four highlighted */}
-        <div className="inline-flex items-center gap-1 sm:gap-1.5 p-1 rounded-full border border-white/10 bg-[#050505]/80 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto scrollbar-none">
+        <p className="sm:hidden text-[0.7rem] text-muted">Swipe the project rail to explore →</p>
+        <div aria-label="Project waypoints" className="inline-flex items-center gap-1 sm:gap-1.5 p-1 rounded-full border border-white/10 bg-[#050505]/80 backdrop-blur-xl shadow-xl max-w-full overflow-x-auto overscroll-x-contain scrollbar-none">
           {WAYPOINTS.map((wp, idx) => {
             const isSelected = selectedWaypoint?.id === wp.id;
             const isTopFive = (TOP_FOUR_PROJECT_IDS as readonly string[]).includes(wp.id);
@@ -472,7 +473,8 @@ export function Hero({ bio, left, right }: HeroProps) {
                 )}
                 <button
                   onClick={() => setActiveWaypoint(isSelected ? null : wp.id)}
-                  className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-all duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
+                  aria-pressed={isSelected}
+                  className={`relative min-h-11 px-2.5 sm:px-3 py-1 rounded-full text-[0.7rem] sm:text-[0.74rem] font-mono transition-colors duration-150 cursor-pointer flex items-center gap-1.5 whitespace-nowrap select-none ${
                     isSelected
                       ? "text-foreground font-semibold"
                       : isTopFive
@@ -507,7 +509,7 @@ export function Hero({ bio, left, right }: HeroProps) {
         {/* Discrete Scroll Indicator */}
         <button
           onClick={scrollToExplore}
-          className="inline-flex items-center gap-1 text-[0.66rem] font-mono text-faint hover:text-foreground transition-colors cursor-pointer group"
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-mono text-muted hover:text-foreground transition-colors cursor-pointer group"
         >
           <span>Scroll to explore systems</span>
           <span className="text-accent/80 group-hover:translate-y-0.5 transition-transform duration-200">↓</span>

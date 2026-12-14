@@ -17,7 +17,6 @@ export default function WorkPage() {
           label="Selected work"
           action="View project"
         />
-        <p className="px-6 pb-4 text-center text-xs text-white/60 md:px-10">Scroll over the wheel to explore · Use the index to select a project</p>
       </section>
 
       {/* Earlier Systems Archive */}

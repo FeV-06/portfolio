@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   title: "Gourish Julka — Backend & Systems Developer",
   description:
     "Backend & systems developer. Distributed & local-first applications, agentic tool loops, and zero-cloud platforms.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050505",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

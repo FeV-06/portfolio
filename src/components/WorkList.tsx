@@ -58,12 +58,14 @@ export function WorkList({ items }: { items: Project[] }) {
 
   return (
     <div
-      onMouseMove={(e) => {
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
         if (!hasMoved) setHasMoved(true);
         mx.set(e.clientX);
         my.set(e.clientY);
       }}
-      onMouseLeave={() => {
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
         setActive(null);
         setHasMoved(false);
       }}
@@ -77,7 +79,8 @@ export function WorkList({ items }: { items: Project[] }) {
             <button
               key={cat.id}
               onClick={() => setFilter(cat.id)}
-              className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer select-none ${
+              aria-pressed={isSelected}
+              className={`relative min-h-11 px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer select-none ${
                 isSelected
                   ? "text-white font-semibold"
                   : "text-faint hover:text-foreground hover:bg-white/[0.04]"
@@ -104,7 +107,9 @@ export function WorkList({ items }: { items: Project[] }) {
           return (
             <li
               key={project.slug}
-              onMouseEnter={() => setActive(project)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActive(project);
+              }}
               className={`transition-opacity duration-300 ${
                 isOtherActive ? "opacity-25" : "opacity-100"
               }`}

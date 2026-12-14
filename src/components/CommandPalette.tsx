@@ -50,7 +50,7 @@ export function CommandPalette() {
       {/* Header quick-trigger micro button */}
       <button
         onClick={() => setOpen(true)}
-        className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-hairline bg-white/[0.02] text-faint hover:text-foreground hover:border-white/20 text-xs font-mono transition-colors cursor-pointer select-none"
+        className="hidden lg:inline-flex min-h-11 items-center gap-2 px-2.5 py-1 rounded-full border border-hairline bg-white/[0.02] text-faint hover:text-foreground hover:border-white/20 text-xs font-mono transition-colors cursor-pointer select-none"
         aria-label="Open command palette"
       >
         <span>Search</span>

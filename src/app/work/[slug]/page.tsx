@@ -38,7 +38,7 @@ async function ProjectContent({
 
   return (
     <>
-      <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-8 md:px-12 pt-28 md:pt-36 pb-20">
+      <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-8 md:px-12 pt-10 md:pt-24 pb-20">
         {/* ── TOP BREADCRUMB & TAXONOMY HEADER ── */}
         <section className="mb-10 md:mb-14">
           <Link
@@ -220,7 +220,7 @@ async function ProjectContent({
           </aside>
 
           {/* ── RIGHT EXPANSIVE MEDIA & NARRATIVE CANVAS ── */}
-          <main className="flex-1 min-w-0 space-y-10 xl:space-y-12">
+          <div className="w-full lg:w-auto flex-1 min-w-0 space-y-10 xl:space-y-12">
             
             {/* Primary Media Library Stage */}
             <section id="media-hub" className="scroll-mt-24">
@@ -319,7 +319,7 @@ async function ProjectContent({
               </div>
             </section>
 
-          </main>
+          </div>
         </div>
       </div>
 

@@ -7,124 +7,66 @@ import { profile } from "@/lib/data";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { usePortfolioStore } from "@/lib/store";
+import { useCompactExperience } from "@/lib/useCompactExperience";
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-
+  const compact = useCompactExperience();
   const pushHistory = usePortfolioStore((s) => s.pushHistory);
   const popHistory = usePortfolioStore((s) => s.popHistory);
-  const history = usePortfolioStore((s) => s.history);
   const isProjectsStageActive = usePortfolioStore((s) => s.isProjectsStageActive);
-
   const [isTopHovered, setIsTopHovered] = useState(false);
 
-  // Track page visits in Zustand history
   useEffect(() => {
-    if (pathname) {
-      pushHistory(pathname);
-    }
+    if (pathname) pushHistory(pathname);
   }, [pathname, pushHistory]);
 
   const handleBack = () => {
     const prev = popHistory();
-    if (prev && prev !== pathname) {
-      router.push(prev);
-    } else if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
+    if (prev && prev !== pathname) router.push(prev);
+    else if (window.history.length > 1) router.back();
+    else router.push("/");
   };
 
   const isHome = pathname === "/";
-  const hasHistory = history.length > 1;
-  const isHidden = isProjectsStageActive && !isTopHovered;
+  const isHidden = compact === false && isProjectsStageActive && !isTopHovered;
+  const navItems = [{ label: "Work", href: "/work" }, { label: "About", href: "/about" }];
 
   return (
     <>
-      {/* Top Hover Detection Strip: low-width horizontal strip at the top to reveal navbar */}
-      {isProjectsStageActive && (
-        <div
-          onMouseEnter={() => setIsTopHovered(true)}
-          className="fixed top-0 left-1/2 -translate-x-1/2 w-64 md:w-96 h-3.5 z-[60] cursor-pointer"
-          title="Hover to reveal navigation"
-        />
+      {compact === false && isProjectsStageActive && (
+        <div onMouseEnter={() => setIsTopHovered(true)} className="fixed top-0 left-1/2 z-[60] h-3.5 w-64 -translate-x-1/2 cursor-pointer md:w-96" title="Hover to reveal navigation" />
       )}
-
       <header
         onMouseEnter={() => setIsTopHovered(true)}
         onMouseLeave={() => setIsTopHovered(false)}
-        className={`fixed top-0 left-0 right-0 z-50 bg-[#050505]/85 backdrop-blur-md border-b border-hairline/60 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isHidden ? "-translate-y-full" : "translate-y-0"
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 border-b border-hairline/60 bg-[#050505]/85 backdrop-blur-md transition-transform duration-300 ${isHidden ? "-translate-y-full" : "translate-y-0"}`}
       >
-      <div className="relative flex items-center justify-between px-6 md:px-10 py-4 w-full">
-        {/* Left: Back Button (Subpages) / GitHub Pill (Home Only) */}
-        <div className="flex items-center gap-3 min-w-[120px]">
-          {!isHome ? (
-            <button
-              onClick={handleBack}
-              className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-foreground hover:bg-white/[0.08] hover:border-white/30 text-xs font-mono transition-all duration-200 select-none cursor-pointer shadow-sm"
-              aria-label="Go back to previous page"
-              title="Return to previous page"
-            >
-              <span className="transition-transform duration-200 group-hover:-translate-x-0.5 text-sm">
-                ←
-              </span>
-              <span className="font-medium tracking-wide">Back</span>
-            </button>
-          ) : (
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex pill !py-1.5 !px-3.5 !text-[0.8rem]"
-            >
-              GitHub ↗
-            </a>
-          )}
-        </div>
-
-        {/* Center: FEV Wordmark (Mathematically Centered on desktop, hidden if colliding on small viewports) */}
-        <div className="hidden md:block absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 select-none pointer-events-auto">
-          <Link
-            href="/"
-            className="text-[1.2rem] font-bold tracking-tight uppercase text-foreground/90 hover:text-white transition-colors"
-          >
-            {profile.alias}
-          </Link>
-        </div>
-
-        {/* Right: Navigation, Command Palette, Audio & External CTA */}
-        <nav className="flex items-center gap-4 md:gap-6 justify-end min-w-[120px]">
-          <div className="hidden sm:flex items-center gap-5">
-            {[
-              { label: "Work", href: "/work" },
-              { label: "About", href: "/about" },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative text-[0.85rem] font-semibold transition-colors duration-200 ${
-                  pathname.startsWith(item.href)
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground sweep"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+        <div className="relative flex h-16 w-full items-center justify-between gap-2 px-4 sm:px-6 md:px-10">
+          <div className="flex shrink-0 items-center lg:min-w-[120px]">
+            {!isHome ? (
+              <button onClick={handleBack} aria-label="Go back to previous page" title="Return to previous page" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-3 font-mono text-xs text-foreground transition-colors hover:border-white/30 hover:bg-white/[0.08]">
+                <span aria-hidden="true" className="text-sm">←</span><span>Back</span>
+              </button>
+            ) : (
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="pill min-h-11 !px-3 !text-xs sm:!px-3.5 sm:!text-[0.8rem]">GitHub ↗</a>
+            )}
           </div>
 
-          {/* ⌘K Command Palette */}
-          <CommandPalette />
+          <Link href="/" className="absolute left-1/2 hidden -translate-x-1/2 text-[1.2rem] font-bold uppercase tracking-tight text-foreground/90 transition-colors hover:text-white xl:block">{profile.alias}</Link>
 
-          {/* Studio Mirage Ambient Audio Button */}
-          <AudioPlayer />
-        </nav>
-      </div>
-    </header>
+          <nav aria-label="Main navigation" className="flex min-w-0 items-center justify-end gap-2 sm:gap-4 lg:gap-6">
+            <div className="flex items-center gap-1 sm:gap-3">
+              {navItems.map((item) => (
+                <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} className={`inline-flex min-h-11 items-center px-2 text-xs font-semibold transition-colors sm:text-sm ${pathname.startsWith(item.href) ? "text-foreground" : "text-muted hover:text-foreground"}`}>{item.label}</Link>
+              ))}
+            </div>
+            <CommandPalette />
+            <AudioPlayer />
+          </nav>
+        </div>
+      </header>
     </>
   );
 }

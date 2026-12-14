@@ -93,16 +93,17 @@ export function AudioPlayer() {
   return (
     <button
       onClick={toggleAudio}
-      className={`group flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all duration-300 text-[0.76rem] font-mono tracking-tight select-none cursor-pointer ${
+      className={`group flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 sm:px-3 py-1.5 rounded-full border transition-colors duration-300 text-[0.76rem] font-mono tracking-tight select-none cursor-pointer ${
         isPlaying
           ? "border-accent/40 bg-accent/10 text-foreground"
           : "border-white/10 bg-white/[0.03] text-muted hover:text-foreground hover:border-white/20"
       }`}
       title={isPlaying ? "Mute ambient audio" : "Play ambient audio"}
-      aria-label="Toggle ambient sound"
+      aria-label={isPlaying ? "Mute ambient sound" : "Play ambient sound"}
+      aria-pressed={isPlaying}
     >
-      <span className="opacity-70">(s »)</span>
-      <div className="flex items-center gap-[2.5px] h-3 px-0.5">
+      <span className="hidden sm:inline opacity-70">(s »)</span>
+      <div className="hidden sm:flex items-center gap-[2.5px] h-3 px-0.5">
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
@@ -116,8 +117,9 @@ export function AudioPlayer() {
           />
         ))}
       </div>
-      <span className="text-[0.68rem] tracking-wider uppercase font-semibold text-faint group-hover:text-muted">
-        {isPlaying ? "ON" : "OFF"}
+      <span className="text-[0.68rem] tracking-wider uppercase font-semibold text-muted group-hover:text-foreground">
+        <span className="sm:hidden">{isPlaying ? "Sound on" : "Sound off"}</span>
+        <span className="hidden sm:inline">{isPlaying ? "ON" : "OFF"}</span>
       </span>
     </button>
   );

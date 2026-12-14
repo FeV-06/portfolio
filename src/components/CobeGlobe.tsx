@@ -603,6 +603,8 @@ export function CobeGlobe({
   // Pointer Drag & Inertia Interaction
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     pointerDownRef.current = true;
     velPhiRef.current = 0;
     velThetaRef.current = 0;
@@ -639,10 +641,12 @@ export function CobeGlobe({
 
   return (
     <div
-      className={`relative w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
+      className={`relative w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none [touch-action:pan-y] ${className}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onLostPointerCapture={handlePointerUp}
     >
       {/* Outer Astrometry Framing Ring */}
       <div className="absolute w-[86vw] h-[86vw] max-w-[min(72vh,1200px)] max-h-[min(72vh,1200px)] rounded-full border border-white/[0.04] pointer-events-none" />
@@ -682,13 +686,14 @@ export function CobeGlobe({
               style={{
                 display: "none",
               }}
-              className="absolute z-20 pointer-events-auto group focus:outline-none cursor-pointer select-none"
+              aria-label={`Focus ${wp.name}`}
+              className="absolute z-20 size-11 -translate-x-1/2 -translate-y-1/2 pointer-events-auto group focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent cursor-pointer select-none"
               title={`${wp.name} — Click to focus`}
             >
               {/* ── OPTION A: Tactical Radar Reticle (Sonar Waves & Crosshairs) ── */}
               {hotspotStyle === "A" && (
                 <>
-                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Concentric Sonar Ping Ring 1 */}
                     <div
                       className={`absolute -inset-2.5 rounded-full border border-accent/60 pointer-events-none ${
@@ -726,7 +731,7 @@ export function CobeGlobe({
 
                   {/* Telemetry Capsule Label */}
                   <span
-                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.62rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded-md transition-all backdrop-blur-md border whitespace-nowrap ${
                       isFocused
                         ? "bg-black/90 border-accent/60 text-accent font-bold shadow-[0_0_15px_rgba(202,138,4,0.3)]"
                         : "bg-black/75 border-white/10 text-faint group-hover:text-foreground group-hover:border-white/30"
@@ -741,7 +746,7 @@ export function CobeGlobe({
               {/* ── OPTION B: Optical Lens Flare Beacon (Pure Gaussian Light & Breathing Halo) ── */}
               {hotspotStyle === "B" && (
                 <>
-                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Soft Gaussian Ambient Flare */}
                     <div
                       className={`absolute rounded-full transition-all duration-500 pointer-events-none ${
@@ -772,7 +777,7 @@ export function CobeGlobe({
 
                   {/* Clean Monospace Leader Tag */}
                   <span
-                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1.5 text-[0.65rem] font-mono tracking-widest uppercase transition-all select-none whitespace-nowrap ${
                       isFocused
                         ? "text-accent font-bold"
                         : "text-white/60 group-hover:text-white"
@@ -787,7 +792,7 @@ export function CobeGlobe({
               {/* ── OPTION C: Geodesic Target Caliper (Faceted Diamond & Segmented Calipers) ── */}
               {hotspotStyle === "C" && (
                 <>
-                  <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                     {/* Segmented Orbital Calipers */}
                     <div
                       className={`absolute -inset-2.5 transition-all duration-300 pointer-events-none ${
@@ -813,7 +818,7 @@ export function CobeGlobe({
 
                   {/* Chamfered Caliper Micro-Badge */}
                   <span
-                    className={`absolute top-0 left-3 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border whitespace-nowrap ${
+                    className={`absolute top-1/2 left-[calc(50%+12px)] -translate-y-1/2 hidden sm:inline-flex items-center gap-1 text-[0.60rem] font-mono tracking-wider uppercase px-2 py-0.5 rounded transition-all select-none border whitespace-nowrap ${
                       isFocused
                         ? "bg-accent text-black font-black border-accent shadow-[0_0_10px_rgba(202,138,4,0.4)]"
                         : "bg-black/85 text-foreground/80 border-white/15 group-hover:border-accent/60"

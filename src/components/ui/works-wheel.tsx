@@ -16,6 +16,8 @@ import Image from "next/image";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 
 import { cn } from "@/lib/utils";
+import { CompactWorksIndex } from "@/components/CompactProjectViews";
+import { useCompactExperience } from "@/lib/useCompactExperience";
 
 export interface WorksWheelItem {
   /** Project name. Shown beside the front card and in the index. */
@@ -72,7 +74,13 @@ function place(ringDeg: number, drumDeg: number, ringR: number, drumR: number, b
 }
 
 
-export function WorksWheel({
+export function WorksWheel(props: WorksWheelProps) {
+  const compact = useCompactExperience();
+  if (compact === null) return <CompactWorksIndex items={props.items} label={props.label} />;
+  return compact ? <CompactWorksIndex items={props.items} label={props.label} /> : <DesktopWorksWheel {...props} />;
+}
+
+function DesktopWorksWheel({
   items,
   label = "Works '26",
   action = "View",

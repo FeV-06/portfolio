@@ -24,10 +24,35 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
-/* ── Mobile Option A Scrollbar (<= 767px) ── */
-@media (max-width: 767px) {
+a, button, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(202, 138, 4, 0.22);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+.astrometry-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) and (min-height: 561px) and (hover: hover) {
+  .astrometry-scrollbar {
+    display: flex;
+  }
+}
+
+/* Native scrollbar for phones, short screens and primary touch devices. */
+@media (max-width: 767px), (max-height: 560px), (hover: none) {
   html {
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
@@ -61,8 +86,8 @@ html {
   }
 }
 
-/* ── Desktop Native Scrollbar Hidden (>= 768px; Option B Astrometry Scrubber active) ── */
-@media (min-width: 768px) {
+/* The HUD replaces the native scrollbar only where fine-pointer hover is available. */
+@media (min-width: 768px) and (min-height: 561px) and (hover: hover) {
   html {
     scrollbar-width: none;
     -ms-overflow-style: none;

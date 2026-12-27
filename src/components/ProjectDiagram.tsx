@@ -16,6 +16,29 @@ const Diagram = memo(function Diagram({ project }: { project: Project }) {
   const textBright = "rgba(240,240,240,0.85)";
   const mono = "var(--font-mono), monospace";
 
+  if (project.slug === "cev") {
+    return (
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="CeV Android client, encrypted transport and Linux daemon architecture">
+        <rect x="20" y="54" width="170" height="118" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="81" fontSize="12" fill={textBright} fontFamily={mono}>android client</text>
+        <text x="36" y="105" fontSize="9" fill={text} fontFamily={mono}>compose · trackpad · ime</text>
+        <text x="36" y="125" fontSize="9" fill={text} fontFamily={mono}>gyro · compositor deck</text>
+        <text x="36" y="151" fontSize="9" fill={accent} fontFamily={mono}>kotlin ↔ rust / jni</text>
+        <path d="M190 112 H224 M416 112 H450" stroke={accent} strokeWidth="1.5" strokeDasharray="5 4" />
+        <rect x="224" y="75" width="192" height="74" rx="8" fill="rgba(255,255,255,0.03)" stroke={accentFaint} />
+        <text x="240" y="103" fontSize="11" fill={textBright} fontFamily={mono}>encrypted transport</text>
+        <text x="240" y="126" fontSize="9" fill={text} fontFamily={mono}>pairing · tcp / udp</text>
+        <rect x="450" y="54" width="170" height="118" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="466" y="81" fontSize="12" fill={textBright} fontFamily={mono}>linux daemon</text>
+        <text x="466" y="105" fontSize="9" fill={text} fontFamily={mono}>rust · uinput · ipc</text>
+        <text x="466" y="125" fontSize="9" fill={text} fontFamily={mono}>niri · hyprland</text>
+        <text x="466" y="151" fontSize="9" fill={accent} fontFamily={mono}>desktop controls</text>
+        <path d="M535 172 V210 H320 V149" fill="none" stroke={line} strokeDasharray="4 4" />
+        <text x="326" y="229" fontSize="9" fill={text} fontFamily={mono}>experimental display / video return</text>
+      </svg>
+    );
+  }
+
   if (project.slug === "blinky") {
     return (
       <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="Blinky dual-engine desktop agent architecture">

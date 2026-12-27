@@ -21,7 +21,7 @@ export const education = {
 export const skills = [
   {
     group: "Languages",
-    items: ["Python", "TypeScript", "C++", "C", "SQL", "Bash", "Kotlin", "x86 Assembly"],
+    items: ["Rust", "Python", "TypeScript", "C++", "C", "SQL", "Bash", "Kotlin", "x86 Assembly"],
   },
   {
     group: "Backend",
@@ -239,6 +239,30 @@ export const projects: Project[] = [
 
 /** Archive — earlier work, demoted to the secondary strip but still fully documented. */
 export const archive: Project[] = [
+  {
+    slug: "cev",
+    name: "CeV",
+    short: "Android remote control for Linux: a native trackpad, keyboard, gyro air-mouse, media controls, and compositor deck backed by a Rust daemon.",
+    category: "Systems / Remote Control",
+    tags: ["Rust + Android", "Low-Latency Input", "Wayland", "Local Network"],
+    stack: ["Rust", "Tokio", "Kotlin", "Jetpack Compose", "JNI", "TCP / UDP", "Linux uinput", "Wayland"],
+    year: "2026",
+    role: "Systems Architect & Developer",
+    accent: { r: "202", g: "138", b: "4" },
+    image: "/assets/projects/cev.svg",
+    challenge: "A phone should be able to control a Linux desktop without sending everyday input through a cloud service, while accommodating different compositors, unreliable connections, and the constraints of a touchscreen.",
+    approach: [
+      "Built a native Android control surface with multi-touch trackpad gestures, a gyro air-mouse, keyboard and IME bridge, and media and workspace controls.",
+      "Connected the Kotlin interface to a Rust core through JNI; a Linux daemon delivers input through uinput and talks to Niri or Hyprland through compositor IPC.",
+      "Implemented QR and PIN pairing with encrypted TCP and UDP transport, plus demand-driven reconnect and idle handling for a mobile client.",
+      "Developed an experimental remote desktop viewer with device-specific permissions, a nested desktop and an H.264 streaming path alongside a JPEG fallback.",
+    ],
+    outcome: [
+      "Trackpad, keyboard, media and compositor controls are implemented for the Android and Linux pairing; Hyprland support was confirmed on hardware.",
+      "In a host-side Wayland test, the experimental H.264 capture produced 111.8 fps at 2560 × 1440; the captured stream decoded successfully.",
+      "Remote desktop video decoding on the phone and the end-to-end streaming path remain unverified; lock-screen and hibernate acceptance are also pending.",
+    ],
+  },
   {
     slug: "fermas-vscode",
     name: "Fermas-VSCode",

@@ -12,7 +12,7 @@ try {
 
 const port = Number(process.env.PORT || 3237);
 const origin = `http://127.0.0.1:${port}`;
-const routes = ["/", "/work", "/about", "/work/blinky", "/work/voicenotes", "/work/fermas", "/work/theblackbox", "/work/simide", "/work/fermas-vscode", "/work/raintrace", "/work/blechat", "/work/smart-attendance"];
+const routes = ["/", "/work", "/about", "/work/blinky", "/work/voicenotes", "/work/fermas", "/work/theblackbox", "/work/simide", "/work/cev", "/work/fermas-vscode", "/work/raintrace", "/work/blechat", "/work/smart-attendance"];
 const viewports = [
   { name: "small phone", width: 320, height: 568, touch: true },
   { name: "phone", width: 390, height: 844, touch: true },

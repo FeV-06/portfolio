@@ -22,7 +22,7 @@ export default function WorkPage() {
       {/* Earlier Systems Archive */}
       <section id="archive" data-label="ARCHIVE" className="px-6 md:px-10 mt-20">
         <div className="pb-4">
-          <span className="label-caps font-mono">EARLIER SYSTEMS ARCHIVE</span>
+          <span className="label-caps font-mono">SYSTEMS ARCHIVE</span>
         </div>
         <WorkList items={archive} />
       </section>

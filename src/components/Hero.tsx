@@ -464,7 +464,7 @@ export function Hero({ bio, left, right }: HeroProps) {
             const isSelected = selectedWaypoint?.id === wp.id;
             const isTopFive = (TOP_FOUR_PROJECT_IDS as readonly string[]).includes(wp.id);
             const isBase = wp.id === "amritsar";
-            const showDividerBefore = idx === 6; // Separates Top 5 from Archive nodes
+            const showDividerBefore = idx === 7; // Separates Featured (6) from Archive nodes
 
             return (
               <div key={wp.id} className="inline-flex items-center">

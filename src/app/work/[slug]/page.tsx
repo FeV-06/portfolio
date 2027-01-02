@@ -5,6 +5,7 @@ import { allProjects } from "@/lib/data";
 import { Footer } from "@/components/Footer";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { ProjectMediaLibrary } from "@/components/ProjectMediaLibrary";
+import { CeVLandingPage } from "@/components/CeVLandingPage";
 
 export function generateStaticParams() {
   return allProjects.map((p) => ({ slug: p.slug }));
@@ -32,6 +33,10 @@ async function ProjectContent({
   const { slug } = await params;
   const project = allProjects.find((p) => p.slug === slug);
   if (!project) notFound();
+
+  if (project.slug === "cev") {
+    return <CeVLandingPage project={project} />;
+  }
 
   const a = project.accent;
   const rgb = `${a.r}, ${a.g}, ${a.b}`;

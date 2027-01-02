@@ -18,23 +18,52 @@ const Diagram = memo(function Diagram({ project }: { project: Project }) {
 
   if (project.slug === "cev") {
     return (
-      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="CeV Android client, encrypted transport and Linux daemon architecture">
-        <rect x="20" y="54" width="170" height="118" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="36" y="81" fontSize="12" fill={textBright} fontFamily={mono}>android client</text>
-        <text x="36" y="105" fontSize="9" fill={text} fontFamily={mono}>compose · trackpad · ime</text>
-        <text x="36" y="125" fontSize="9" fill={text} fontFamily={mono}>gyro · compositor deck</text>
-        <text x="36" y="151" fontSize="9" fill={accent} fontFamily={mono}>kotlin ↔ rust / jni</text>
-        <path d="M190 112 H224 M416 112 H450" stroke={accent} strokeWidth="1.5" strokeDasharray="5 4" />
-        <rect x="224" y="75" width="192" height="74" rx="8" fill="rgba(255,255,255,0.03)" stroke={accentFaint} />
-        <text x="240" y="103" fontSize="11" fill={textBright} fontFamily={mono}>encrypted transport</text>
-        <text x="240" y="126" fontSize="9" fill={text} fontFamily={mono}>pairing · tcp / udp</text>
-        <rect x="450" y="54" width="170" height="118" rx="8" fill="rgba(255,255,255,0.03)" stroke={line} />
-        <text x="466" y="81" fontSize="12" fill={textBright} fontFamily={mono}>linux daemon</text>
-        <text x="466" y="105" fontSize="9" fill={text} fontFamily={mono}>rust · uinput · ipc</text>
-        <text x="466" y="125" fontSize="9" fill={text} fontFamily={mono}>niri · hyprland</text>
-        <text x="466" y="151" fontSize="9" fill={accent} fontFamily={mono}>desktop controls</text>
-        <path d="M535 172 V210 H320 V149" fill="none" stroke={line} strokeDasharray="4 4" />
-        <text x="326" y="229" fontSize="9" fill={text} fontFamily={mono}>experimental display / video return</text>
+      <svg viewBox="0 0 640 280" className="w-full h-auto" role="img" aria-label="CeV v1.0.0 Android client, 0xC2 AEAD transport, and Rust Linux daemon architecture">
+        <defs>
+          <marker id="cev-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accent} />
+          </marker>
+          <marker id="cev-arrow-dim" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L6,3 L0,6 z" fill={accentFaint} />
+          </marker>
+        </defs>
+
+        {/* Android Client */}
+        <rect x="20" y="34" width="176" height="140" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="36" y="60" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">android client (v1.0)</text>
+        <text x="36" y="82" fontSize="8.5" fill={text} fontFamily={mono}>compose · 240hz trackpad</text>
+        <text x="36" y="99" fontSize="8.5" fill={text} fontFamily={mono}>gyro · live ime · cev hub</text>
+        <text x="36" y="116" fontSize="8.5" fill={text} fontFamily={mono}>mediacodec hevc / h.264</text>
+        <rect x="36" y="132" width="144" height="26" rx="5" fill="rgba(202,138,4,0.08)" stroke={accentFaint} />
+        <text x="108" y="149" fontSize="8.5" fill={accent} fontFamily={mono} textAnchor="middle">cev-core (rust / jni)</text>
+
+        {/* Transport Hub */}
+        <path d="M196 86 H232" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#cev-arrow)" />
+        <path d="M408 86 H444" stroke={accent} strokeWidth="1.6" className="stroke-animate" markerEnd="url(#cev-arrow)" />
+
+        <rect x="234" y="48" width="172" height="112" rx="10" fill="rgba(255,255,255,0.03)" stroke={accentFaint} />
+        <text x="320" y="74" fontSize="10.5" fill={accent} fontFamily={mono} fontWeight="600" textAnchor="middle">0xC2 AEAD transport</text>
+        <text x="320" y="95" fontSize="8.5" fill={textBright} fontFamily={mono} textAnchor="middle">chacha20-poly1305</text>
+        <text x="320" y="114" fontSize="8" fill={text} fontFamily={mono} textAnchor="middle">input: udp + tcp_nodelay</text>
+        <text x="320" y="131" fontSize="8" fill={text} fontFamily={mono} textAnchor="middle">video: 1152B tailscale udp</text>
+        <text x="320" y="148" fontSize="8" fill={text} fontFamily={mono} textAnchor="middle">lan · usb adb · tailscale</text>
+
+        {/* Linux Daemon */}
+        <rect x="446" y="34" width="174" height="140" rx="10" fill="rgba(255,255,255,0.03)" stroke={line} />
+        <text x="462" y="60" fontSize="11" fill={textBright} fontFamily={mono} fontWeight="600">cevd (rust daemon)</text>
+        <text x="462" y="82" fontSize="8.5" fill={text} fontFamily={mono}>/dev/uinput · evdev</text>
+        <text x="462" y="99" fontSize="8.5" fill={text} fontFamily={mono}>niri &amp; hyprland ipc</text>
+        <text x="462" y="116" fontSize="8.5" fill={text} fontFamily={mono}>pipewire · mpris · im_v2</text>
+        <rect x="462" y="132" width="142" height="26" rx="5" fill="rgba(202,138,4,0.08)" stroke={accentFaint} />
+        <text x="533" y="149" fontSize="8.5" fill={accent} fontFamily={mono} textAnchor="middle">wlr-screencopy + nvenc</text>
+
+        {/* Video Return Path */}
+        <path d="M533 174 V224 H108 V176" fill="none" stroke={accentFaint} strokeWidth="1.5" strokeDasharray="5 4" className="stroke-animate" markerEnd="url(#cev-arrow-dim)" />
+        <rect x="200" y="208" width="240" height="30" rx="6" fill="#07080c" stroke={line} />
+        <text x="320" y="227" fontSize="8.5" fill={textBright} fontFamily={mono} textAnchor="middle">low-latency hevc / h.264 stream (103.5 fps @ 1440p)</text>
+
+        {/* Security footer badge */}
+        <text x="320" y="264" fontSize="8" fill={text} fontFamily={mono} textAnchor="middle">ZERO CLOUD RELAYS · PER-DEVICE CREDENTIALS · SENSITIVE-FIELD SUPPRESSION</text>
       </svg>
     );
   }

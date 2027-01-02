@@ -235,34 +235,38 @@ export const projects: Project[] = [
       "Seamless multi-file switching and zero-distraction debugging suppressing noisy background terminals.",
     ],
   },
+  {
+    slug: "cev",
+    name: "CeV",
+    short:
+      "Privacy-first, ultra-low-latency remote trackpad, keyboard, gyro air-mouse, media deck, and HEVC/UDP display streamer for Arch Linux (Niri & Hyprland) and Android. Pure-Rust daemon backed by a custom 0xC2 AEAD protocol and native Jetpack Compose client.",
+    category: "Systems / Remote Workstation",
+    tags: ["v1.0.0 Released", "Rust + Android", "HEVC / UDP Stream", "Wayland Native"],
+    stack: ["Rust", "Tokio", "Kotlin", "Jetpack Compose", "JNI", "NVENC (H.264 / HEVC)", "0xC2 AEAD", "Linux uinput", "Wayland"],
+    link: "https://github.com/FeV-06/CeV/releases/tag/v1.0.0",
+    repo: "https://github.com/FeV-06/CeV",
+    year: "2027",
+    role: "Sole Architect & Systems Engineer",
+    accent: { r: "202", g: "138", b: "4" },
+    image: "/assets/projects/cev.svg",
+    challenge:
+      "Controlling and viewing a Linux desktop from a phone usually means pushing everyday keystrokes and screen frames through cloud relays, fighting sluggish VNC/RDP lag, or accepting broken Wayland support across compositors. CeV delivers a zero-cloud, hardware-accelerated remote workstation deck that stays responsive on LAN, USB, and mobile data over Tailscale.",
+    approach: [
+      "Engineered a zero-allocation Rust wire protocol (0xC2 ChaCha20-Poly1305 AEAD over unbuffered UDP + TCP_NODELAY) with per-session key rotation, 64-bit replay protection, and automatic TCP fallback on restrictive networks.",
+      "Built the native Arch Linux daemon (cevd) with direct kernel /dev/uinput injection, native Niri and Hyprland IPC (Lua hl.dsp.* & legacy dispatchers), PipeWire/MPRIS control, and a pipelined wl_shm wlr-screencopy → NVENC ULL H.264/HEVC encoder.",
+      "Designed a Tailscale-safe 1152 B UDP video lane with kernel TCP tuning (IP_TOS, TCP_NOTSENT_LOWAT, TIOCOUTQ backpressure), 3-slot recycled raw-frame buffer pools, and live preset/codec/transport switching without dropping the session.",
+      "Shipped a native 240Hz+ Android Jetpack Compose client bridged to Rust (cev-core) via JNI, featuring CeV Hub (hero status, host carousel, LAN-first QR pairing, USB adb TCP mode), fullscreen zero-chrome PAD UX, gyro air-mouse, and a live IME bridge with sensitive-field suppression.",
+    ],
+    outcome: [
+      "Published public v1.0.0 release on GitHub with prebuilt cevd (x86_64) and R8-minified CeV-1.0.0.apk (arm64-v8a), plus a pure-bash dynamic TUI installer for fresh Arch installs (Niri & Hyprland) with manual/guided sudo modes.",
+      "Live Wayland capture test verified 103.5 fps (311 AUs, 6 keyframes) at 2560×1440@120 with NVENC ULL; HEVC/UDP streaming confirmed working on Android over mobile internet via Tailscale.",
+      "Workspace test suite passing (cev-proto: 2, cev-core: 6, cevd: 33 passed / 6 ignored) plus Android release lint, R8 assembly, and unit tests (HostPriorityTest, TypingViewportTest).",
+    ],
+  },
 ];
 
 /** Archive — earlier work, demoted to the secondary strip but still fully documented. */
 export const archive: Project[] = [
-  {
-    slug: "cev",
-    name: "CeV",
-    short: "Android remote control for Linux: a native trackpad, keyboard, gyro air-mouse, media controls, and compositor deck backed by a Rust daemon.",
-    category: "Systems / Remote Control",
-    tags: ["Rust + Android", "Low-Latency Input", "Wayland", "Local Network"],
-    stack: ["Rust", "Tokio", "Kotlin", "Jetpack Compose", "JNI", "TCP / UDP", "Linux uinput", "Wayland"],
-    year: "2026",
-    role: "Systems Architect & Developer",
-    accent: { r: "202", g: "138", b: "4" },
-    image: "/assets/projects/cev.svg",
-    challenge: "A phone should be able to control a Linux desktop without sending everyday input through a cloud service, while accommodating different compositors, unreliable connections, and the constraints of a touchscreen.",
-    approach: [
-      "Built a native Android control surface with multi-touch trackpad gestures, a gyro air-mouse, keyboard and IME bridge, and media and workspace controls.",
-      "Connected the Kotlin interface to a Rust core through JNI; a Linux daemon delivers input through uinput and talks to Niri or Hyprland through compositor IPC.",
-      "Implemented QR and PIN pairing with encrypted TCP and UDP transport, plus demand-driven reconnect and idle handling for a mobile client.",
-      "Developed an experimental remote desktop viewer with device-specific permissions, a nested desktop and an H.264 streaming path alongside a JPEG fallback.",
-    ],
-    outcome: [
-      "Trackpad, keyboard, media and compositor controls are implemented for the Android and Linux pairing; Hyprland support was confirmed on hardware.",
-      "In a host-side Wayland test, the experimental H.264 capture produced 111.8 fps at 2560 × 1440; the captured stream decoded successfully.",
-      "Remote desktop video decoding on the phone and the end-to-end streaming path remain unverified; lock-screen and hibernate acceptance are also pending.",
-    ],
-  },
   {
     slug: "fermas-vscode",
     name: "Fermas-VSCode",

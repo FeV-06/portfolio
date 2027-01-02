@@ -49,7 +49,7 @@ const CONTINENTAL_CORRIDORS = [
   { region: "South Asia // Bay Hub", lat: 12.9716, lng: 77.5946 },
 ];
 
-export const TOP_FIVE_PROJECT_IDS = ["blinky", "fermas", "theblackbox", "voicenotes", "simide"] as const;
+export const TOP_FIVE_PROJECT_IDS = ["blinky", "fermas", "theblackbox", "voicenotes", "simide", "cev"] as const;
 export const TOP_FOUR_PROJECT_IDS = TOP_FIVE_PROJECT_IDS; // backward compatibility
 
 export const RAW_WAYPOINTS: Waypoint[] = [
@@ -117,6 +117,17 @@ export const RAW_WAYPOINTS: Waypoint[] = [
     desc: "Real C++17 execution over native GDB/LLDB via Debug Adapter Protocol (DAP), spring-damper physics canvas (d3-force), and dynamic pointer discovery.",
     link: "https://github.com/KingSahil/Simide",
     slug: "simide",
+  },
+  {
+    id: "cev",
+    name: "CeV: Remote Workstation Deck",
+    tagline: "Rust + Android · HEVC/UDP · 0xC2 AEAD",
+    badge: "V1.0.0 RELEASED",
+    lat: 35.6762,
+    lng: 139.6503,
+    desc: "Privacy-first remote trackpad, gyro air-mouse, live IME bridge, and 103.5 fps NVENC HEVC/UDP streamer for Arch Linux (Niri & Hyprland) and Android.",
+    link: "https://github.com/FeV-06/CeV/releases/tag/v1.0.0",
+    slug: "cev",
   },
   {
     id: "fermas-vscode",
